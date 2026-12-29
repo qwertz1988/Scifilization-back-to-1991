@@ -165,16 +165,22 @@ namespace CivOne.Tests
 		}
 
 		[OriginalFilesFact]
-		public void EveryOriginalUnitHasItsSpriteAndEveryNewOneKeepsItsOwn()
+		public void EveryUnitWithArtInTheOriginalStyleIsInOriginalColours()
 		{
+			UnitType[] drawn = { UnitType.Explorer, UnitType.Longboat, UnitType.Dirigible, UnitType.HoverTank };   // NewUnitArt
 			for (int id = 0; id <= 40; id++)
 			{
 				byte[] pixels = Unit.Base((UnitType)id, 1).Bitmap.ToByteArray();
-				bool original = id < 28 || (UnitType)id == UnitType.SeaCaravan;
+				bool original = id < 28 || (UnitType)id == UnitType.SeaCaravan || drawn.Contains((UnitType)id);
 				Assert.Equal(original, OriginalSprites.HasUnit((UnitType)id));
 				if (original) Assert.All(pixels, p => Assert.True(IsOriginal(p)));
 				else Assert.DoesNotContain(pixels, p => p is > 0 and < 19);   // his drawing, in the colours of 1991
 			}
+			// Ours has a frame of its owner's colours, like the original ones: white below, dark on top.
+			Bytemap tank = Unit.Base(UnitType.HoverTank, 1).Bitmap;
+			Assert.Equal(OriginalPalette.Slot(OriginalPalette.Dark(1)), tank[8, 2]);
+			Assert.Equal(OriginalPalette.Slot(OriginalPalette.Light(1)), tank[2, 3]);
+			Assert.Equal(0, tank[8, 0]);
 			// The owner decides the colour.
 			Assert.NotEqual(Unit.Base(UnitType.Settlers, 1).Bitmap.ToByteArray(), Unit.Base(UnitType.Settlers, 2).Bitmap.ToByteArray());
 		}

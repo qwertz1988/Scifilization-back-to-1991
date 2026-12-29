@@ -178,8 +178,9 @@ namespace CivOne.Original
 
 		public static Bytemap? Explosion(int frame) => Unit257(frame * 16, 96, 9);
 
-		// The first 28 units are the original ones, in the original order.
-		public static bool HasUnit(UnitType type) => OriginalPalette.Active && (int)Art(type) < 28;
+		// The first 28 units are the original ones, in the original order. Some of the others
+		// have a drawing of our own in the same style.
+		public static bool HasUnit(UnitType type) => OriginalPalette.Active && ((int)Art(type) < 28 || NewUnitArt.Has(type));
 		private static UnitType Art(UnitType type) => type == UnitType.SeaCaravan ? UnitType.Sail : type;
 
 		public static Bytemap? Unit(UnitType type, int player)
@@ -187,9 +188,10 @@ namespace CivOne.Original
 			if (!HasUnit(type)) return null;
 			int id = (int)Art(type);
 			byte light = OriginalPalette.Light(player), dark = OriginalPalette.Dark(player);
-			Bytemap unit = OriginalArt.Picture(OriginalArt.Units)!.Slice(id % 20 * 16, id < 20 ? 160 : 176, 16, 16)
-				.FillRectangle(0, 0, 16, 1, 0)
-				.FillRectangle(0, 1, 1, 15, 0);
+			Bytemap unit = NewUnitArt.Has(type) ? NewUnitArt.Draw(type)
+				: OriginalArt.Picture(OriginalArt.Units)!.Slice(id % 20 * 16, id < 20 ? 160 : 176, 16, 16)
+					.FillRectangle(0, 0, 16, 1, 0)
+					.FillRectangle(0, 1, 1, 15, 0);
 			// Details that would vanish on a white or grey unit get another colour.
 			if (light == 15) unit.ColourReplace(15, 11);
 			else if (dark == 8) unit.ColourReplace(7, 3);

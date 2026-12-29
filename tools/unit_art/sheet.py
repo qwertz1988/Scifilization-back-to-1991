@@ -1,5 +1,5 @@
 """Draws the unit options on the original map, for choosing. Usage:
-python tools/unit_art/sheet.py <Civ 1 folder> <output.png, OUTSIDE the repo>
+python tools/unit_art/sheet.py <Civ 1 folder> <output.png, OUTSIDE the repo> [options file]
 The picture shows original art next to ours, so it must never be committed."""
 import os, struct, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -28,7 +28,7 @@ def load(path):
         else: px.append(out[k]); k += 1
     return px, pal
 
-INK = dict(zip('.KWgdbsRrBncTY', (10, 5, 15, 7, 8, 6, 45, 4, 12, 1, 9, 11, 3, 14)))
+INK = dict(zip('.KWgdbsRrBncTYGeL', (10, 5, 15, 7, 8, 6, 45, 4, 12, 1, 9, 11, 3, 14, 39, 38, 42)))
 
 def tile(rows, disc):
     """The drawing in its frame: 16x16 colour numbers, 0 is transparent."""
@@ -62,7 +62,8 @@ def read(path):
 def main():
     px, pal = load(os.path.join(sys.argv[1], 'SP257.PIC'))
     rgb = lambda k: tuple(v * 4 for v in pal[k*3:k*3+3])
-    units = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'options.txt'))
+    file = sys.argv[3] if len(sys.argv) > 3 else 'options.txt'
+    units = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), file))
     players = [(12, 4), (15, 7), (10, 2), (9, 1), (14, 10)]
     def put(im, at, t, player):
         light, dark = players[player]
@@ -82,20 +83,20 @@ def main():
             for x in range(w): im.putpixel((x, y), rgb(px[(64 + y % 16) * 320 + x % 16]))
         return im
     font = ImageFont.load_default(20)
-    names = list(dict.fromkeys(n.split(' A:')[0] for n, _ in units if ' A:' in n))
-    W, H = 1500, 60 + 210 * len(names) + 150
-    out = Image.new('RGB', (W, H), (240, 240, 240)); d = ImageDraw.Draw(out)
-    d.text((20, 18), 'Each option large, then smaller in four other players\' colours', (0, 0, 0), font)
-    for r, name in enumerate(names):
-        for c, (n, t) in enumerate(u for u in units if u[0].startswith(name + ' ')):
-            x, y = 20 + c * 495, 60 + r * 210
-            d.text((x, y), n.removesuffix(', round'), (0, 0, 0), font)
-            im = grass(20, 20); put(im, (2, 2), t, 2 if c != 9 else 0)
-            out.paste(im.resize((160, 160), 0), (x, y + 30))
-            im = grass(72, 40)
-            for i, p in enumerate((0, 1, 3, 4)): put(im, (2 + i * 17, 12), t, p)
-            out.paste(im.resize((288, 160), 0), (x + 170, y + 30))
-    y = 60 + 210 * len(names)
+    cols = 4
+    rows = -(-len(units) // cols)
+    out = Image.new('RGB', (1500, 60 + 210 * rows + 150), (240, 240, 240)); d = ImageDraw.Draw(out)
+    d.text((20, 18), 'Each option large, then smaller. Red = barbarians, the only owners of the monsters', (0, 0, 0), font)
+    for i, (n, t) in enumerate(units):
+        x, y = 20 + i % cols * 370, 60 + i // cols * 210
+        only_red = n.endswith('barbarian')
+        d.text((x, y), n.removesuffix(', round').removesuffix(', barbarian'), (0, 0, 0), font)
+        im = grass(20, 20); put(im, (2, 2), t, 0 if only_red else 2)
+        out.paste(im.resize((160, 160), 0), (x, y + 30))
+        im = grass(44, 40)
+        for k, p in enumerate((0,) if only_red else (0, 1, 3, 4)): put(im, (5 + k % 2 * 18, 3 + k // 2 * 18), t, p)
+        out.paste(im.resize((176, 160), 0), (x + 170, y + 30))
+    y = 60 + 210 * rows
     d.text((20, y), 'For comparison, original units', (0, 0, 0), font)
     im = grass(290, 20)
     for i, n in enumerate((0, 1, 2, 3, 4, 6, 9, 11, 12, 14, 15, 16, 17, 18, 21, 26, 27)): put(im, (1 + i * 17, 2), original(n), i % 5)

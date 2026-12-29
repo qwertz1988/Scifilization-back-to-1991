@@ -27,8 +27,9 @@ Changes of this fork (branch `original-graphics`) against
   the production queue and a missing material under the shields, and growth,
   treasury, corruption, output, culture and the governor in a Data panel (a page of
   its own at 320x200). Sell a building with the red mark beside it.
-- tools/unit_art: drawings in the style of 1991 for five of the new units, three
-  versions each to choose from. Not used by the game yet.
+- With those files, Explorer, Longboat, Dirigible and Hover Tank have new drawings in
+  the style of 1991 (src/Original/NewUnitArt.cs). tools/unit_art holds the versions to
+  choose from, also for the units that still have Scifilization's art.
 - With those files, a destroyed unit shows the original explosion.
 - "Explosions" in the in-game options sets how long an explosion lasts: Fast,
   Normal, Slow or Very Slow. Unit moves are not affected.
