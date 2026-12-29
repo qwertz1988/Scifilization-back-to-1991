@@ -52,3 +52,12 @@ Copyright (C) 2026 Michael Werneburg.
 Portions of the fork's code were written with the assistance of Claude
 (Anthropic); authorship and copyright rest with the human author who directed,
 reviewed and accepted the work.
+
+
+Original-graphics fork — GPL-3.0-or-later, 2026
+-----------------------------------------------
+
+Reads the 1991 game's art from the player's own copy (src/Original/) and changes
+some rules, see CHANGELOG.md. Written with the assistance of Claude (Anthropic).
+The file formats and sheet positions come from CivOne (Stefan Wouters and
+contributors) and from ChrisWiGit/CivOne, both CC0 1.0.

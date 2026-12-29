@@ -26,6 +26,8 @@ namespace CivOne.Tests
 				.SelectMany(d => Directory.GetFiles(Path.Combine(root, d), "*.cs", SearchOption.AllDirectories))
 				.Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
 				         && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+				// The fork's own layer, which reads the player's copy (OriginalArt).
+				.Where(f => !f.StartsWith(Path.Combine(root, "src", "Original") + Path.DirectorySeparatorChar))
 				.SelectMany(f => File.ReadAllLines(f).Select((line, i) => (f, i, line)))
 				.Where(x => !x.line.TrimStart().StartsWith("//") && DosName.IsMatch(x.line))
 				.Select(x => $"{Path.GetRelativePath(root, x.f)}:{x.i + 1}: {x.line.Trim()}")

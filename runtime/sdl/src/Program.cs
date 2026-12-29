@@ -51,8 +51,7 @@ Try 'civone-sdl --help' for more information.
 			{
 				try
 				{
-					string dir = System.IO.Path.Combine(
-						Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CivOne");
+					string dir = Runtime.StorageRoot;
 					System.IO.Directory.CreateDirectory(dir);
 					System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "crash.log"),
 						$"==== {DateTime.Now:yyyy-MM-dd HH:mm:ss} ====\n{e.ExceptionObject}\n\n");

@@ -13,6 +13,7 @@ using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.UserInterface;
 
 using static CivOne.Enums.CursorType;
@@ -110,6 +111,7 @@ namespace CivOne.Screens
 			MenuItem.Create("Patches").OnSelect(GotoMenu(PatchesMenu)),
 			MenuItem.Create("Plugins").OnSelect(GotoMenu(PluginsMenu)),
 			MenuItem.Create("Game Options").OnSelect(GotoMenu(GameOptionsMenu)),
+			MenuItem.Create($"Original Civ 1 files: {OriginalStatus}").OnSelect(GotoMenu(OriginalMenu, OriginalArt.Files.Length)),
 			MenuItem.Create("Launch Game").OnSelect(CloseScreen()),
 			MenuItem.Create("Quit").OnSelect(CloseScreen(Runtime.Quit))
 		);
@@ -120,6 +122,34 @@ namespace CivOne.Screens
 			MenuItem.Create($"Window Scale: {Settings.Scale}x").OnSelect(GotoMenu(WindowScaleMenu)),
 			MenuItem.Create($"Back").OnSelect(GotoMenu(MainMenu, 0))
 		);
+
+		private static string OriginalStatus =>
+			Settings.OriginalFolder.Length == 0 ? "not used"
+			: $"{OriginalArt.Files.Count(OriginalArt.Usable)} of {OriginalArt.Files.Length} found";
+
+		private void OriginalMenu(int activeItem = 0) => CreateMenu("Original Civ 1 files", activeItem,
+			OriginalArt.Files.Select(f => MenuItem.Create($"{f}: {(OriginalArt.Usable(f) ? "found" : "not found")}").Disable())
+				.Concat(new[]
+				{
+					MenuItem.Create("Choose the Civ 1 folder").OnSelect(BrowseForOriginal),
+					MenuItem.Create("Do not use original files").SetEnabled(Settings.OriginalFolder.Length > 0).OnSelect((s, a) =>
+					{
+						Settings.OriginalFolder = "";
+						GotoMenu(OriginalMenu, OriginalArt.Files.Length)(s, a);
+					}),
+					MenuItem.Create("Back").OnSelect(GotoMenu(MainMenu, 4))
+				}).ToArray()
+		);
+
+		private void BrowseForOriginal(object sender, MenuItemEventArgs<int> args)
+		{
+			string path = Runtime.BrowseFolder("Folder with your original Civilization (1991) files");
+			if (string.IsNullOrEmpty(path)) return;   // cancelled
+
+			Settings.OriginalFolder = path;
+			CloseMenus();
+			OriginalMenu(OriginalArt.Files.Length);
+		}
 
 		private void FullScreenMenu() => CreateMenu("Full Screen", GotoMenu(SettingsMenu, 1),
 			MenuItem.Create($"{false.YesNo()} (default)").OnSelect((s, a) => Settings.FullScreen = false).SetActive(() => !Settings.FullScreen),

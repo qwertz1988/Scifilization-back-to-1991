@@ -25,12 +25,12 @@ their origin, ranging from single fixes to whole features. See `AUTHORS`.
 or other retail asset is tracked in this repository, and none is required to
 build or play.
 
-The engine can still *read* original DOS assets if a user supplies them from
-their own copy of the game — that is how upstream CivOne worked. Everything
-those files provided has a fallback here: bundled art, or art generated
-procedurally at runtime (`src/Graphics/Free.cs`, `src/Graphics/Sprites/`). A
-missing original asset degrades to the fallback rather than failing, and the
-game is playable with no original assets at all.
+This fork can *read* some original files from a player's own copy of the game:
+`SP257.PIC`, `TER257.PIC`, `SP299.PIC` and `FONTS.CV`, from the folder chosen
+under Setup > Original Civ 1 files. The code is in `src/Original/`. The files
+are read where they are and never copied. A missing or damaged file falls back to
+the bundled or generated art (`src/Graphics/Free.cs`, `src/Graphics/Sprites/`),
+and the game is playable with no original files at all.
 
 ## Art
 

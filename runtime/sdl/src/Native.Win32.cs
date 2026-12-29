@@ -76,7 +76,7 @@ namespace CivOne
 		private static string Win32FolderBrowser(string caption)
 		{
 			ShowCursor();
-			IntPtr bufferAddress = Marshal.AllocHGlobal(256);
+			IntPtr bufferAddress = Marshal.AllocHGlobal(520)   /* MAX_PATH wide characters */;
 			IntPtr pidl;
 			BROWSEINFO browseInfo = new BROWSEINFO()
 			{

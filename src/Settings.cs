@@ -12,6 +12,7 @@ using System.IO;
 using CivOne.Enums;
 using CivOne.Graphics;
 using CivOne.Graphics.Sprites;
+using CivOne.Original;
 
 namespace CivOne
 {
@@ -42,6 +43,7 @@ namespace CivOne
 		private bool _quietBuilds = false;
 		private bool _cursedWonders = true;
 		private bool _productionChangePenalty = false;
+		private string _originalFolder = "";
 		private bool _powerSaving = false;
 		private bool _autopilot = false;
 		private bool _watchMode = false;
@@ -59,6 +61,18 @@ namespace CivOne
 		internal string AutoSavePath => Path.Combine(SavesDirectory, "autosave.cos");
 
 		// Settings
+
+		// The player's own copy of the 1991 game, whose art is used where there is some. Empty: not used.
+		internal string OriginalFolder
+		{
+			get => _originalFolder;
+			set
+			{
+				_originalFolder = value ?? "";
+				SetSetting("OriginalFolder", _originalFolder);
+				OriginalArt.Reload();
+			}
+		}
 
 		internal string WindowTitle
 		{
@@ -484,6 +498,7 @@ namespace CivOne
 			GetSetting("QuietBuilds", ref _quietBuilds);
 			GetSetting("CursedWonders", ref _cursedWonders);
 			GetSetting("ProductionChangePenalty", ref _productionChangePenalty);
+			GetSetting("OriginalFolder", ref _originalFolder);
 			GetSetting("PowerSaving", ref _powerSaving);
 			// Autopilot intentionally NOT loaded from the profile — always starts off.
 			GetSetting("DeityEnabled", ref _deityEnabled);

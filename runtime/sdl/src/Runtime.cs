@@ -68,7 +68,9 @@ namespace CivOne
 #endif
 
 		Platform IRuntime.CurrentPlatform => Platform.Windows;
-		string IRuntime.StorageDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CivOne");
+		// Not Scifilization's "CivOne": the two would overwrite each other's settings, art and autosave.
+		internal static string StorageRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyScifilization");
+		string IRuntime.StorageDirectory => StorageRoot;
 		string IRuntime.GetSetting(string key) => Profile.GetSetting(key);
 		void IRuntime.SetSetting(string key, string value) => Profile.SetSetting(key, value);
 		int IRuntime.CanvasWidth => CanvasSize.Width;
