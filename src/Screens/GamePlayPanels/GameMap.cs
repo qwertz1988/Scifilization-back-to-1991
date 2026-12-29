@@ -15,6 +15,7 @@ using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.Tasks;
 using CivOne.Tiles;
 using CivOne.UserInterface;
@@ -241,6 +242,8 @@ namespace CivOne.Screens.GamePlayPanels
 			return _update;
 		}
 		
+		private static byte Unexplored => OriginalPalette.Active ? OriginalPalette.Slot(5) : (byte)5;   // black in 1991
+
 		protected override bool HasUpdate(uint gameTick)
 		{
 			// Sync the player's saved zoom into the rendering fields. No-op when the
@@ -271,14 +274,14 @@ namespace CivOne.Screens.GamePlayPanels
 						_fullRedraw = false;
 						using IBitmap framePic = Tiles.ToBitmap(player: renderPlayer);
 						using Bytemap scaledFrame = ScaleBitmap(framePic.Bitmap, _tilesX * px, _tilesY * px);
-						this.Clear(5).AddLayer(scaledFrame, 0, 0);
+						this.Clear(Unexplored).AddLayer(scaledFrame, 0, 0);
 					}
 
 					MoveUnit movement = movingUnit.Movement!;
 					using (IBitmap movingArea = Map[movingUnit.X - 1, movingUnit.Y - 1, 3, 3].ToBitmap(player: renderPlayer))
 					using (Bytemap scaledMoving = ScaleBitmap(movingArea.Bitmap, 3 * px, 3 * px))
 					{
-						this.FillRectangle(dx - px, dy - px, 3 * px, 3 * px, 5)
+						this.FillRectangle(dx - px, dy - px, 3 * px, 3 * px, Unexplored)
 							.AddLayer(scaledMoving, dx - px, dy - px);
 					}
 					Bytemap unitPicture = movingUnit.ToBitmap();
@@ -300,7 +303,7 @@ namespace CivOne.Screens.GamePlayPanels
 				_fullRedraw = false;
 				using IBitmap fullPic = Tiles.ToBitmap(player: renderPlayer);
 				using Bytemap scaledFull = ScaleBitmap(fullPic.Bitmap, _tilesX * px, _tilesY * px);
-				this.Clear(5).AddLayer(scaledFull, 0, 0);
+				this.Clear(Unexplored).AddLayer(scaledFull, 0, 0);
 			}
 
 			if (activeUnit is not null && Game.CurrentPlayer == Human && !GameTask.Any())

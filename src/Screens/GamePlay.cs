@@ -13,6 +13,7 @@ using System.Linq;
 using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
+using CivOne.Original;
 using CivOne.Screens.Dialogs;
 using CivOne.Screens.GamePlayPanels;
 using CivOne.Screens.Reports;
@@ -200,7 +201,12 @@ namespace CivOne.Screens
 
 			if (_gameMap.MustUpdate(gameTick)) _update = true;
 			if (_sideBar.Update(gameTick)) _update = true;
-			if (gameTick % (GameTask.Fast ? 6 : 3) == 0) this.Cycle(96, 103).Cycle(104, 111);
+			if (gameTick % (GameTask.Fast ? 6 : 3) == 0)
+			{
+				this.Cycle(96, 103).Cycle(104, 111);
+				if (OriginalPalette.Active)
+					this.Cycle(OriginalPalette.Water, OriginalPalette.Water + 7).Cycle(OriginalPalette.Water + 8, OriginalPalette.Water + 15);
+			}
 			if (!_update && !_redraw) return (gameTick % (GameTask.Fast ? 6 : 3) == 0);
 
 			DrawLayer(_menuBar, gameTick, 0, 0);

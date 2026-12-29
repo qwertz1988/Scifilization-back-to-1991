@@ -18,6 +18,7 @@ using CivOne.Events;
 using CivOne.IO;
 using CivOne.Graphics;
 using CivOne.Graphics.ImageFormats;
+using CivOne.Original;
 using CivOne.Screens;
 using CivOne.Graphics.Sprites;
 using CivOne.Tasks;
@@ -368,6 +369,7 @@ namespace CivOne
 				{
 					composite.MergePalette(themedScreen.Palette, 1, 18);
 					composite.MergePalette(themedScreen.Palette, 96, 8);
+					composite.MergePalette(themedScreen.Palette, OriginalPalette.Water, 2 * OriginalPalette.WaterLength);
 				}
 			}
 			Runtime.Palette = composite;

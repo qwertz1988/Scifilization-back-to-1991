@@ -44,6 +44,12 @@ namespace CivOne.Graphics
 			Alignment = TextAlign.Center
 		};
 
+		public TextSettings WithShadow(byte colour)
+		{
+			BottomColour = colour;
+			return this;
+		}
+
 		public static TextSettings ThreeLayers(byte colour, byte topColour, byte bottomColour) => new TextSettings()
 		{
 			Colour = colour,

@@ -10,6 +10,7 @@
 using System.Collections.Generic;
 using CivOne.Enums;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.Tiles;
 
 using static CivOne.Enums.Direction;
@@ -21,9 +22,9 @@ namespace CivOne.Graphics.Sprites
 		private static Direction[] Cross => [North, East, South, West];
 		private static Free Free => Free.Instance;
 
-		private static Bytemap GetLandBase() => Free.LandBase;
+		private static Bytemap GetLandBase() => OriginalSprites.LandBase() ?? Free.LandBase;
 
-		private static Bytemap GetOceanBase() => Free.OceanBase;
+		private static Bytemap GetOceanBase() => OriginalSprites.OceanBase() ?? Free.OceanBase;
 
 		private static Bytemap GetLakeBase() => Free.LakeTile();
 
@@ -38,6 +39,7 @@ namespace CivOne.Graphics.Sprites
 			if (directions.Land == Direction.None && directions.Rivers == Direction.None)
 				return null;
 
+			if (OriginalSprites.Coast(directions.Land, directions.Rivers) is Bytemap original) return original;
 			Bytemap output = new Bytemap(16, 16);
 			if (directions.Land != Direction.None)
 				output.AddLayer(Free.CoastLayer(directions.Land));
@@ -45,10 +47,11 @@ namespace CivOne.Graphics.Sprites
 			return output;
 		}
 		
-		private static Bytemap? GetRiverLayer(Direction directions) => Free.River(directions);
+		private static Bytemap? GetRiverLayer(Direction directions) => OriginalSprites.River(directions) ?? Free.River(directions);
 
 		private static Bytemap? GetTileLayer<T>(Direction directions) where T : ITile, new()
 		{
+			if (OriginalSprites.Land(new T().Type, directions) is Bytemap original) return original;
 			if (typeof(T) == typeof(Plains))
 				return Free.PlainsTexture();
 			if (typeof(T) == typeof(Grassland))
@@ -80,6 +83,7 @@ namespace CivOne.Graphics.Sprites
 
 		private static Bytemap GetSpecial<T>() where T : ITile, new()
 		{
+			if (OriginalSprites.Special(new T().Type) is Bytemap original) return original;
 			if (typeof(T) == typeof(Ocean))
 				return Free.Special(Terrain.Ocean);
 			if (typeof(T) == typeof(Jungle))
@@ -111,6 +115,7 @@ namespace CivOne.Graphics.Sprites
 
 		private static Bytemap GetFog(Direction directions)
 		{
+			if (OriginalSprites.Fog(directions) is Bytemap original) return original;
 			Bytemap output = new Bytemap(16, 16);
 			if (directions == None) return output;
 
@@ -125,6 +130,7 @@ namespace CivOne.Graphics.Sprites
 
 		private static Bytemap GetRoad(Direction directions)
 		{
+			if (OriginalSprites.Road(directions) is Bytemap original) return original;
 			// Dirt road: brown spokes toward each connected neighbour, hub at centre.
 			const byte ROAD = 6;  // INK_LOW brown
 			Bytemap output = new Bytemap(16, 16);
@@ -139,6 +145,7 @@ namespace CivOne.Graphics.Sprites
 
 		private static Bytemap GetRailRoad(Direction directions)
 		{
+			if (OriginalSprites.RailRoad(directions) is Bytemap original) return original;
 			// Railroad: steel-grey spokes with dark crossties, hub at centre.
 			const byte RAIL = 20;  // light steel grey (greyscale ramp 16-31)
 			const byte TIE  = 5;   // BORDER — dark ties
@@ -256,13 +263,14 @@ namespace CivOne.Graphics.Sprites
 
 		private static Bytemap GetIrrigation()
 		{
-			return Free.Irrigation();
+			return OriginalSprites.Irrigation() ?? Free.Irrigation();
 		}
 
 		// Mine: [mine] override from improvement_tiles.txt, else a procedural dark
 		// shaft cut into the rock with amber ore glints.
 		private static Bytemap GetMine()
 		{
+			if (OriginalSprites.Mine() is Bytemap original) return original;
 			byte[]? over = Free.Improvement("mine");
 			if (over is not null) return new Bytemap(16, 16).FromByteArray(over);
 
@@ -320,6 +328,7 @@ namespace CivOne.Graphics.Sprites
 		// Fortress: [fortress] override, else a procedural crenellated stone wall.
 		private static Bytemap GetFortress()
 		{
+			if (OriginalSprites.Fortress() is Bytemap original) return original;
 			byte[]? over = Free.Improvement("fortress");
 			if (over is not null) return new Bytemap(16, 16).FromByteArray(over);
 
@@ -337,6 +346,7 @@ namespace CivOne.Graphics.Sprites
 		// Goody hut: [hut] override, else a procedural brown hut with peaked roof.
 		private static Bytemap GetHut()
 		{
+			if (OriginalSprites.Hut() is Bytemap original) return original;
 			byte[]? over = Free.Improvement("hut");
 			if (over is not null) return new Bytemap(16, 16).FromByteArray(over);
 
@@ -353,6 +363,7 @@ namespace CivOne.Graphics.Sprites
 
 		private static Bytemap GetPollution()
 		{
+			if (OriginalSprites.Pollution() is Bytemap original) return original;
 			// Amber phosphor smog cloud: idx 57 = orange-amber body, 9 = bright yellow glow, 1 = golden shadow
 			Bytemap output = new Bytemap(16, 16);
 			const byte body = 57;   // #e88440 orange-amber
@@ -429,7 +440,7 @@ namespace CivOne.Graphics.Sprites
 
 		public static Bytemap? LandCoastErosion(ITile tile)
 		{
-			if (tile.IsOcean) return null;
+			if (tile.IsOcean || OriginalSprites.HasTerrain) return null;
 			bool N  = tile[0,  -1]?.IsOcean == true;
 			bool E  = tile[1,   0]?.IsOcean == true;
 			bool S  = tile[0,   1]?.IsOcean == true;
@@ -457,7 +468,8 @@ namespace CivOne.Graphics.Sprites
 
 		public static ISprite TileBase(ITile tile)
 		{
-			if (tile.IsOcean && tile.X >= 0 && Map.Instance.IsFreshwaterAt(tile.X, tile.Y))
+			// The 1991 game drew a lake as sea, coast and all.
+			if (!OriginalSprites.HasTerrain && tile.IsOcean && tile.X >= 0 && Map.Instance.IsFreshwaterAt(tile.X, tile.Y))
 				return LakeBase;
 			return tile.IsOcean ? OceanBase : LandBase;
 		}
@@ -515,12 +527,12 @@ namespace CivOne.Graphics.Sprites
 				case Jungle _: return Jungle[directions];
 				case Mountains _: return Mountains[directions];
 				case Ocean _:
-					if (tile.X >= 0 && Map.Instance.IsFreshwaterAt(tile.X, tile.Y))
+					if (!OriginalSprites.HasTerrain && tile.X >= 0 && Map.Instance.IsFreshwaterAt(tile.X, tile.Y))
 						return LakeShore[directions];
 					return Ocean[(directions, riverDirections)];
 				case Plains _: return Plains[directions];
 				case River _:
-					if (Free.HasRiverOverlays)
+					if (Free.HasRiverOverlays && !OriginalSprites.HasTerrain)
 					{
 						// Stable coordinate hash picks the _a/_b cut for straights and
 						// bends — deterministic across frames and reloads, never RNG.
@@ -555,7 +567,7 @@ namespace CivOne.Graphics.Sprites
 				// rivers and lake shores
 				River, RiverOverlay, LakeShore,
 				// improvement overlays sourced from the tile files
-				Irrigation, Mine, Fortress, Hut, Road, RailRoad, Pollution,
+				Irrigation, Mine, Fortress, Hut, Road, RailRoad, Pollution, Fog, Generic.Fortify,
 				// special-resource sprites
 				Seals, DesertOil, Game, Shield, Coal, WoodedCoal, Gems, Iron, Fish, Horses, Oil, TundraGame, RiverGold, Copper, Salt,
 			})
@@ -566,7 +578,7 @@ namespace CivOne.Graphics.Sprites
 		{
 			var key = (terrain, continentId);
 			if (!_faunaSprites.TryGetValue(key, out var sprite))
-				_faunaSprites[key] = sprite = new CachedSprite(() => Free.Special(terrain, continentId));
+				_faunaSprites[key] = sprite = new CachedSprite(() => OriginalSprites.Special(terrain) ?? Free.Special(terrain, continentId));
 			return sprite;
 		}
 

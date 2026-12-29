@@ -20,7 +20,7 @@ namespace CivOne.Screens
 	{
 		private const int FONT = 0;
 
-		private readonly (string Label, Func<bool> Get, Action Toggle)[] _options;
+		private readonly (Func<string> Label, Func<bool> Get, Action Toggle)[] _options;
 		private int  _cursor = 0;
 		private bool _update = true;
 
@@ -61,7 +61,7 @@ namespace CivOne.Screens
 				                    : (on  ? CassetteTheme.INK_HIGH  : CassetteTheme.INK_MID);
 
 				this.DrawText(on ? "^" : " ",    FONT, checkCol, px + 5,      ry);
-				this.DrawText(_options[i].Label, FONT, textCol,  px + 5 + 8,  ry);
+				this.DrawText(_options[i].Label(), FONT, textCol,  px + 5 + 8,  ry);
 			}
 
 			int footerY = py + HeaderH + ListH + 2;
@@ -131,24 +131,25 @@ namespace CivOne.Screens
 
 			this.AddLayer(Common.Screens.Last(), 0, 0);
 
-			_options = new (string, Func<bool>, Action)[]
+			_options = new (Func<string>, Func<bool>, Action)[]
 			{
-				("Instant Advice",    () => Game.InstantAdvice,   () => { Game.InstantAdvice   = !Game.InstantAdvice;   }),
-				("End of Turn",       () => Game.EndOfTurn,       () => { Game.EndOfTurn       = !Game.EndOfTurn;       }),
-				("Animations",        () => Game.Animations,      () => { Game.Animations      = !Game.Animations;      }),
-				("Enemy Moves",       () => Game.EnemyMoves,      () => { Game.EnemyMoves      = !Game.EnemyMoves;      }),
-				("Civipedia Text",  () => Game.CivilopediaText, () => { Game.CivilopediaText = !Game.CivilopediaText; }),
-				("Circuses",          () => Game.Circuses,        () => { Game.Circuses        = !Game.Circuses;        }),
-				("Barricades",        () => Game.Barricades,      () => { Game.Barricades      = !Game.Barricades;      }),
-				("Aqueducts",         () => Game.Aqueducts,       () => { Game.Aqueducts       = !Game.Aqueducts;       }),
-				("Cursor Coords",     () => Settings.CursorCoords, () => { Settings.CursorCoords = !Settings.CursorCoords; }),
-				("Quiet Build Queue", () => Settings.QuietBuilds,  () => { Settings.QuietBuilds  = !Settings.QuietBuilds;  }),
-				("Cursed Wonders",    () => Settings.CursedWonders, () => { Settings.CursedWonders = !Settings.CursedWonders; }),
-				("Change Penalty",    () => Settings.ProductionChangePenalty, () => { Settings.ProductionChangePenalty = !Settings.ProductionChangePenalty; }),
-				("Power Saving",      () => Settings.PowerSaving, () => { Settings.PowerSaving  = !Settings.PowerSaving;  }),
-				("Autopilot",         () => Settings.Autopilot,   () => { Settings.Autopilot   = !Settings.Autopilot;   }),
-				("Watch Mode",        () => Settings.WatchMode,   () => { Settings.WatchMode   = !Settings.WatchMode;   }),
-				("Debug Menu",        () => Settings.DebugMenu,   () => { Settings.DebugMenu   = !Settings.DebugMenu;   }),
+				(() => "Instant Advice",    () => Game.InstantAdvice,   () => { Game.InstantAdvice   = !Game.InstantAdvice;   }),
+				(() => "End of Turn",       () => Game.EndOfTurn,       () => { Game.EndOfTurn       = !Game.EndOfTurn;       }),
+				(() => "Animations",        () => Game.Animations,      () => { Game.Animations      = !Game.Animations;      }),
+				(() => $"Explosions: {Settings.ExplosionSpeedName}", () => true, () => Settings.ExplosionSpeed++),
+				(() => "Enemy Moves",       () => Game.EnemyMoves,      () => { Game.EnemyMoves      = !Game.EnemyMoves;      }),
+				(() => "Civipedia Text",  () => Game.CivilopediaText, () => { Game.CivilopediaText = !Game.CivilopediaText; }),
+				(() => "Circuses",          () => Game.Circuses,        () => { Game.Circuses        = !Game.Circuses;        }),
+				(() => "Barricades",        () => Game.Barricades,      () => { Game.Barricades      = !Game.Barricades;      }),
+				(() => "Aqueducts",         () => Game.Aqueducts,       () => { Game.Aqueducts       = !Game.Aqueducts;       }),
+				(() => "Cursor Coords",     () => Settings.CursorCoords, () => { Settings.CursorCoords = !Settings.CursorCoords; }),
+				(() => "Quiet Build Queue", () => Settings.QuietBuilds,  () => { Settings.QuietBuilds  = !Settings.QuietBuilds;  }),
+				(() => "Cursed Wonders",    () => Settings.CursedWonders, () => { Settings.CursedWonders = !Settings.CursedWonders; }),
+				(() => "Change Penalty",    () => Settings.ProductionChangePenalty, () => { Settings.ProductionChangePenalty = !Settings.ProductionChangePenalty; }),
+				(() => "Power Saving",      () => Settings.PowerSaving, () => { Settings.PowerSaving  = !Settings.PowerSaving;  }),
+				(() => "Autopilot",         () => Settings.Autopilot,   () => { Settings.Autopilot   = !Settings.Autopilot;   }),
+				(() => "Watch Mode",        () => Settings.WatchMode,   () => { Settings.WatchMode   = !Settings.WatchMode;   }),
+				(() => "Debug Menu",        () => Settings.DebugMenu,   () => { Settings.DebugMenu   = !Settings.DebugMenu;   }),
 			};
 		}
 	}

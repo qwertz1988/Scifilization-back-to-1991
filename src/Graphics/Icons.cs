@@ -12,6 +12,8 @@ using CivOne.Civilizations;
 using CivOne.Enums;
 using CivOne.Graphics.Sprites;
 using CivOne.Governments;
+using CivOne.IO;
+using CivOne.Original;
 
 namespace CivOne.Graphics
 {
@@ -370,6 +372,9 @@ namespace CivOne.Graphics
 			if (Game.Instance?.GetPlayer(city.Owner)?.Civilization is Olvir)
 				return OlvirCity(city, smallFont);
 
+			if (OriginalSprites.City(city.Owner, city.Tile.Units.Length > 0) is Bytemap square)
+				return OriginalCity(city, square, smallFont);
+
 			IBitmap output = new Picture(16, 16);
 
 			// Black field
@@ -431,6 +436,19 @@ namespace CivOne.Graphics
 			int dots = RouteDotCount(city);
 			for (int i = 0; i < dots; i++)
 				output.FillRectangle(1 + i * 2, 14, 1, 2, CassetteTheme.BG0);
+		}
+
+		private static IBitmap OriginalCity(City city, Bytemap square, bool smallFont)
+		{
+			IBitmap output = new Picture(square, Common.GetPalette256);
+			byte black = OriginalPalette.Slot(5), numeral = CityNumeralColour(city);
+			// Riots, famine and the like colour the number, on black: no colour shows on every civ's.
+			bool special = numeral != CassetteTheme.PHOS;
+			if (special) output.FillRectangle(3, 4, 11, 9, black);
+			output.DrawText($"{city.Size}", smallFont ? 1 : 0, special ? numeral : black, 9, 5, TextAlign.Center);
+			if (city.HasBuilding<CityWalls>()) output.AddLayer(Generic.Fortify, 0, 0);
+			DrawRouteDots(output, city);
+			return output;
 		}
 
 		private static IBitmap OlvirCity(City city, bool smallFont)

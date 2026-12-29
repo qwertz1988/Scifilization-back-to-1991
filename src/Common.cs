@@ -26,6 +26,7 @@ using CivOne.Buildings;
 using CivOne.Civilizations;
 using CivOne.Enums;
 using CivOne.Graphics;
+using CivOne.Original;
 using CivOne.Screens;
 using CivOne.Tiles;
 using CivOne.Units;
@@ -70,17 +71,18 @@ namespace CivOne
 		// that returns later, and a game at 1915 CE had 21 slots, the Arabs in slot 20: the
 		// first Arab city on the minimap indexed ColourLight[20] and crashed the game. So the
 		// tables wrap, and every existing `ColourLight[owner]` stays legal at any slot.
-		public static readonly SlotColours ColourLight     = new(16, 11, 13, 14, 17, 15, 16, 11, 13, 14, 17, 15, 16, 11, 13, 14, 17, 15, 12,  7);
+		public static readonly SlotColours ColourLight     = new(OriginalPalette.Light, 16, 11, 13, 14, 17, 15, 16, 11, 13, 14, 17, 15, 16, 11, 13, 14, 17, 15, 12,  7);
 		// Slot 0 (Barbarians) is deliberately red/red: it's a fixed, single slot with no other
 		// civ to disambiguate it from, so it stays solid red (classic Civ) rather than red/white.
-		public static readonly SlotColours BannerSecondary = new(16, 17, 14, 13, 16, 11, 17, 15, 16, 15, 13, 14, 13, 14, 17, 16, 15, 16, 17, 16);
-		public static readonly SlotColours ColourDark      = new( 4,  7,  2,  1, 10,  3,  4,  8,  5,  4,  3,  4,  4,  3,  5,  3,  1, 10,  3,  4);
+		public static readonly SlotColours BannerSecondary = new(OriginalPalette.Dark, 16, 17, 14, 13, 16, 11, 17, 15, 16, 15, 13, 14, 13, 14, 17, 16, 15, 16, 17, 16);
+		public static readonly SlotColours ColourDark      = new(OriginalPalette.Dark,  4,  7,  2,  1, 10,  3,  4,  8,  5,  4,  3,  4,  4,  3,  5,  3,  1, 10,  3,  4);
 
 		public sealed class SlotColours
 		{
 			private readonly byte[] _colours;
-			public SlotColours(params byte[] colours) => _colours = colours;
-			public byte this[int slot] => _colours[slot % _colours.Length];
+			private readonly Func<int, byte> _original;   // with the original art, its players' colours
+			public SlotColours(Func<int, byte> original, params byte[] colours) => (_original, _colours) = (original, colours);
+			public byte this[int slot] => OriginalPalette.Active ? OriginalPalette.Slot(_original(slot)) : _colours[slot % _colours.Length];
 			public int Length => _colours.Length;
 		}
 
@@ -971,9 +973,12 @@ namespace CivOne
 			get
 			{
 				if (_palette256 is null)
+				{
 					_palette256 = ParsePalette(File.Exists(PaletteFilePath) ? File.ReadAllLines(PaletteFilePath) : null)
 					           ?? ParsePalette(EmbeddedPaletteLines())
 					           ?? throw new InvalidOperationException($"no palette: {PaletteResource} is not in the assembly");
+					OriginalPalette.AddTo(_palette256);
+				}
 				return _palette256;
 			}
 		}

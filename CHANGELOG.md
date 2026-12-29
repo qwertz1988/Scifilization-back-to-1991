@@ -8,7 +8,16 @@ Changes of this fork (branch `original-graphics`) against
 ### Added
 
 - Setup > Original Civ 1 files: choose the folder of your own copy of the 1991
-  game. The files are read there and never copied. Nothing is drawn from them yet.
+  game (Shift+F1 on the title screen, or start with `--setup`). The files are read
+  there and never copied.
+- With those files, the map is drawn in the original graphics: terrain, coasts,
+  rivers, specials, roads, improvements, fog, the 28 original units, cities and
+  the players' colours. Terrain, specials and units that Scifilization added keep
+  its art. Lakes look like sea, as in 1991. City squares no longer show the three
+  marks for wonders, capital and blocked growth.
+- With those files, a destroyed unit shows the original explosion.
+- "Explosions" in the in-game options sets how long an explosion lasts: Fast,
+  Normal, Slow or Very Slow. Unit moves are not affected.
 
 ### Changed
 

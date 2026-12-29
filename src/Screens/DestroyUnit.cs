@@ -13,6 +13,7 @@ using CivOne.Events;
 using CivOne.Graphics;
 using CivOne.Graphics.Sprites;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.Units;
 
 namespace CivOne.Screens
@@ -28,12 +29,14 @@ namespace CivOne.Screens
 	internal class DestroyUnit : BaseScreen
 	{
 		private const int NOISE_COUNT = 8;
+		internal const int FrameCount = 8;
 
 		private readonly Random _rng = new Random();   // the screen's own dice; see ScreenDiceTests
 		private readonly IUnit _unit;
 		private readonly bool _stack;
 		private readonly Player? _credit;
-		private int _noiseCounter = NOISE_COUNT + 2;
+		private readonly int _updatesPerFrame = Settings.ExplosionUpdates;
+		private uint? _firstTick;
 
 		internal DestroyUnit(IUnit unit, bool stack, Player? credit = null)
 		{
@@ -58,22 +61,27 @@ namespace CivOne.Screens
 			int yy = _unit.Y - Common.GamePlay.Y;
 			bool onScreen = xx < Common.GamePlay.TilesX && yy >= 0 && yy < Common.GamePlay.TilesY;
 
+			_firstTick ??= gameTick;
+			int frame = (int)(gameTick - _firstTick.Value) / _updatesPerFrame;
 			this.Clear(0);
+			if (frame >= FrameCount)
+			{
+				FinishAndDestroy(gameTick);
+				return true;
+			}
 
 			if (onScreen)
 			{
 				int sx = ox + xx * px;
 				int sy = oy + yy * px;
-				// ponytail: crude static block; the DOS explosion sprites it stood in for are gone
-				Bytemap noise = new Bytemap(px, px);
+				using Bytemap? sprite = OriginalSprites.Explosion(frame);
+				// ponytail: crude static block, where the player has no original files
+				using Bytemap picture = new Bytemap(px, px);
 				for (int y = 0; y < px; y++)
 				for (int x = 0; x < px; x++)
-					noise[x, y] = (byte)_rng.Next(1, NOISE_COUNT);
-				this.AddLayer(noise, sx, sy);
+					picture[x, y] = sprite is null ? (byte)_rng.Next(1, NOISE_COUNT) : sprite[x * 16 / px, y * 16 / px];
+				this.AddLayer(picture, sx, sy);
 			}
-
-			_noiseCounter--;
-			if (_noiseCounter == 0) FinishAndDestroy(gameTick);
 
 			return true;
 		}

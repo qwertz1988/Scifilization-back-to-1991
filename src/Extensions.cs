@@ -20,6 +20,7 @@ using CivOne.Graphics;
 using CivOne.Graphics.ImageFormats;
 using CivOne.IO;
 using CivOne.Leaders;
+using CivOne.Original;
 
 namespace CivOne
 {
@@ -210,6 +211,7 @@ namespace CivOne
 				int mx = 768;
 				for (int j = startIndex; j < cmp.Length && j < (startIndex + length); j++)
 				{
+					if (OriginalPalette.IsWater(j)) continue;   // would shimmer on the map
 					int total = Math.Abs((int)pal[i].R - cmp[j].R) + Math.Abs((int)pal[i].G - cmp[j].G) + Math.Abs((int)pal[i].B - cmp[j].B);
 					if (total >= mx) continue;
 					entry = j;

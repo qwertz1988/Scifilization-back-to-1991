@@ -7,6 +7,7 @@
 // You should have received a copy of the CC0 legalcode along with this
 // work. If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
+using CivOne.Original;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -50,7 +51,7 @@ namespace CivOne.Graphics.ImageFormats
 					int best = int.MaxValue;
 					for (int j = 1; j < pal.Length; j++)
 					{
-						if (pa[j] == 0) continue;
+						if (pa[j] == 0 || OriginalPalette.IsWater(j)) continue;   // would shimmer on the map
 						int dr = r - pr[j], dg = g - pg[j], db = b - pb[j];
 						int dist = dr * dr + dg * dg + db * db;
 						if (dist < best) { best = dist; idx = (byte)j; }

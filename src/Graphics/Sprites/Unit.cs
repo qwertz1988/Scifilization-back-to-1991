@@ -9,6 +9,7 @@
 
 using CivOne.Enums;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.Units;
 
 namespace CivOne.Graphics.Sprites
@@ -20,6 +21,8 @@ namespace CivOne.Graphics.Sprites
 
 		private static Bytemap GetUnit((UnitType Type, byte PlayerNumber) unit)
 		{
+			if (OriginalSprites.Unit(unit.Type, unit.PlayerNumber) is Bytemap original) return original;
+
 			byte colourLight = Common.ColourLight[unit.PlayerNumber];
 			// The Sea Caravan borrows the Sail's artwork.
 			UnitType artType = unit.Type == UnitType.SeaCaravan ? UnitType.Sail : unit.Type;
@@ -71,7 +74,9 @@ namespace CivOne.Graphics.Sprites
 		{
 			return new Picture(16, 16)
 				.AddLayer(BaseUnit[(unit.Type, unit.PlayerNumber)].Bitmap)
-				.ColourReplace((5, 7), (8, 7))
+				.ColourReplace(OriginalSprites.HasUnit(unit.Type)
+					? new[] { (OriginalPalette.Slot(5), OriginalPalette.Slot(7)), (OriginalPalette.Slot(8), OriginalPalette.Slot(7)) }
+					: new (byte, byte)[] { (5, 7), (8, 7) })
 				.Bitmap;
 		}
 
@@ -87,7 +92,7 @@ namespace CivOne.Graphics.Sprites
 		{
 			return new Picture(16, 16)
 				.AddLayer(BaseUnit[(unit.Type, unit.PlayerNumber)].Bitmap)
-				.DrawText($"{unit.Letter}", 8, 8, TextSettings.UnitText())
+				.DrawText($"{unit.Letter}", 8, 8, OriginalSprites.HasUnit(unit.Type) ? OriginalSprites.UnitLetter(unit.PlayerNumber) : TextSettings.UnitText())
 				.Bitmap;
 		}
 
@@ -95,6 +100,10 @@ namespace CivOne.Graphics.Sprites
 		private static ISpriteCollection<(UnitType, byte)> SentryUnit = new CachedSpriteCollection<(UnitType, byte)>(GetUnitSentry);
 		private static ISpriteCollection<(UnitType, byte)> FortifyUnit = new CachedSpriteCollection<(UnitType, byte)>(GetUnitFortify);
 		private static ISpriteCollection<(UnitType, char, byte)> LetterUnit = new CachedSpriteCollection<(UnitType, char, byte)>(GetUnitLetter);
+		public static void ClearCaches()
+		{
+			foreach (object sprites in new object[] { BaseUnit, SentryUnit, FortifyUnit, LetterUnit }) (sprites as ICached)?.Clear();
+		}
 		public static ISprite Base<T>(byte playerNumber) where T : IUnit, new() => BaseUnit[(new T().Type, playerNumber)];
 		public static ISprite Base(UnitType type, byte playerNumber) => BaseUnit[(type, playerNumber)];
 		public static ISprite Sentry<T>(byte playerNumber) where T : IUnit, new() => SentryUnit[(new T().Type, playerNumber)];

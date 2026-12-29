@@ -5,7 +5,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export DOTNET_CLI_UI_LANGUAGE=en
-dotnet build tests/CivOne.Tests.csproj -v q -m:4 -nodeReuse:false 2>&1 | grep -E 'error' | sort -u && exit 1
+if ! log=$(dotnet build tests/CivOne.Tests.csproj -v q -m:4 -nodeReuse:false 2>&1); then
+	grep -E 'error' <<<"$log" | sort -u; exit 1   # never test the old build
+fi
 n=${SHARDS:-3}; [ $# -lt "$n" ] && n=$#
 filters=(); i=0
 for t in "$@"; do

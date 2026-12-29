@@ -1,0 +1,229 @@
+// Original-graphics fork tests: map, units, cities and explosion drawn from the player's own
+// copy of the 1991 game (see OriginalArtTests). CIVONE_RENDER names a folder outside the
+// repo to which the drawn scenes are written as PPM pictures, for looking at them.
+
+using System;
+using System.IO;
+using System.Linq;
+using CivOne.Buildings;
+using CivOne.Enums;
+using CivOne.Graphics;
+using CivOne.Graphics.Sprites;
+using CivOne.IO;
+using CivOne.Original;
+using CivOne.Screens;
+using CivOne.Tiles;
+using CivOne.Units;
+
+namespace CivOne.Tests
+{
+	public class OriginalGraphicsTests : IDisposable
+	{
+		public OriginalGraphicsTests()
+		{
+			Sim.EnsureRuntime();
+			Settings.Instance.OriginalFolder = OriginalFilesFactAttribute.Folder;
+		}
+
+		public void Dispose() => Settings.Instance.OriginalFolder = "";
+
+		private static void Write(string name, Bytemap map, Palette palette)
+		{
+			string folder = Environment.GetEnvironmentVariable("CIVONE_RENDER");
+			if (string.IsNullOrEmpty(folder)) return;
+			using FileStream f = File.Create(Path.Combine(folder, name + ".ppm"));
+			f.Write(System.Text.Encoding.ASCII.GetBytes($"P6 {map.Width} {map.Height} 255\n"));
+			f.Write(map.ToByteArray().SelectMany(i => new[] { palette[i].R, palette[i].G, palette[i].B }).ToArray());
+		}
+
+		private static bool IsOriginal(byte pixel) => pixel == 0 || pixel >= 112 && pixel <= 224;
+
+		private static void Paint(int x, int y, int w, int h, Terrain type)
+		{
+			for (int yy = y; yy < y + h; yy++)
+			for (int xx = x; xx < x + w; xx++) Map.Instance.ChangeTileType(xx, yy, type);
+		}
+
+		private static City Scene()
+		{
+			Sim.NewGame(width: 80, height: 50);
+			// The new units' own art, as the runtime installs it.
+			string tiles = Path.Combine(Settings.Instance.StorageDirectory, "unit_tiles");
+			Directory.CreateDirectory(tiles);
+			foreach (string file in Directory.GetFiles(Path.Combine(Sim.RepoRoot(), "runtime/sdl/Resources/defaults/unit_tiles")))
+				File.Copy(file, Path.Combine(tiles, Path.GetFileName(file)), true);
+			BaseUnit.LoadModifications();
+			Unit.ClearCaches();
+			Game g = Game.Instance;
+			foreach (IUnit u in g.GetUnits()) g.DisbandUnit(u);
+			Paint(18, 8, 30, 24, Terrain.Ocean);
+			Paint(20, 10, 24, 18, Terrain.Grassland1);
+			Terrain[] kinds = { Terrain.Desert, Terrain.Plains, Terrain.Forest, Terrain.Hills, Terrain.Mountains, Terrain.Tundra,
+			                    Terrain.Arctic, Terrain.Swamp, Terrain.Jungle, Terrain.ForestedHills, Terrain.SaltFlat };
+			for (int i = 0; i < kinds.Length; i++) Paint(20 + i * 2, 11, 2, 3, kinds[i]);
+			foreach (int x in Enumerable.Range(20, 9)) Map.Instance.ChangeTileType(x, 16, Terrain.River);
+			Paint(28, 17, 1, 3, Terrain.River);
+			Paint(34, 16, 3, 2, Terrain.Ocean);                      // a lake
+			Paint(41, 24, 3, 4, Terrain.Ocean);                      // a bay
+			ITile T(int x, int y) => Map.Instance[x, y]!;
+			for (int x = 20; x < 30; x++) T(x, 20).Road = true;
+			for (int y = 18; y < 23; y++) T(24, y).Road = true;
+			for (int x = 24; x < 30; x++) T(x, 21).RailRoad = true;
+			T(21, 15).Irrigation = T(22, 15).Irrigation = T(20, 12).Irrigation = T(23, 12).Irrigation = true;
+			T(26, 12).Mine = T(28, 12).Mine = true;
+			T(31, 20).Fortress = true;
+			T(32, 20).Pollution = true;
+			T(33, 20).Hut = true;
+
+			for (int id = 0; id < 41; id++)
+				g.CreateUnit((UnitType)id, 20 + id % 14, 23 + id / 14, (byte)(id % 7));
+			var land = g.GetUnits().Where(u => u.Y == 23).OrderBy(u => u.X).ToArray();
+			land[1].Fortify = true;
+			land[2].Sentry = true;
+
+			g.HumanPlayer.Explore(32, 19, range: 14);
+			City city = g.AddCity(g.HumanPlayer, 0, 30, 18)!;
+			city.Size = 7;
+			city.AddBuilding(new CityWalls());
+			City other = g.AddCity(g.Players.First(p => p != g.HumanPlayer && g.PlayerNumber(p) > 1), 1, 38, 20)!;
+			other.Size = 12;
+			Sim.ClearTasks();
+			return city;
+		}
+
+		[OriginalFilesFact]
+		public void TheMapIsDrawnFromTheOriginalSheets()
+		{
+			Scene();
+			using IBitmap map = Map.Instance[17, 7, 32, 26].ToBitmap(player: Game.Instance.HumanPlayer);
+			using Palette palette = Common.GetPalette256.Copy();
+			CassetteTheme.ApplyTo(palette);
+			Write("scene", map.Bitmap, palette);
+			for (Terrain t = Terrain.Desert; t <= Terrain.Ocean; t++)
+			{
+				if (t == Terrain.Ocean) continue;
+				Bytemap tile = OriginalSprites.Land(t, Direction.None);
+				Assert.Contains(tile.ToByteArray(), p => p != 0);
+				Assert.All(tile.ToByteArray(), p => Assert.True(IsOriginal(p)));
+			}
+		}
+
+		[OriginalFilesFact]
+		public void EveryOriginalUnitHasItsSpriteAndEveryNewOneKeepsItsOwn()
+		{
+			for (int id = 0; id <= 40; id++)
+			{
+				byte[] pixels = Unit.Base((UnitType)id, 1).Bitmap.ToByteArray();
+				bool original = id < 28 || (UnitType)id == UnitType.SeaCaravan;
+				Assert.Equal(original, OriginalSprites.HasUnit((UnitType)id));
+				if (original) Assert.All(pixels, p => Assert.True(IsOriginal(p)));
+				else Assert.Contains(pixels, p => p is > 0 and < 112);
+			}
+			// The owner decides the colour.
+			Assert.NotEqual(Unit.Base(UnitType.Settlers, 1).Bitmap.ToByteArray(), Unit.Base(UnitType.Settlers, 2).Bitmap.ToByteArray());
+		}
+
+		[OriginalFilesFact]
+		public void TheMapScreenTurnsTheOriginalWaterColours()
+		{
+			Scene();
+			var screen = new GamePlay();
+			Common.AddScreen(screen);
+			try
+			{
+				screen.CenterOnPoint(30, 18);
+				for (uint t = 1; t <= 4; t++) screen.Update(t);
+				Write("gameplay", screen.Bitmap, screen.Palette);
+				Colour first = screen.Palette[OriginalPalette.Water], last = screen.Palette[OriginalPalette.Water + 7];
+				for (uint t = 5; t <= 6; t++) screen.Update(t);
+				Assert.Equal(last, screen.Palette[OriginalPalette.Water]);
+				Assert.NotEqual(first, last);
+			}
+			finally { Common.DestroyScreen(screen); }
+		}
+
+		[OriginalFilesFact]
+		public void SetupAndOptionsShowTheNewEntries()
+		{
+			Scene();
+			var game = new GamePlay();
+			Common.AddScreen(game);
+			var setup = new Setup();
+			Common.AddScreen(setup);
+			setup.Update(1);
+			foreach (string menu in new[] { "MainMenu", "OriginalMenu" })
+			{
+				typeof(BaseScreen).GetMethod("CloseMenus", Any)!.Invoke(setup, new object[] { null });
+				typeof(Setup).GetMethod(menu, Any)!.Invoke(setup, new object[] { 4 });
+				for (uint t = 2; t < 6; t++) foreach (IScreen s in Common.Screens.Reverse().ToArray()) s.Update(t);
+				using Bytemap all = new Bytemap(320, 200);
+				foreach (IScreen s in Common.Screens.Where(s => s != game)) all.AddLayer(s.Bitmap);
+				Write("setup_" + menu, all, setup.Palette);
+				Assert.Contains(all.ToByteArray(), p => p != 0);
+			}
+			typeof(BaseScreen).GetMethod("CloseMenus", Any)!.Invoke(setup, new object[] { null });
+			Common.DestroyScreen(setup);
+
+			var options = new GameOptions();
+			Common.AddScreen(options);
+			options.Update(1);
+			Write("options", options.Bitmap, options.Palette);
+			Common.DestroyScreen(options);
+			Common.DestroyScreen(game);
+		}
+
+		private const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance
+			| System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+
+		[OriginalFilesFact]
+		public void TurningTheFolderOffBringsScifilizationsArtBack()
+		{
+			byte[] original = Unit.Base(UnitType.Settlers, 1).Bitmap.ToByteArray();
+			byte primary = Common.ColourLight[1];
+			Settings.Instance.OriginalFolder = "";
+			Assert.NotEqual(original, Unit.Base(UnitType.Settlers, 1).Bitmap.ToByteArray());
+			Assert.NotEqual(primary, Common.ColourLight[1]);
+			Assert.All(MapTile.OceanBase.Bitmap.ToByteArray(), p => Assert.False(p is >= 113 and <= 223));
+		}
+
+		[OriginalFilesFact]
+		public void TheExplosionShowsAllEightPicturesAtTheChosenSpeed()
+		{
+			int speed = Settings.Instance.ExplosionSpeed;
+			try
+			{
+				foreach (int setting in new[] { 0, 1, 3 })
+				{
+					Settings.Instance.ExplosionSpeed = setting;
+					Scene();
+					var screen = new GamePlay();
+					Common.AddScreen(screen);
+					screen.CenterOnPoint(30, 18);
+					IUnit victim = Game.Instance.CreateUnit(UnitType.Militia, 31, 19, 2)!;
+					for (uint t = 1; t <= 4; t++) screen.Update(t);
+					var boom = new DestroyUnit(victim, false);
+					Common.AddScreen(boom);
+					var seen = new System.Collections.Generic.List<byte[]>();
+					uint tick = 100;
+					while (Game.Instance.GetUnits().Contains(victim) && tick < 200)
+					{
+						boom.Update(tick++);
+						if (!Game.Instance.GetUnits().Contains(victim)) break;
+						seen.Add(boom.Bitmap.ToByteArray());
+						if (setting == 1 && tick % 2 == 1)
+						{
+							using Bytemap both = Bytemap.Copy(screen.Bitmap);
+							both.AddLayer(boom.Bitmap);
+							Write($"boom{seen.Count / 2}", both, screen.Palette);
+						}
+					}
+					Assert.Equal(8 * Settings.Instance.ExplosionUpdates, seen.Count);
+					Assert.Equal(8, seen.Select(Convert.ToBase64String).Distinct().Count());
+					Common.DestroyScreen(boom);
+					Common.DestroyScreen(screen);
+				}
+			}
+			finally { Settings.Instance.ExplosionSpeed = speed; }
+		}
+	}
+}

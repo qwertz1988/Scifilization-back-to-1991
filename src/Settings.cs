@@ -44,6 +44,7 @@ namespace CivOne
 		private bool _cursedWonders = true;
 		private bool _productionChangePenalty = false;
 		private string _originalFolder = "";
+		private int _explosionSpeed = 1;
 		private bool _powerSaving = false;
 		private bool _autopilot = false;
 		private bool _watchMode = false;
@@ -71,6 +72,23 @@ namespace CivOne
 				_originalFolder = value ?? "";
 				SetSetting("OriginalFolder", _originalFolder);
 				OriginalArt.Reload();
+				Common.ReloadPalette256();
+				MapTile.ReloadTileCaches();
+				Unit.ClearCaches();
+			}
+		}
+
+		// Screen updates (15 a second) for each of the 8 pictures of an explosion.
+		private static readonly (string Name, int Updates)[] _explosionSpeeds = { ("Fast", 1), ("Normal", 2), ("Slow", 3), ("Very Slow", 5) };
+		internal string ExplosionSpeedName => _explosionSpeeds[_explosionSpeed].Name;
+		internal int ExplosionUpdates => _explosionSpeeds[_explosionSpeed].Updates;
+		internal int ExplosionSpeed
+		{
+			get => _explosionSpeed;
+			set
+			{
+				_explosionSpeed = value % _explosionSpeeds.Length;
+				SetSetting("ExplosionSpeed", _explosionSpeed.ToString());
 			}
 		}
 
@@ -499,6 +517,7 @@ namespace CivOne
 			GetSetting("CursedWonders", ref _cursedWonders);
 			GetSetting("ProductionChangePenalty", ref _productionChangePenalty);
 			GetSetting("OriginalFolder", ref _originalFolder);
+			GetSetting("ExplosionSpeed", ref _explosionSpeed, 0, _explosionSpeeds.Length - 1);
 			GetSetting("PowerSaving", ref _powerSaving);
 			// Autopilot intentionally NOT loaded from the profile — always starts off.
 			GetSetting("DeityEnabled", ref _deityEnabled);

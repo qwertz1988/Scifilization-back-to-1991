@@ -14,6 +14,7 @@ using CivOne.Enums;
 using CivOne.Graphics;
 using CivOne.Graphics.Sprites;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.Units;
 
 using static CivOne.Enums.Direction;
@@ -232,10 +233,13 @@ namespace CivOne.Tiles
 			IBitmap output = new Picture(16, 16, Palette);
 
 			output.AddLayer(MapTile.TileBase(tile));
+			// The original terrain has gaps for the channels to show through, and is drawn over them.
+			bool original = OriginalSprites.Draws(tile.Type);
+			if (original && settings.Improvements && tile.DrawIrrigation()) output.AddLayer(MapTile.Irrigation);
 			output.AddLayer(MapTile.TileLayer(tile));
 			// Irrigation goes on top of the terrain texture: the desert texture is fully
 			// opaque, so drawing under it (the old order) hid the channels entirely.
-			if (settings.Improvements && tile.DrawIrrigation()) output.AddLayer(MapTile.Irrigation);
+			if (!original && settings.Improvements && tile.DrawIrrigation()) output.AddLayer(MapTile.Irrigation);
 			output.AddLayer(MapTile.TileSpecial(tile));
 			Bytemap? erosion = MapTile.LandCoastErosion(tile);
 			if (erosion is not null) output.AddLayer(erosion, dispose: true);
@@ -253,6 +257,8 @@ namespace CivOne.Tiles
 				if (tile.DrawRailRoad()) output.AddLayer(MapTile.RailRoad[tile.DrawRailRoadDirections()]);
 				if (tile.DrawTransportTube()) output.AddLayer(MapTile.TransportTube[tile.DrawTransportTubeDirections()]);
 			}
+			// The original mine fills its tile: the deposit under it goes on top.
+			if (original && settings.Improvements && tile.DrawMine()) output.AddLayer(MapTile.TileSpecial(tile));
 			if (tile.DrawFortress()) output.AddLayer(MapTile.Fortress);
 			if (tile.DrawHut()) output.AddLayer(MapTile.Hut);
 			if (tile.Pollution && !tile.IsOcean) output.AddLayer(MapTile.Pollution);

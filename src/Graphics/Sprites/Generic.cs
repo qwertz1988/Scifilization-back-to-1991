@@ -8,6 +8,7 @@
 // work. If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
 using CivOne.IO;
+using CivOne.Original;
 
 namespace CivOne.Graphics.Sprites
 {
@@ -15,7 +16,7 @@ namespace CivOne.Graphics.Sprites
 	{
 		private static Free Free => Free.Instance;
 
-		private static Bytemap GetFortify() => Free.Instance.Fortify;
+		private static Bytemap GetFortify() => OriginalSprites.Fortify() ?? Free.Instance.Fortify;
 
 		public static ISprite Fortify = new CachedSprite(GetFortify);
 	}
