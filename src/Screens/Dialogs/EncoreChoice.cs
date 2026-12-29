@@ -18,6 +18,7 @@ namespace CivOne.Screens.Dialogs
 	// way, and again when they land. The win is already banked (Game.BankedVictory) before
 	// this appears, so neither answer can lose it. ConfirmRetire's layout and keys.
 	[OwnPalette]
+	[Original.GreyPanel]
 	internal class EncoreChoice : BaseScreen
 	{
 		private readonly string _title;

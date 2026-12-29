@@ -16,6 +16,7 @@ using CivOne.Tasks;
 namespace CivOne.Screens.Dialogs
 {
 	[OwnPalette]
+	[Original.GreyPanel]
 	internal class ConfirmRetire : BaseScreen
 	{
 		private bool _update = true;

@@ -20,6 +20,7 @@ using CivOne.Wonders;
 namespace CivOne.Screens
 {
 	[Expand]
+	[Original.GreyPanel]
 	internal class CityChooseProduction : BaseScreen
 	{
 		private readonly City _city;
@@ -170,7 +171,8 @@ namespace CivOne.Screens
 			var filtered = Filtered;
 			var queue = _city.ProductionQueue;
 
-			this.FillRectangle(0, 0, Width, Height, CassetteTheme.BG0);
+			// With the original art the menu stands on the city screen.
+			this.FillRectangle(0, 0, Width, Height, Original.OriginalTheme.Active ? (byte)0 : CassetteTheme.BG0);
 			this.DrawCassettePanel(px, py, pw, PanelH);
 
 			// Header
@@ -215,7 +217,7 @@ namespace CivOne.Screens
 
 			// Scroll indicators
 			if (_scrollTop > 0)
-				this.DrawText("^", 0, CassetteTheme.INK_MID, px + pw - 10, listTop);
+				this.DrawText(Original.OriginalTheme.Active ? "+" : "^", 0, CassetteTheme.INK_MID, px + pw - 10, listTop);
 			if (_scrollTop + mvr < filtered.Length)
 				this.DrawText("v", 0, CassetteTheme.INK_MID, px + pw - 10, listTop + (mvr - 1) * RowH);
 

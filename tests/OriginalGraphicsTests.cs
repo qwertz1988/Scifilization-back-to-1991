@@ -173,7 +173,7 @@ namespace CivOne.Tests
 				bool original = id < 28 || (UnitType)id == UnitType.SeaCaravan;
 				Assert.Equal(original, OriginalSprites.HasUnit((UnitType)id));
 				if (original) Assert.All(pixels, p => Assert.True(IsOriginal(p)));
-				else Assert.Contains(pixels, p => p is > 0 and < 112);
+				else Assert.DoesNotContain(pixels, p => p is > 0 and < 19);   // his drawing, in the colours of 1991
 			}
 			// The owner decides the colour.
 			Assert.NotEqual(Unit.Base(UnitType.Settlers, 1).Bitmap.ToByteArray(), Unit.Base(UnitType.Settlers, 2).Bitmap.ToByteArray());
@@ -230,6 +230,22 @@ namespace CivOne.Tests
 
 		private const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Instance
 			| System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+
+		// Scifilization's art classes keep the pictures they hand out: a cleared cache that is
+		// collected must not take them along.
+		[OriginalFilesFact]
+		public void SwitchingTheArtDoesNotDestroySharedPictures()
+		{
+			for (int i = 0; i < 3; i++)
+			{
+				Settings.Instance.OriginalFolder = "";
+				Assert.Equal(256, MapTile.OceanBase.Bitmap.ToByteArray().Length);
+				Settings.Instance.OriginalFolder = OriginalFilesFactAttribute.Folder;
+				Assert.Equal(256, MapTile.OceanBase.Bitmap.ToByteArray().Length);
+				GC.Collect();
+				GC.WaitForPendingFinalizers();
+			}
+		}
 
 		[OriginalFilesFact]
 		public void TurningTheFolderOffBringsScifilizationsArtBack()

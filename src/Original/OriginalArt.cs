@@ -44,6 +44,7 @@ namespace CivOne.Original
 			_pictures.Clear();
 			_fonts = null;
 			_fontsRead = false;
+			CivOne.Graphics.Resources.Instance.ClearTextCache();
 		}
 
 		private static T? Read<T>(string name, Func<byte[], T?> decode) where T : class

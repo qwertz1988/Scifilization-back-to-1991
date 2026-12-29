@@ -12,6 +12,7 @@ using System.Drawing;
 using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
+using CivOne.Original;
 
 namespace CivOne.Screens.GamePlayPanels
 {
@@ -36,7 +37,7 @@ namespace CivOne.Screens.GamePlayPanels
 		{
 			if (_update)
 			{
-				this.Clear(5)
+				this.Clear(OriginalTheme.Active ? OriginalPalette.Slot(5) : (byte)5)
 					.DrawText("GAME", 8, 1)
 					.DrawText("ORDERS", 64, 1)
 					.DrawText("ADVISORS", 128, 1)
@@ -106,7 +107,7 @@ namespace CivOne.Screens.GamePlayPanels
 		public MenuBar(Palette palette) : base(320, 8)
 		{
 			Palette = palette;
-			this.Clear(5);
+			this.Clear(OriginalTheme.Active ? OriginalPalette.Slot(5) : (byte)5);
 			_update = true;
 
 			DefaultTextSettings = TextSettings.DifferentFirstLetter(15, 7);

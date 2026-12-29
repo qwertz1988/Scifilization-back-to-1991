@@ -17,6 +17,7 @@ using CivOne.Units;
 namespace CivOne.Screens
 {
 	[Expand]
+	[Original.GreyPanel]
 	internal class UnitStack : BaseScreen
 	{
 		private const int XX = 101;

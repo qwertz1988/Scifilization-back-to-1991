@@ -17,6 +17,7 @@ using CivOne.Graphics.Sprites;
 using CivOne.IO;
 using CivOne.Tasks;
 using CivOne.Tiles;
+using CivOne.Original;
 using CivOne.Units;
 
 namespace CivOne.Screens.GamePlayPanels
@@ -38,9 +39,16 @@ namespace CivOne.Screens.GamePlayPanels
 		internal const int DemoTop = 15, DemoRow = 9;
 		internal const string Title = "SCIFILIZATION";
 
+		// Everything but the small map stands on the original's grey panel.
+		private void DrawGrey()
+		{
+			OriginalTheme.ToGreyPanel(Bitmap, 0, 0, 80, TitleH);
+			OriginalTheme.ToGreyPanel(Bitmap, 0, TitleH + 50, 80, Bitmap.Height - TitleH - 50);
+		}
+
 		private void DrawTitle() =>
 			this.FillRectangle(0, 0, 80, TitleH, CassetteTheme.BG0)
-				.DrawText(Title, 6, CassetteTheme.PHOS_GLOW, 40, 1, TextAlign.Center);
+				.DrawText(Title, OriginalTheme.Active ? OriginalTheme.SmallFont : 6, CassetteTheme.PHOS_GLOW, 40, 1, TextAlign.Center);
 
 		private void DrawMiniMap(uint gameTick = 0)
 		{
@@ -61,7 +69,7 @@ namespace CivOne.Screens.GamePlayPanels
 					{
 						_miniMap[xx + 1, yy + 1] = (gameTick % 4 <= 1)
 							? CassetteTheme.PHOS_GLOW
-							: (byte)(tile.IsOcean ? CassetteTheme.CYAN : CassetteTheme.OK);
+							: (OriginalTheme.Active ? OriginalTheme.Land(tile.IsOcean) : tile.IsOcean ? CassetteTheme.CYAN : CassetteTheme.OK);
 						continue;
 					}
 
@@ -77,7 +85,7 @@ namespace CivOne.Screens.GamePlayPanels
 						}
 						else
 						{
-							_miniMap[xx + 1, yy + 1] = tile.IsOcean ? CassetteTheme.CYAN : CassetteTheme.INK_LOW;
+							_miniMap[xx + 1, yy + 1] = OriginalTheme.Active ? OriginalTheme.Land(tile.IsOcean) : tile.IsOcean ? CassetteTheme.CYAN : CassetteTheme.INK_LOW;
 						}
 					}
 				}
@@ -109,7 +117,7 @@ namespace CivOne.Screens.GamePlayPanels
 
 			int width = Resources.GetTextSize(0, Game.GameYear).Width;
 			int stage = (int)Math.Floor(((double)Human.Science / Human.ScienceCost) * 4);
-			_demographics.AddLayer(Icons.Lamp(stage), 4 + width, DemoTop + DemoRow - 1);
+			if ((OriginalSprites.Lamp(stage) ?? Icons.Lamp(stage)?.Bitmap) is IO.Bytemap lamp) _demographics.AddLayer(lamp, 4 + width, DemoTop + DemoRow - 1);
 
 			_demographics.DrawText($"{Human.Gold}{IconGlyphs.Gold} {Human.LuxuriesRate}.{Human.TaxesRate}.{Human.ScienceRate}", 0, CassetteTheme.INK_MID, 2, DemoTop + 2 * DemoRow, TextAlign.Left);
 
@@ -486,6 +494,7 @@ namespace CivOne.Screens.GamePlayPanels
 				this.AddLayer(_miniMap, 0, TitleH)
 					.AddLayer(_demographics, 0, TitleH + 50)
 					.AddLayer(_gameInfo, 0, TitleH + 50 + DemographicsH);
+				DrawGrey();
 
 				_update = false;
 				return true;
@@ -550,6 +559,7 @@ namespace CivOne.Screens.GamePlayPanels
 			this.AddLayer(_miniMap, 0, TitleH)
 				.AddLayer(_demographics, 0, TitleH + 50)
 				.AddLayer(_gameInfo, 0, TitleH + 50 + DemographicsH);
+			DrawGrey();
 		}
 
 		public override void Dispose()

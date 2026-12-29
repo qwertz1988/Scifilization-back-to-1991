@@ -20,6 +20,7 @@ using CivOne.Wonders;
 namespace CivOne.Screens.Dialogs
 {
 	[OwnPalette]
+	[Original.GreyPanel]
 	internal class CaravanChoice : BaseScreen
 	{
 		private const int FONT_ID = 0;

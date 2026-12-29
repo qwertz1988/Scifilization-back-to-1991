@@ -21,6 +21,7 @@ namespace CivOne.Screens
 		protected void AddMenu(IMenu menu)
 		{
 			_menus.Add(menu);
+			if (menu is BaseScreen screen) screen.OnGreyPanel |= OnGreyPanel;
 			Common.AddScreen(menu);
 		}
 

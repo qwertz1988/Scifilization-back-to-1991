@@ -472,7 +472,7 @@ namespace CivOne.Screens
 		
 		private void Resize(object sender, ResizeEventArgs args)
 		{
-			this.Clear(5);
+			this.Clear(OriginalPalette.Active ? OriginalPalette.Slot(5) : (byte)5);
 
 			_menuBar.Resize();
 			_sideBar.Resize(args.Height - 8);
@@ -530,7 +530,7 @@ namespace CivOne.Screens
 			}
 			else
 			{
-				this.Clear(5);
+				this.Clear(OriginalPalette.Active ? OriginalPalette.Slot(5) : (byte)5);
 			}
 			
 			_menuBar.GameSelected += MenuBarGame;

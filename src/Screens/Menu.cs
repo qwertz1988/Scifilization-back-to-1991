@@ -135,6 +135,7 @@ namespace CivOne.Screens
 					this.DrawText(Items[i].Text, FontId, (byte)(Items[i].Enabled ? TextColour : DisabledColour), bounds.X + Indent, bounds.Y + 1);
 				}
 				_change = false;
+				DrawGreyPanel();   // also when drawn by ForceUpdate
 				return true;
 			}
 			return false;

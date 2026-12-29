@@ -17,6 +17,7 @@ using static CivOne.Graphics.CassetteTheme;
 namespace CivOne.Screens
 {
 	[OwnPalette]
+	[Original.GreyPanel]
 	internal class Search : BaseScreen
 	{
 		private readonly Input _input;
@@ -97,6 +98,7 @@ namespace CivOne.Screens
 				.FillRectangle(67, 89, 135, 12, PHOS_FAINT);
 
 			_input = new Input(Palette, string.Empty, 0, INK_HIGH, PHOS, 68, 90, 133, 10, 16);
+			_input.OnGreyPanel = true;
 			_input.Accept += Search_Accept;
 			_input.Cancel += Search_Cancel;
 		}

@@ -64,6 +64,7 @@ namespace CivOne.Graphics.Sprites
 			//
 			// The city icon (Icons.City) uses the same two-row banner.
 			byte sec = Common.BannerSecondary[unit.PlayerNumber];
+			Original.OriginalTheme.FixColours(output);
 			output.FillRectangle(0, 14, 8, 2, colourLight);  // left half
 			output.FillRectangle(8, 14, 8, 2, sec);          // right half
 			

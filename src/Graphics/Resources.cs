@@ -97,7 +97,7 @@ namespace CivOne.Graphics
 		
 		public int GetFontHeight(int font)
 		{
-			return Font(font).FontHeight;
+			return Original.OriginalTheme.FontHeight(font) ?? Font(font).FontHeight;
 		}
 		
 		private Bytemap GetLetter(byte colour, int font, char letter)
@@ -107,7 +107,7 @@ namespace CivOne.Graphics
 			{
 				// Icons first, then Pixel Operator for ASCII, then DefaultFont's symbols (★, ♥).
 				IFont face = Glyphs(font) is GlyphFont g && !g.Has(letter) ? _defaultFont : Font(font);
-				_textCache.Add(key, IconGlyphs.Get(letter, colour, Font(font).FontHeight) ?? face.GetLetter(letter, colour));
+				_textCache.Add(key, Original.OriginalTheme.Letter(font, letter, colour) ?? IconGlyphs.Get(letter, colour, Font(font).FontHeight) ?? face.GetLetter(letter, colour));
 			}
 			return _textCache[key];
 		}

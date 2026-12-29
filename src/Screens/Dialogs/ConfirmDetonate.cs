@@ -19,6 +19,7 @@ namespace CivOne.Screens.Dialogs
 	// them into one dialog is a change to four working screens that nobody asked for; noted
 	// rather than done.
 	[OwnPalette]
+	[Original.GreyPanel]
 	internal class ConfirmDetonate : BaseScreen
 	{
 		private bool _update = true;

@@ -135,6 +135,7 @@ namespace CivOne.Screens
 					MenuItem.Create("Do not use original files").SetEnabled(Settings.OriginalFolder.Length > 0).OnSelect((s, a) =>
 					{
 						Settings.OriginalFolder = "";
+						SetColours();
 						GotoMenu(OriginalMenu, OriginalArt.Files.Length)(s, a);
 					}),
 					MenuItem.Create("Back").OnSelect(GotoMenu(MainMenu, 4))
@@ -147,6 +148,7 @@ namespace CivOne.Screens
 			if (string.IsNullOrEmpty(path)) return;   // cancelled
 
 			Settings.OriginalFolder = path;
+			SetColours();
 			CloseMenus();
 			OriginalMenu(OriginalArt.Files.Length);
 		}
@@ -286,8 +288,15 @@ namespace CivOne.Screens
 		{
 			OnResize += Resize;
 			
-			Palette = Common.GetPalette256;
+			SetColours();
 			this.Clear(3);
+		}
+
+		private void SetColours()
+		{
+			using Palette p = Common.GetPalette256.Copy();
+			OriginalTheme.AddTo(p);
+			Palette = p;
 		}
 	}
 }

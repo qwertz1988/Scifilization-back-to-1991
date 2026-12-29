@@ -22,7 +22,7 @@ namespace CivOne.Graphics.Sprites
 			get
 			{
 				if (_bitmap is null)
-					_bitmap = GetSprite();
+					_bitmap = GetSprite() is Bytemap sprite ? Bytemap.Copy(sprite) : null;   // disposed here, and Free lends out its own
 				return _bitmap!;
 			}
 		}

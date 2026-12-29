@@ -15,6 +15,7 @@ using CivOne.Graphics;
 
 namespace CivOne.Screens.Dialogs
 {
+	[Original.GreyPanel]
 	internal abstract class BaseDialog : BaseScreen
 	{
 		private readonly int _left, _top;

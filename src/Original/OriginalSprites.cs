@@ -301,9 +301,19 @@ namespace CivOne.Original
 			return Recolour(sprite);
 		}
 
-		public static Bytemap BluePanel(int width, int height)
+		public static Bytemap? Lamp(int stage) =>
+			OriginalArt.Picture(OriginalArt.Units) is OriginalPicture sheet && stage is >= 0 and <= 3
+				? Recolour(sheet.Slice(128 + 8 * stage, 48, 8, 8)) : null;
+
+		public static Bytemap BluePanel(int width, int height) =>
+			Panel(width, height, OriginalArt.Picture(OriginalArt.Coast)!.Slice(288, 120, 32, 16).ColourReplace(7, 57).ColourReplace(22, 9));
+
+		public static Bytemap GreyPanel(int width, int height) =>
+			Panel(width, height, OriginalArt.Picture(OriginalArt.Coast)!.Slice(288, 120, 32, 16));
+
+		private static Bytemap Panel(int width, int height, Bytemap tile)
 		{
-			Bytemap tile = Recolour(OriginalArt.Picture(OriginalArt.Coast)!.Slice(288, 120, 32, 16).ColourReplace(7, 57).ColourReplace(22, 9));
+			Recolour(tile);
 			Bytemap output = new Bytemap(width, height);
 			for (int y = 0; y < height; y++)
 			for (int x = 0; x < width; x++)

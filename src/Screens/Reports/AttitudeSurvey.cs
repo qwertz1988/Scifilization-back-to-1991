@@ -91,25 +91,26 @@ namespace CivOne.Screens.Reports
 			if (y > Height - 10) return;
 			byte cap = CassetteTheme.PHOS;
 			byte mid = CassetteTheme.INK_MID;
-			this.DrawText("T", FONT_ID, cap, OX + 16,  y); this.DrawText("emple ",    FONT_ID, mid, OX + 22,  y);
-			this.DrawText("M", FONT_ID, cap, OX + 58,  y); this.DrawText("arket ",    FONT_ID, mid, OX + 64,  y);
-			this.DrawText("C", FONT_ID, cap, OX + 96,  y); this.DrawText("athedral ", FONT_ID, mid, OX + 102, y);
-			this.DrawText("B", FONT_ID, cap, OX + 152, y); this.DrawText("ank ",      FONT_ID, mid, OX + 158, y);
-			this.DrawText("L", FONT_ID, cap, OX + 180, y); this.DrawText("Colosseum ",FONT_ID, mid, OX + 186, y);
-			this.DrawText("X", FONT_ID, cap, OX + 240, y); this.DrawText("change ",   FONT_ID, mid, OX + 246, y);
-			this.DrawText("N", FONT_ID, cap, OX + 286, y); this.DrawText("eural ",    FONT_ID, mid, OX + 292, y);
+			int words = Original.OriginalTheme.Active ? Original.OriginalTheme.SmallFont : FONT_ID;   // the columns are set for narrower letters
+			this.DrawText("T", FONT_ID, cap, OX + 16,  y); this.DrawText("emple ",    words, mid, OX + 22,  y);
+			this.DrawText("M", FONT_ID, cap, OX + 58,  y); this.DrawText("arket ",    words, mid, OX + 64,  y);
+			this.DrawText("C", FONT_ID, cap, OX + 96,  y); this.DrawText("athedral ", words, mid, OX + 102, y);
+			this.DrawText("B", FONT_ID, cap, OX + 152, y); this.DrawText("ank ",      words, mid, OX + 158, y);
+			this.DrawText("L", FONT_ID, cap, OX + 180, y); this.DrawText("Colosseum ",words, mid, OX + 186, y);
+			this.DrawText("X", FONT_ID, cap, OX + 240, y); this.DrawText("change ",   words, mid, OX + 246, y);
+			this.DrawText("N", FONT_ID, cap, OX + 286, y); this.DrawText("eural ",    words, mid, OX + 292, y);
 			int y2 = y + 9;
 			if (y2 > Height - 10) return;
-			this.DrawText("V", FONT_ID, cap, OX + 16,  y2); this.DrawText("Civic ",         FONT_ID, mid, OX + 22,  y2);
-			this.DrawText("g", FONT_ID, cap, OX + 56,  y2); this.DrawText("Hang.Gardens ",  FONT_ID, mid, OX + 62,  y2);
-			this.DrawText("s", FONT_ID, cap, OX + 130, y2); this.DrawText("Shakespeare ",   FONT_ID, mid, OX + 136, y2);
-			this.DrawText("j", FONT_ID, cap, OX + 198, y2); this.DrawText("J.S.Bach ",      FONT_ID, mid, OX + 204, y2);
-			this.DrawText("h", FONT_ID, cap, OX + 250, y2); this.DrawText("Michelangelo ",  FONT_ID, mid, OX + 256, y2);
+			this.DrawText("V", FONT_ID, cap, OX + 16,  y2); this.DrawText("Civic ",         words, mid, OX + 22,  y2);
+			this.DrawText("g", FONT_ID, cap, OX + 56,  y2); this.DrawText("Hang.Gardens ",  words, mid, OX + 62,  y2);
+			this.DrawText("s", FONT_ID, cap, OX + 130, y2); this.DrawText("Shakespeare ",   words, mid, OX + 136, y2);
+			this.DrawText("j", FONT_ID, cap, OX + 198, y2); this.DrawText("J.S.Bach ",      words, mid, OX + 204, y2);
+			this.DrawText("h", FONT_ID, cap, OX + 250, y2); this.DrawText("Michelangelo ",  words, mid, OX + 256, y2);
 			int y3 = y2 + 9;
 			if (y3 > Height - 10) return;
-			this.DrawText("f", FONT_ID, cap, OX + 16,  y3); this.DrawText("Hagia Sofia ",   FONT_ID, mid, OX + 22,  y3);
-			this.DrawText("k", FONT_ID, cap, OX + 86,  y3); this.DrawText("Cure for Cancer ",FONT_ID, mid, OX + 92, y3);
-			this.DrawText("t", FONT_ID, cap, OX + 174, y3); this.DrawText("Taj Mahal",      FONT_ID, mid, OX + 180, y3);
+			this.DrawText("f", FONT_ID, cap, OX + 16,  y3); this.DrawText("Hagia Sofia ",   words, mid, OX + 22,  y3);
+			this.DrawText("k", FONT_ID, cap, OX + 86,  y3); this.DrawText("Cure for Cancer ",words, mid, OX + 92, y3);
+			this.DrawText("t", FONT_ID, cap, OX + 174, y3); this.DrawText("Taj Mahal",      words, mid, OX + 180, y3);
 		}
 		
 		protected override bool HasUpdate(uint gameTick)

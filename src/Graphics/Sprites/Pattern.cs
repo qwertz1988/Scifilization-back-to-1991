@@ -15,9 +15,11 @@ namespace CivOne.Graphics.Sprites
 	{
 		private static Free Free => Free.Instance;
 
-		private static Bytemap PatternPanelGrey() => Free.PanelGrey;
+		private static Bytemap PatternPanelGrey() =>
+			Original.OriginalTheme.Active ? Original.OriginalSprites.GreyPanel(32, 16) : Free.PanelGrey;
 
-		private static Bytemap PatternPanelBlue() => Free.PanelBlue;
+		private static Bytemap PatternPanelBlue() =>
+			Original.OriginalTheme.Active ? Original.OriginalSprites.BluePanel(32, 16) : Free.PanelBlue;
 
 		public static readonly ISprite PanelGrey = new CachedSprite(PatternPanelGrey);
 		public static readonly ISprite PanelBlue = new CachedSprite(PatternPanelBlue);

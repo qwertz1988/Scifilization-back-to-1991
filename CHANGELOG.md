@@ -19,6 +19,9 @@ Changes of this fork (branch `original-graphics`) against
 - With those files, city squares have the original numbers and names, and a rioting
   city shows the unhappy citizen. Starving, celebrating and cursed cities are not
   marked on the map, as in 1991.
+- With those files, the game's text is in the original font, menus, dialogs and the
+  side bar are the grey panels of 1991, and the reports and other screens are blue
+  instead of amber. The small map, the world map and the science lamp follow.
 - With those files, the city screen is the one of 1991, with the Info, Happy, Map
   and View pages. It grows with the canvas. Scifilization's additions are fitted in:
   the production queue and a missing material under the shields, and growth,

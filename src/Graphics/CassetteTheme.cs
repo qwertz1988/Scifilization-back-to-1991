@@ -77,6 +77,7 @@ namespace CivOne.Graphics
 			p[101] = new Colour( 15,  55,  98);  // trough 2
 			p[102] = new Colour( 12,  45,  80);  // trough 3
 			p[103] = new Colour( 10,  35,  65);  // trough deepest
+			Original.OriginalTheme.AddTo(p);
 			return p;
 		}
 

@@ -15,6 +15,7 @@ using CivOne.Graphics;
 namespace CivOne.Screens
 {
 	[Expand, OwnPalette]
+	[Original.GreyPanel]
 	internal class CityName : BaseScreen
 	{
 		private Input _input = null!;
@@ -61,7 +62,8 @@ namespace CivOne.Screens
 			int fh = Resources.GetFontHeight(0);
 			string label = _duplicate ? " NAME IN USE " : " CITY NAME ";
 			int lw = Resources.GetTextSize(0, label).Width;
-			this.FillRectangle(px + 8, py, lw, 1, CassetteTheme.BG0);
+			if (Original.OriginalTheme.Active) this.FillRectangle(px + 8, py - fh / 2 - 1, lw, fh + 1, CassetteTheme.BG1);
+			else this.FillRectangle(px + 8, py, lw, 1, CassetteTheme.BG0);
 			this.DrawText(label, 0, CassetteTheme.PHOS, px + 8, py - fh / 2);
 
 			// Input well
@@ -85,6 +87,7 @@ namespace CivOne.Screens
 				_input = new Input(Palette, _initialName, 0,
 					CassetteTheme.INK_HIGH, CassetteTheme.PHOS_FAINT,
 					ix + 3, iy + 3, iw - 6, fh, 12);
+				_input.OnGreyPanel = true;
 				_input.Accept += CityName_Accept;
 				_input.Cancel += CityName_Cancel;
 			}

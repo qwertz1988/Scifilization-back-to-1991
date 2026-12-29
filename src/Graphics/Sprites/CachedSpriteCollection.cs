@@ -21,7 +21,8 @@ namespace CivOne.Graphics.Sprites
 
 			internal Sprite(Bytemap? bitmap)
 			{
-				Bitmap = bitmap!;
+				// A copy: this one is disposed below, and the art classes lend out pictures they keep.
+				Bitmap = bitmap is null ? null! : Bytemap.Copy(bitmap);
 			}
 
 			~Sprite()

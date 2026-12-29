@@ -21,6 +21,7 @@ using CivOne.UserInterface;
 
 namespace CivOne.Screens
 {
+	[Original.GreyPanel]
 	public class GameMenu : BaseScreen
 	{
 		public readonly MenuItemCollection<int> Items;
@@ -92,6 +93,7 @@ namespace CivOne.Screens
 				yy += Resources.GetFontHeight(0);
 				i++;
 			}
+			Original.OriginalTheme.MenuFrame(this);
 			
 			_update = false;
 			return true;

@@ -16,6 +16,7 @@ using CivOne.Graphics;
 namespace CivOne.Screens
 {
 	[Expand]
+	[Original.GreyPanel]
 	internal class GameOptions : BaseScreen
 	{
 		private const int FONT = 0;
@@ -66,8 +67,8 @@ namespace CivOne.Screens
 
 			int footerY = py + HeaderH + ListH + 2;
 			this.DrawCassetteDivider(px + 2, footerY - 1, pw - 4);
-			this.DrawText("\x18\x19 MOVE  ENTER/SPC TOGGLE  ESC CLOSE",
-				FONT, CassetteTheme.INK_LOW, px + pw / 2, footerY + 2, TextAlign.Center);
+			this.DrawText(Original.OriginalTheme.Active ? "ENTER/SPACE TOGGLE  ESC CLOSE" : "\x18\x19 MOVE  ENTER/SPC TOGGLE  ESC CLOSE",
+				Original.OriginalTheme.SmallFont, CassetteTheme.INK_LOW, px + pw / 2, footerY + 2, TextAlign.Center);
 
 			return true;
 		}
@@ -129,7 +130,8 @@ namespace CivOne.Screens
 				p.MergePalette(c, 1, 17);
 			Palette = p;
 
-			this.AddLayer(Common.Screens.Last(), 0, 0);
+			// The copied map must not turn into a grey panel, so with the original art it shines through.
+			if (!Original.OriginalTheme.Active) this.AddLayer(Common.Screens.Last(), 0, 0);
 
 			_options = new (Func<string>, Func<bool>, Action)[]
 			{

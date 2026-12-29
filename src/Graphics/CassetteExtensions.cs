@@ -43,6 +43,8 @@ namespace CivOne.Graphics
 			Size ts = Resources.GetTextSize(font, label);
 
 			// Punch a gap in the top border behind the title, then draw it centered on the line.
+			if (Original.OriginalTheme.Active) bitmap.FillRectangle(x + 8, y - fh / 2 - 1, ts.Width, fh + 1, CassetteTheme.BG1);
+			else
 			bitmap.FillRectangle(x + 8, y, ts.Width, 1, CassetteTheme.BG0);
 			bitmap.DrawText(label, font, CassetteTheme.PHOS, x + 8, y - fh / 2);
 
@@ -69,6 +71,7 @@ namespace CivOne.Graphics
 		// Call this last, after all content has been drawn into the bitmap.
 		public static IBitmap AddScanlines(this IBitmap bitmap, int x = 0, int y = 0, int w = -1, int h = -1)
 		{
+			if (Original.OriginalTheme.Active) return bitmap;   // no tube in 1991
 			int bw = (w < 0) ? bitmap.Width() : w;
 			int bh = (h < 0) ? bitmap.Height() : h;
 			for (int row = y + 1; row < y + bh; row += 2)

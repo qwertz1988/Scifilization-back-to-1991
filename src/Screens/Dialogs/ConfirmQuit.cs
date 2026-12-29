@@ -15,6 +15,7 @@ using CivOne.Graphics;
 namespace CivOne.Screens.Dialogs
 {
 	[OwnPalette]
+	[Original.GreyPanel]
 	internal class ConfirmQuit : BaseScreen
 	{
 		private bool _update = true;

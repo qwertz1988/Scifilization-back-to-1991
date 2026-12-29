@@ -21,6 +21,7 @@ namespace CivOne.Graphics
 		{
 			if (t is null) return CassetteTheme.BG0;
 			if (t.Hut)     return CassetteTheme.ALERT;     // bright red dot
+			if (Original.OriginalTheme.Active) return Original.OriginalTheme.Terrain(t.Type);
 			switch (t.Type)
 			{
 				case Terrain.Ocean:      return CassetteTheme.OCEAN;

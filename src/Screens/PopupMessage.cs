@@ -14,6 +14,7 @@ using CivOne.Graphics;
 namespace CivOne.Screens
 {
 	[OwnPalette]
+	[Original.GreyPanel]
 	internal class PopupMessage : BaseScreen
 	{
 		private bool _update = true;
@@ -68,7 +69,7 @@ namespace CivOne.Screens
 			int yy = py + 4;
 			if (title is not null)
 			{
-				this.DrawText(title, 0, CassetteTheme.INK_HIGH, px + innerW / 2, yy, TextAlign.Center);
+				this.DrawText(title, 0, Original.OriginalTheme.Active && colour == 4 ? Original.OriginalPalette.Slot(15) : CassetteTheme.INK_HIGH, px + innerW / 2, yy, TextAlign.Center);
 				yy += lineHeight;
 			}
 			for (int i = 0; i < message.Length; i++)

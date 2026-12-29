@@ -54,15 +54,28 @@ namespace CivOne.Screens
 
 		public virtual MouseCursor Cursor => _cursor;
 
+		// With the original art, popups and their menus are the grey panels of 1991.
+		internal bool OnGreyPanel { get; set; }
+		private bool _updated;
+		private protected void DrawGreyPanel()
+		{
+			if (OnGreyPanel) Original.OriginalTheme.ToGreyPanel(Bitmap);
+		}
+
 		public bool Update(uint gameTick)
 		{
 			if (CanExpand && SizeChanged)
 			{
 				Resize(Runtime.CanvasWidth, Runtime.CanvasHeight);
 				HasUpdate(gameTick);
+				DrawGreyPanel();
 				return true;
 			}
-			return HasUpdate(gameTick);
+			bool first = OnGreyPanel && !_updated;   // some popups are drawn as they are made
+			_updated = true;
+			if (!HasUpdate(gameTick) && !first) return false;
+			DrawGreyPanel();
+			return true;
 		}
 		public virtual bool KeyDown(KeyboardEventArgs args) => false;
 		public virtual bool MouseDown(ScreenEventArgs args) => false;
@@ -81,6 +94,7 @@ namespace CivOne.Screens
 		protected BaseScreen(MouseCursor cursor = MouseCursor.None)
 		{
 			_cursor = cursor;
+			OnGreyPanel = Common.HasAttribute<Original.GreyPanel>(this);
 			if (CanExpand)
 			{
 				Bitmap = new Bytemap(CanvasWidth, CanvasHeight);
@@ -95,6 +109,7 @@ namespace CivOne.Screens
 		protected BaseScreen(int width, int height, MouseCursor cursor = MouseCursor.None)
 		{
 			_cursor = cursor;
+			OnGreyPanel = Common.HasAttribute<Original.GreyPanel>(this);
 			Bitmap = new Bytemap(width, height);
 			InitDefaultPalette();
 		}
