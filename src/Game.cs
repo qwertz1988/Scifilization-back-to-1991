@@ -5011,6 +5011,7 @@ namespace CivOne
 				// The invader does not finish the previous administration's paperwork:
 				// drop the inherited production queue and put the works to war material.
 				city.ClearProductionQueue();
+				city.ForfeitShields();
 				city.SetProduction(warWork());
 
 				// Occupation garrison: the recovery detail, not an army.
@@ -5605,6 +5606,7 @@ namespace CivOne
 				city.Owner = snum;
 				city.ResetResourceTiles();
 				city.ClearProductionQueue();
+				city.ForfeitShields();
 				city.SetProduction(new Units.Militia());
 			}
 
@@ -6194,6 +6196,7 @@ namespace CivOne
 				city.Owner = num;
 				city.ResetResourceTiles();
 				city.ClearProductionQueue();
+				city.ForfeitShields();
 				city.SetProduction(new Units.MechInf());
 				CreateUnit(UnitType.MechInf, city.X, city.Y, num);
 				CreateUnit(heavy, city.X, city.Y, num);
@@ -6742,6 +6745,7 @@ namespace CivOne
 				city.Owner = mnum;
 				city.ResetResourceTiles();
 				city.ClearProductionQueue();
+				city.ForfeitShields();
 				city.SetProduction(new Units.Militia());
 
 				if (owner.IsHuman || magnet.IsHuman
@@ -6852,6 +6856,7 @@ namespace CivOne
 			city.Owner = tnum;
 			city.ResetResourceTiles();
 			city.ClearProductionQueue();
+			city.ForfeitShields();
 			city.SetProduction(new Units.Militia());
 			ThingOutbreaks[(city.X, city.Y)] = (uint)(_gameTurn + 5);
 		}

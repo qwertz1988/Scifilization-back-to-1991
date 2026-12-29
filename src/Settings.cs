@@ -41,6 +41,7 @@ namespace CivOne
 		private bool _cursorCoords = false;
 		private bool _quietBuilds = false;
 		private bool _cursedWonders = true;
+		private bool _productionChangePenalty = false;
 		private bool _powerSaving = false;
 		private bool _autopilot = false;
 		private bool _watchMode = false;
@@ -210,6 +211,19 @@ namespace CivOne
 			{
 				_cursedWonders = value;
 				SetSetting("CursedWonders", _cursedWonders ? "1" : "0");
+				Common.ReloadSettings = true;
+			}
+		}
+
+		// When on, choosing a different item by hand empties the city's shield box (the rule this
+		// project added in April 2026). Off by default, as in Civ 1: the shields stay in the box.
+		internal bool ProductionChangePenalty
+		{
+			get => _productionChangePenalty;
+			set
+			{
+				_productionChangePenalty = value;
+				SetSetting("ProductionChangePenalty", _productionChangePenalty ? "1" : "0");
 				Common.ReloadSettings = true;
 			}
 		}
@@ -469,6 +483,7 @@ namespace CivOne
 			GetSetting("CursorCoords", ref _cursorCoords);
 			GetSetting("QuietBuilds", ref _quietBuilds);
 			GetSetting("CursedWonders", ref _cursedWonders);
+			GetSetting("ProductionChangePenalty", ref _productionChangePenalty);
 			GetSetting("PowerSaving", ref _powerSaving);
 			// Autopilot intentionally NOT loaded from the profile — always starts off.
 			GetSetting("DeityEnabled", ref _deityEnabled);

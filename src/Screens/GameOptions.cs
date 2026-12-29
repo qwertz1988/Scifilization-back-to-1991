@@ -144,6 +144,7 @@ namespace CivOne.Screens
 				("Cursor Coords",     () => Settings.CursorCoords, () => { Settings.CursorCoords = !Settings.CursorCoords; }),
 				("Quiet Build Queue", () => Settings.QuietBuilds,  () => { Settings.QuietBuilds  = !Settings.QuietBuilds;  }),
 				("Cursed Wonders",    () => Settings.CursedWonders, () => { Settings.CursedWonders = !Settings.CursedWonders; }),
+				("Change Penalty",    () => Settings.ProductionChangePenalty, () => { Settings.ProductionChangePenalty = !Settings.ProductionChangePenalty; }),
 				("Power Saving",      () => Settings.PowerSaving, () => { Settings.PowerSaving  = !Settings.PowerSaving;  }),
 				("Autopilot",         () => Settings.Autopilot,   () => { Settings.Autopilot   = !Settings.Autopilot;   }),
 				("Watch Mode",        () => Settings.WatchMode,   () => { Settings.WatchMode   = !Settings.WatchMode;   }),

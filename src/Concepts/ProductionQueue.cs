@@ -28,9 +28,8 @@ namespace CivOne.Concepts
 			"The AI uses the queue for all its cities.",
 			"Now you can too.",
 			"",
-			"Changing the item by hand forfeits its",
-			"shields, unless from WONDER to WONDER, or",
-			"from a wonder lost to a rival to BUILDINGS.",
+			"Changing the item by hand keeps its shields,",
+			"unless Change Penalty is on in the Options.",
 		};
 
 		private static readonly string[] _page2 =

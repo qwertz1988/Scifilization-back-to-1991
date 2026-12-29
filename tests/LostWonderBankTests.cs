@@ -203,14 +203,16 @@ namespace CivOne.Tests
 			Assert.True(c.Shields >= banked - cost, $"choosing the next building left {c.Shields}");
 		}
 
-		// Only improvements: a unit still empties the box.
+		// Only improvements: with the change penalty on, a unit still empties the box.
 		[Fact]
 		public void TheBankDoesNotBuyUnits()
 		{
 			(City c, Player _) = ALostLibrary(human: true);
 			c.NewTurn();
 
-			c.SetProduction(new CivOne.Units.Militia());
+			Settings.Instance.ProductionChangePenalty = true;
+			try { c.SetProduction(new CivOne.Units.Militia()); }
+			finally { Settings.Instance.ProductionChangePenalty = false; }
 
 			Assert.Equal(0, c.Shields);
 		}

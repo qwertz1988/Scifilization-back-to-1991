@@ -1487,10 +1487,18 @@ namespace CivOne
 			bool banked = production is IBuilding && WonderBank > 0 && (beaten || CurrentProduction is IBuilding);
 			if (!switchingWonders && !wonderFinishedHere && !banked && CurrentProduction is not null && CurrentProduction.GetType() != production.GetType())
 			{
-				Shields = 0;
+				if (Settings.Instance.ProductionChangePenalty) Shields = 0;
 				WonderBank = 0;
 			}
 			CurrentProduction = production;
+		}
+
+		// A city that changes hands loses its box whatever the setting says, as in Civ 1. The
+		// story events that seize one used to get this from SetProduction's penalty.
+		internal void ForfeitShields()
+		{
+			Shields = 0;
+			WonderBank = 0;
 		}
 
 		// ── production queue ──────────────────────────────────────────────────
