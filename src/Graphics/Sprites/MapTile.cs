@@ -509,6 +509,7 @@ namespace CivOne.Graphics.Sprites
 							continue;
 						default:
 							if (borderTile.GetType() == tile.GetType()) break;
+							if (OriginalSprites.SameRidge(borderTile.Type, tile.Type)) break;
 							continue;
 					}
 

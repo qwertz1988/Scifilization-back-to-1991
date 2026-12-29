@@ -37,9 +37,9 @@ namespace CivOne.Original
 
 		public static bool HasTerrain => OriginalPalette.Active && OriginalArt.Picture(OriginalArt.Terrain) is not null;
 
-		// The terrains of 1991: not the salt flats and forested hills.
+		// The terrains of 1991: not the salt flats, nor the forested hills, which are put together.
 		private static bool Known(Terrain type) => type >= Terrain.Desert && type <= Terrain.Grassland2;
-		public static bool Draws(Terrain type) => HasTerrain && Known(type);
+		public static bool Draws(Terrain type) => HasTerrain && (Known(type) || type == Terrain.ForestedHills);
 
 		public static Bytemap? LandBase() => HasTerrain ? Unit257(0, 64) : null;
 		public static Bytemap? OceanBase() => Cut(OriginalArt.Terrain, 0, 160);
@@ -48,10 +48,28 @@ namespace CivOne.Original
 		// The four neighbours of the same terrain choose the picture.
 		public static Bytemap? Land(Terrain type, Direction directions)
 		{
+			if (type == Terrain.ForestedHills) return ForestedHills(directions);
 			if (!Known(type)) return null;
 			if (type == Terrain.Grassland2) type = Terrain.Grassland1;
 			return Cut(OriginalArt.Terrain, ((int)directions & 15) * 16, (int)type * 16);
 		}
+
+		// Three clumps cut from the forest: the whole forest would hide the hill.
+		private static Bytemap? ForestedHills(Direction directions)
+		{
+			if (Land(Terrain.Hills, directions) is not Bytemap output || Land(Terrain.Forest, directions) is not Bytemap trees) return null;
+			for (int y = 0; y < 16; y++)
+			for (int x = 0; x < 16; x++)
+				if (trees[x, y] != 0 && (Clump(x - 4, y - 3) || Clump(x - 11, y - 6) || Clump(x - 5, y - 12)))
+					output[x, y] = trees[x, y];
+			return output;
+		}
+
+		private static bool Clump(int x, int y) => x * x + y * y <= 9;
+
+		// One ridge runs through bare and forested hills.
+		public static bool SameRidge(Terrain a, Terrain b) => HasTerrain && IsHill(a) && IsHill(b);
+		private static bool IsHill(Terrain type) => type == Terrain.Hills || type == Terrain.ForestedHills;
 
 		public static Bytemap? Coast(Direction land, Direction rivers)
 		{

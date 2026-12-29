@@ -12,9 +12,10 @@ Changes of this fork (branch `original-graphics`) against
   there and never copied.
 - With those files, the map is drawn in the original graphics: terrain, coasts,
   rivers, specials, roads, improvements, fog, the 28 original units, cities and
-  the players' colours. Terrain, specials and units that Scifilization added keep
-  its art. Lakes look like sea, as in 1991. City squares no longer show the three
-  marks for wonders, capital and blocked growth.
+  the players' colours. Forested hills are the original hills with original trees
+  on top, and join up with bare hills. Other terrain, specials and units that
+  Scifilization added keep its art. Lakes look like sea, as in 1991. City squares
+  no longer show the three marks for wonders, capital and blocked growth.
 - With those files, a destroyed unit shows the original explosion.
 - "Explosions" in the in-game options sets how long an explosion lasts: Fast,
   Normal, Slow or Very Slow. Unit moves are not affected.

@@ -60,12 +60,15 @@ namespace CivOne.Tests
 			Paint(20, 10, 24, 18, Terrain.Grassland1);
 			Terrain[] kinds = { Terrain.Desert, Terrain.Plains, Terrain.Forest, Terrain.Hills, Terrain.Mountains, Terrain.Tundra,
 			                    Terrain.Arctic, Terrain.Swamp, Terrain.Jungle, Terrain.ForestedHills, Terrain.SaltFlat };
+			ITile T(int x, int y) => Map.Instance[x, y]!;
 			for (int i = 0; i < kinds.Length; i++) Paint(20 + i * 2, 11, 2, 3, kinds[i]);
+			Paint(37, 15, 2, 3, Terrain.Hills);                      // a mixed ridge
+			Paint(39, 15, 2, 2, Terrain.ForestedHills);
+			T(39, 11).Mine = T(40, 13).Road = T(39, 13).Road = true;
 			foreach (int x in Enumerable.Range(20, 9)) Map.Instance.ChangeTileType(x, 16, Terrain.River);
 			Paint(28, 17, 1, 3, Terrain.River);
 			Paint(34, 16, 3, 2, Terrain.Ocean);                      // a lake
 			Paint(41, 24, 3, 4, Terrain.Ocean);                      // a bay
-			ITile T(int x, int y) => Map.Instance[x, y]!;
 			for (int x = 20; x < 30; x++) T(x, 20).Road = true;
 			for (int y = 18; y < 23; y++) T(24, y).Road = true;
 			for (int x = 24; x < 30; x++) T(x, 21).RailRoad = true;
@@ -106,6 +109,33 @@ namespace CivOne.Tests
 				Assert.Contains(tile.ToByteArray(), p => p != 0);
 				Assert.All(tile.ToByteArray(), p => Assert.True(IsOriginal(p)));
 			}
+		}
+
+		[OriginalFilesFact]
+		public void ForestedHillsAreOriginalHillsWithOriginalTrees()
+		{
+			for (int d = 0; d < 16; d++)
+			{
+				byte[] hills = OriginalSprites.Land(Terrain.Hills, (Direction)d).ToByteArray();
+				byte[] forest = OriginalSprites.Land(Terrain.Forest, (Direction)d).ToByteArray();
+				byte[] both = OriginalSprites.Land(Terrain.ForestedHills, (Direction)d).ToByteArray();
+				Assert.All(Enumerable.Range(0, 256), i => Assert.True(both[i] == hills[i] || both[i] == forest[i]));
+				Assert.True(Enumerable.Range(0, 256).Count(i => both[i] != hills[i]) > 20);
+				Assert.True(Enumerable.Range(0, 256).Count(i => hills[i] != 0 && both[i] == hills[i]) * 2 >= hills.Count(p => p != 0));
+			}
+		}
+
+		[OriginalFilesFact]
+		public void HillsAndForestedHillsJoinIntoOneRidge()
+		{
+			Scene();
+			Paint(24, 25, 3, 3, Terrain.Grassland1);
+			Map.Instance.ChangeTileType(25, 26, Terrain.Hills);
+			Map.Instance.ChangeTileType(26, 26, Terrain.ForestedHills);
+			Assert.Equal(OriginalSprites.Land(Terrain.Hills, Direction.East).ToByteArray(),
+				MapTile.TileLayer(Map.Instance[25, 26]!).Bitmap.ToByteArray());
+			Assert.Equal(OriginalSprites.Land(Terrain.ForestedHills, Direction.West).ToByteArray(),
+				MapTile.TileLayer(Map.Instance[26, 26]!).Bitmap.ToByteArray());
 		}
 
 		[OriginalFilesFact]
