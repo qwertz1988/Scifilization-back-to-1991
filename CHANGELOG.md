@@ -19,6 +19,11 @@ Changes of this fork (branch `original-graphics`) against
 - With those files, city squares have the original numbers and names, and a rioting
   city shows the unhappy citizen. Starving, celebrating and cursed cities are not
   marked on the map, as in 1991.
+- With those files, the city screen is the one of 1991, with the Info, Happy, Map
+  and View pages. It grows with the canvas. Scifilization's additions are fitted in:
+  the production queue and a missing material under the shields, and growth,
+  treasury, corruption, output, culture and the governor in a Data panel (a page of
+  its own at 320x200). Sell a building with the red mark beside it.
 - With those files, a destroyed unit shows the original explosion.
 - "Explosions" in the in-game options sets how long an explosion lasts: Fast,
   Normal, Slow or Very Slow. Unit moves are not affected.

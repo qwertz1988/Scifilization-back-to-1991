@@ -207,29 +207,43 @@ namespace CivOne.Original
 		}
 
 		// A city's size as the original wrote it on the square.
-		public static Bytemap? CitySize(int size) => Text($"{size}", 5);
-		public static Bytemap? CityName(string name) => Text(name, 11, 5);
+		public static Bytemap? CitySize(int size) => Text($"{size}", 0, 5);
+		public static Bytemap? CityName(string name) => Text(name, 0, 11, 5);
+		public static Bytemap? SmallText(string text, byte colour) => Text(text, 1, colour);
 
 		// The unhappy citizen that stands in for the size while a city riots.
 		public static Bytemap? Rioter() => OriginalPalette.Active
 			? Recolour(OriginalArt.Picture(OriginalArt.Units)!.Slice(32, 128, 8, 12)) : null;
 
-		// Null when a letter is not in the original font.
-		private static Bytemap? Text(string text, byte colour, byte shadow = 0)
+		private static readonly string[] _percent = { "1 1", "  1", " 1 ", "1  ", "1 1" };
+
+		// The small original font has no percent sign.
+		private static Bytemap Letter(OriginalFont font, char c, byte colour)
 		{
-			if (!OriginalPalette.Active || OriginalArt.Fonts is not OriginalFont[] fonts) return null;
-			OriginalFont font = fonts[0];
+			if (c != '%' || font.FontHeight > 6) return font.GetLetter(c, colour);
+			Bytemap output = new Bytemap(3, 5);
+			for (int y = 0; y < 5; y++)
+			for (int x = 0; x < 3; x++)
+				if (_percent[y][x] == '1') output[x, y] = colour;
+			return output;
+		}
+
+		// Null when a letter is not in the original font.
+		private static Bytemap? Text(string text, int face, byte colour, byte shadow = 0)
+		{
+			if (!OriginalPalette.Active || OriginalArt.Fonts is not OriginalFont[] fonts || face >= fonts.Length) return null;
+			OriginalFont font = fonts[face];
 			int width = 1;
 			foreach (char c in text)
 			{
 				if (c < font.FirstChar || c > font.LastChar) return null;
-				width += font.GetLetter(c, 1).Width + 1;
+				width += Letter(font, c, 1).Width + 1;
 			}
 			Bytemap output = new Bytemap(width, font.FontHeight + 1);
 			for (int pass = shadow == 0 ? 1 : 0, x = 0; pass < 2; pass++, x = 0)
 			foreach (char c in text)
 			{
-				Bytemap letter = font.GetLetter(c, OriginalPalette.Slot(pass == 0 ? shadow : colour));
+				Bytemap letter = Letter(font, c, OriginalPalette.Slot(pass == 0 ? shadow : colour));
 				output.AddLayer(letter, x, 1 - pass);
 				x += letter.Width + 1;
 			}
@@ -249,6 +263,92 @@ namespace CivOne.Original
 				.AddLayer(OriginalArt.Picture(OriginalArt.Units)!.Slice(192, 112, 16, 16)
 					.ColourReplace(SheetBackground, 0).ColourReplace(5, dark));
 			return Recolour(output);
+		}
+
+		// ─── the city screen ─────────────────────────────────────────────────────
+
+		public enum Icon { Food, Shield, Trade, Tax, Science, Unhappy, Luxury, FoodLoss, ShieldLoss, TradeLoss }
+
+		private static readonly (int x, int y)[] _iconPlaces =
+			{ (128, 32), (136, 32), (144, 32), (152, 32), (128, 40), (136, 40), (144, 40), (128, 32), (136, 32), (144, 32) };
+
+		// SP299 also has the panel pattern and the small building pictures.
+		public static bool HasCityScreen => OriginalPalette.Active && OriginalArt.Picture(OriginalArt.Coast) is not null && OriginalArt.Fonts is not null;
+
+		public static Bytemap? CityIcon(Icon icon)
+		{
+			if (!OriginalPalette.Active) return null;
+			Bytemap sprite = OriginalArt.Picture(OriginalArt.Units)!.Slice(_iconPlaces[(int)icon].x, _iconPlaces[(int)icon].y, 8, 8)
+				.ColourReplace(SheetBackground, 0);
+			// What is lost is black.
+			if (icon >= Icon.FoodLoss)
+				for (int y = 0; y < 8; y++)
+				for (int x = 0; x < 8; x++)
+					if (sprite[x, y] is not 0 and not 5) sprite[x, y] = icon == Icon.FoodLoss || sprite[x, y] == 15 ? (byte)5 : sprite[x, y];
+			return Recolour(sprite);
+		}
+
+		public static Bytemap? SmokeStack() => OriginalPalette.Active
+			? Recolour(OriginalArt.Picture(OriginalArt.Units)!.Slice(50, 32, 12, 14).ColourReplace(SheetBackground, 0)) : null;
+
+		public static Bytemap? Citizen(Citizen citizen)
+		{
+			if (!OriginalPalette.Active) return null;
+			// Scifilization's artist is new: an entertainer in other clothes.
+			bool artist = citizen == Enums.Citizen.Artist;
+			Bytemap sprite = OriginalArt.Picture(OriginalArt.Units)!.Slice((artist ? (int)Enums.Citizen.Entertainer : (int)citizen) * 8, 128, 8, 16);
+			if (artist) sprite.ColourReplace(15, 13);
+			return Recolour(sprite);
+		}
+
+		public static Bytemap BluePanel(int width, int height)
+		{
+			Bytemap tile = Recolour(OriginalArt.Picture(OriginalArt.Coast)!.Slice(288, 120, 32, 16).ColourReplace(7, 57).ColourReplace(22, 9));
+			Bytemap output = new Bytemap(width, height);
+			for (int y = 0; y < height; y++)
+			for (int x = 0; x < width; x++)
+				output[x, y] = tile[x % 32, y % 16];
+			return output;
+		}
+
+		private static readonly byte[,] _sellMark =
+		{
+			{ 0, 0, 5, 5, 5, 0, 0 },
+			{ 0, 5, 15, 15, 15, 5, 0 },
+			{ 5, 15, 12, 12, 12, 15, 5 },
+			{ 5, 15, 12, 12, 12, 15, 5 },
+			{ 0, 5, 15, 15, 15, 5, 0 },
+			{ 0, 0, 5, 5, 5, 0, 0 },
+		};
+
+		public static Bytemap SellMark()
+		{
+			Bytemap output = new Bytemap(7, 6);
+			for (int y = 0; y < 6; y++)
+			for (int x = 0; x < 7; x++) output[x, y] = _sellMark[y, x];
+			return Recolour(output);
+		}
+
+		// Column and row on SP299. By name: Scifilization's own buildings borrow these numbers.
+		private static readonly System.Collections.Generic.Dictionary<string, (int column, int row)> _buildingPlaces = new()
+		{
+			["Palace"] = (0, 0), ["Barracks"] = (0, 1), ["Granary"] = (0, 2), ["Temple"] = (0, 3), ["Marketplace"] = (0, 4),
+			["Library"] = (1, 0), ["Courthouse"] = (1, 1), ["CityWalls"] = (1, 2), ["Aqueduct"] = (1, 3), ["Bank"] = (1, 4),
+			["Cathedral"] = (2, 0), ["University"] = (2, 1), ["MassTransit"] = (2, 2), ["Colosseum"] = (2, 3), ["Factory"] = (2, 4),
+			["MfgPlant"] = (3, 0), ["SdiDefense"] = (3, 1), ["RecyclingCenter"] = (3, 2), ["PowerPlant"] = (3, 3), ["HydroPlant"] = (3, 4),
+			["NuclearPlant"] = (4, 0), ["Pyramids"] = (4, 1), ["HangingGardens"] = (4, 2), ["Colossus"] = (4, 3), ["Lighthouse"] = (4, 4),
+			["GreatLibrary"] = (5, 0), ["Oracle"] = (5, 1), ["GreatWall"] = (5, 2), ["MagellansExpedition"] = (5, 3), ["MichelangelosChapel"] = (5, 4),
+			["CopernicusObservatory"] = (6, 0), ["ShakespearesTheatre"] = (6, 1), ["IsaacNewtonsCollege"] = (6, 2), ["JSBachsCathedral"] = (6, 3),
+			["DarwinsVoyage"] = (6, 4), ["HooverDam"] = (7, 0), ["WomensSuffrage"] = (7, 1), ["ManhattanProject"] = (7, 2),
+			["UnitedNations"] = (7, 3), ["ApolloProgram"] = (7, 4), ["SETIProgram"] = (0, 5), ["CureForCancer"] = (1, 5),
+		};
+
+		// Null for the buildings and wonders the original did not have.
+		public static Bytemap? BuildingIcon(IProduction building)
+		{
+			if (!HasCityScreen || !_buildingPlaces.TryGetValue(building.GetType().Name, out var at)) return null;
+			Bytemap icon = OriginalArt.Picture(OriginalArt.Coast)!.Slice(160 + 19 * at.column, 50 + 10 * at.row, 20, 10).ColourReplace(0, 5);
+			return Recolour(icon.FillRectangle(0, 0, 1, 10, 0).FillRectangle(19, 0, 1, 10, 0));
 		}
 	}
 }

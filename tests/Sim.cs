@@ -45,8 +45,8 @@ namespace CivOne.Tests
 		public Bytemap[] Layers { get; set; }
 		public Palette Palette { get; set; }
 		public IBitmap Cursor { set { } }
-		public int CanvasWidth => 320;
-		public int CanvasHeight => 200;
+		public int CanvasWidth { get; set; } = 320;
+		public int CanvasHeight { get; set; } = 200;
 		public void Log(string text, params object[] parameters) { }
 		public string BrowseFolder(string caption = "") => "";
 		public string WindowTitle { set { } }

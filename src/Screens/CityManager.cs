@@ -23,7 +23,7 @@ using CivOne.Wonders;
 namespace CivOne.Screens
 {
 	[Expand]
-	internal class CityManager : BaseScreen
+	internal partial class CityManager : BaseScreen
 	{
 		private readonly City _city;
 		private readonly bool _viewCity;
@@ -90,6 +90,7 @@ namespace CivOne.Screens
 
 		protected override bool HasUpdate(uint gameTick)
 		{
+			if (Original) return DrawOriginal(gameTick);
 			bool mapUpdated = _cityMap.Update(gameTick);
 			if (!_update && !mapUpdated && !ProductionInvalid) return false;
 
@@ -759,6 +760,17 @@ namespace CivOne.Screens
 			return true;
 		}
 
+		private void Wake(IUnit unit)
+		{
+			// Only a working Settler refills (see UnitStack); anything else gets back
+			// what sleep took. A unit that flew in and landed has finished its turn.
+			bool working = unit is Settlers && unit.Busy;
+			unit.Busy      = false;
+			if (working) unit.MovesLeft = unit.Move;
+			Game.ActiveUnit = unit;
+			CloseScreen();
+		}
+
 		private void CloseScreen()
 		{
 			// A player who just quelled a riot in here has changed what the city's tile should
@@ -810,6 +822,7 @@ namespace CivOne.Screens
 				case 'R': if (!_viewCity) return OpenRename(); break;
 				case 'G': if (!_viewCity) return CycleGovernor(); break;
 			}
+			if (Original && OriginalKey(args)) return true;
 			CloseScreen();
 			return true;
 		}
@@ -831,6 +844,7 @@ namespace CivOne.Screens
 		public override bool MouseDown(ScreenEventArgs args)
 		{
 			_mouseDown = true;
+			if (Original) return OriginalClick(args);
 
 			// Governor field click → cycle
 			if (!_viewCity && GovernorRect.Contains(args.Location))
@@ -911,13 +925,7 @@ namespace CivOne.Screens
 					var unitRect = new Rectangle(ux, GarrisonY + 7, 32, 32);
 					if (unitRect.Contains(args.Location))
 					{
-						// Only a working Settler refills (see UnitStack); anything else gets back
-						// what sleep took. A unit that flew in and landed has finished its turn.
-						bool working = units[i] is Settlers && units[i].Busy;
-						units[i].Busy      = false;
-						if (working) units[i].MovesLeft = units[i].Move;
-						Game.ActiveUnit = units[i];
-						CloseScreen();
+						Wake(units[i]);
 						return true;
 					}
 				}
@@ -977,6 +985,7 @@ namespace CivOne.Screens
 		public override bool MouseUp(ScreenEventArgs args)
 		{
 			if (!_mouseDown) return false;
+			if (Original) return OriginalRelease(args.Location);
 
 			// Map tile click
 			if (MapRect.Contains(args.Location))
