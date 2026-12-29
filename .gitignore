@@ -1,0 +1,29 @@
+# Original 1991 Civilization files (copyright MicroProse). They are read at
+# runtime from the player's own copy and must never be committed. Character
+# classes, because these rules also have to match on case-sensitive systems.
+*.[Pp][Ii][Cc]
+*.[Pp][Aa][Ll]
+*.[Cc][Vv]
+*.[Cc][Vv][Ll]
+*.[Ss][Vv][Ee]
+*.[Mm][Aa][Pp]
+*.[Dd][Tt][Aa]
+*.[Ee][Xx][Ee]
+# The original text files and batch files, by name (*.txt is used by the game)
+/[Cc]ivilization [Oo]riginal/
+[Bb][Ll][Uu][Rr][Bb][0-4].[Tt][Xx][Tt]
+[Cc][Rr][Ee][Dd][Ii][Tt][Ss].[Tt][Xx][Tt]
+[Ee][Rr][Rr][Oo][Rr].[Tt][Xx][Tt]
+[Hh][Ee][Ll][Pp].[Tt][Xx][Tt]
+[Ii][Nn][Tt][Rr][Oo].[Tt][Xx][Tt]
+[Ii][Nn][Tt][Rr][Oo]3.[Tt][Xx][Tt]
+[Kk][Ii][Nn][Gg].[Tt][Xx][Tt]
+[Pp][Rr][Oo][Dd][Uu][Cc][Ee].[Tt][Xx][Tt]
+[Ss][Tt][Oo][Rr][Yy].[Tt][Xx][Tt]
+[Cc][Ii][Vv].[Bb][Aa][Tt]
+[Ii][Nn][Ss][Tt][Aa][Ll][Ll]*.[Bb][Aa][Tt]
+[Rr][Ee][Aa][Dd].[Mm][Ee]
+
+# Build output
+bin/
+obj/
