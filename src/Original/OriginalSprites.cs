@@ -206,6 +206,36 @@ namespace CivOne.Original
 			return text.WithShadow(OriginalPalette.Slot(5));
 		}
 
+		// A city's size as the original wrote it on the square.
+		public static Bytemap? CitySize(int size) => Text($"{size}", 5);
+		public static Bytemap? CityName(string name) => Text(name, 11, 5);
+
+		// The unhappy citizen that stands in for the size while a city riots.
+		public static Bytemap? Rioter() => OriginalPalette.Active
+			? Recolour(OriginalArt.Picture(OriginalArt.Units)!.Slice(32, 128, 8, 12)) : null;
+
+		// Null when a letter is not in the original font.
+		private static Bytemap? Text(string text, byte colour, byte shadow = 0)
+		{
+			if (!OriginalPalette.Active || OriginalArt.Fonts is not OriginalFont[] fonts) return null;
+			OriginalFont font = fonts[0];
+			int width = 1;
+			foreach (char c in text)
+			{
+				if (c < font.FirstChar || c > font.LastChar) return null;
+				width += font.GetLetter(c, 1).Width + 1;
+			}
+			Bytemap output = new Bytemap(width, font.FontHeight + 1);
+			for (int pass = shadow == 0 ? 1 : 0, x = 0; pass < 2; pass++, x = 0)
+			foreach (char c in text)
+			{
+				Bytemap letter = font.GetLetter(c, OriginalPalette.Slot(pass == 0 ? shadow : colour));
+				output.AddLayer(letter, x, 1 - pass);
+				x += letter.Width + 1;
+			}
+			return output;
+		}
+
 		// The city square without its number.
 		public static Bytemap? City(int player, bool garrison)
 		{

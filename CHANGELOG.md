@@ -16,6 +16,9 @@ Changes of this fork (branch `original-graphics`) against
   on top, and join up with bare hills. Other terrain, specials and units that
   Scifilization added keep its art. Lakes look like sea, as in 1991. City squares
   no longer show the three marks for wonders, capital and blocked growth.
+- With those files, city squares have the original numbers and names, and a rioting
+  city shows the unhappy citizen. Starving, celebrating and cursed cities are not
+  marked on the map, as in 1991.
 - With those files, a destroyed unit shows the original explosion.
 - "Explosions" in the in-game options sets how long an explosion lasts: Fast,
   Normal, Slow or Very Slow. Unit moves are not affected.

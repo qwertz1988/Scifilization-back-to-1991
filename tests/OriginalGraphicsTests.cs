@@ -86,8 +86,14 @@ namespace CivOne.Tests
 
 			g.HumanPlayer.Explore(32, 19, range: 14);
 			City city = g.AddCity(g.HumanPlayer, 0, 30, 18)!;
-			city.Size = 7;
+			city.Size = 7;                                          // riots
 			city.AddBuilding(new CityWalls());
+			g.AddCity(g.HumanPlayer, 2, 33, 18)!.Size = 3;
+			g.AddCity(g.HumanPlayer, 3, 30, 21)!.Size = 2;
+			g.CreateUnit(UnitType.Militia, 30, 21, g.PlayerNumber(g.HumanPlayer));
+			for (byte p = 2; p < 7; p++)
+				if (g.Players.Count() > p && g.GetPlayer(p) is Player owner)
+					g.AddCity(owner, 20 + p, 33 + p, 21)!.Size = (byte)(p * 3);
 			City other = g.AddCity(g.Players.First(p => p != g.HumanPlayer && g.PlayerNumber(p) > 1), 1, 38, 20)!;
 			other.Size = 12;
 			Sim.ClearTasks();
@@ -123,6 +129,26 @@ namespace CivOne.Tests
 				Assert.True(Enumerable.Range(0, 256).Count(i => both[i] != hills[i]) > 20);
 				Assert.True(Enumerable.Range(0, 256).Count(i => hills[i] != 0 && both[i] == hills[i]) * 2 >= hills.Count(p => p != 0));
 			}
+		}
+
+		[OriginalFilesFact]
+		public void ACityShowsItsSizeOrARioterInOriginalColours()
+		{
+			City riot = Scene();
+			City calm = Game.Instance.GetCities().First(c => c.Size == 3);
+			Assert.True(riot.IsInDisorder);
+			Assert.False(calm.IsInDisorder);
+			byte[] square = Icons.City(calm).Bitmap.ToByteArray();
+			Assert.All(square.Concat(Icons.City(riot).Bitmap.ToByteArray()), p => Assert.True(IsOriginal(p)));
+			calm.Size = 2;
+			Assert.False(calm.IsInDisorder);
+			Assert.NotEqual(square, Icons.City(calm).Bitmap.ToByteArray());
+			byte[] before = Icons.City(riot).Bitmap.ToByteArray();
+			riot.Size = 8;
+			Assert.True(riot.IsInDisorder);
+			Assert.Equal(before, Icons.City(riot).Bitmap.ToByteArray());
+			Assert.NotNull(OriginalSprites.CityName("Rome"));
+			Assert.Null(OriginalSprites.CityName("Pozna\u0144"));   // his font draws it
 		}
 
 		[OriginalFilesFact]

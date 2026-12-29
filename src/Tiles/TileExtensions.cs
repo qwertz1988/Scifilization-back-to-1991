@@ -219,7 +219,8 @@ namespace CivOne.Tiles
 					int x = (xx == 0) ? 0 : (xx * 16) - 8;
 					int y = (yy * 16) + 16;
 					string label = tile.City.Name;
-					output.DrawText(label, x, y, CityLabel);
+					if (OriginalSprites.CityName(label) is Bytemap name) output.AddLayer(name, x, y, dispose: true);
+					else output.DrawText(label, x, y, CityLabel);
 				}
 			}
 

@@ -441,11 +441,10 @@ namespace CivOne.Graphics
 		private static IBitmap OriginalCity(City city, Bytemap square, bool smallFont)
 		{
 			IBitmap output = new Picture(square, Common.GetPalette256);
-			byte black = OriginalPalette.Slot(5), numeral = CityNumeralColour(city);
-			// Riots, famine and the like colour the number, on black: no colour shows on every civ's.
-			bool special = numeral != CassetteTheme.PHOS;
-			if (special) output.FillRectangle(3, 4, 11, 9, black);
-			output.DrawText($"{city.Size}", smallFont ? 1 : 0, special ? numeral : black, 9, 5, TextAlign.Center);
+			// As in 1991 a riot replaces the number. Famine and the like had no mark on the map.
+			if (city.IsInDisorder) output.AddLayer(OriginalSprites.Rioter()!, 5, 2);
+			else if (OriginalSprites.CitySize(city.Size) is Bytemap size) output.AddLayer(size, city.Size < 10 ? 6 : 3, 5);
+			else output.DrawText($"{city.Size}", smallFont ? 1 : 0, OriginalPalette.Slot(5), 9, 5, TextAlign.Center);
 			if (city.HasBuilding<CityWalls>()) output.AddLayer(Generic.Fortify, 0, 0);
 			DrawRouteDots(output, city);
 			return output;
