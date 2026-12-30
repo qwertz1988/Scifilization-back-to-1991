@@ -503,7 +503,7 @@ namespace CivOne.Units
 							bool isLiberation = capturedCity.OriginalOwner == Owner;
 							string artKey = isLiberation ? "cityliberated" : "cityconquered";
 							string caption = isLiberation ? $"{capturedCity.Name} liberated!" : $"{capturedCity.Name} conquered!";
-							captureScreen = Show.EventArt(artKey, caption);
+							captureScreen = Show.CityEvent(capturedCity, artKey, caption);
 						}
 						else
 						{

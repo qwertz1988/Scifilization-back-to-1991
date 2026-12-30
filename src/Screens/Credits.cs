@@ -13,6 +13,7 @@ using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.Tasks;
 using CivOne.UserInterface;
 
@@ -41,6 +42,7 @@ namespace CivOne.Screens
 		private bool _introSkipped = false;
 		private int _introLine = -1;
 		
+		private readonly bool _original;
 		private IScreen? _overlay = null;
 
 		private IScreen? _nextScreen = null;
@@ -157,6 +159,13 @@ namespace CivOne.Screens
 				int mx = ((Width - 120) / 2), my = Height - 59;
 				this.FillRectangle(mx, my, 122, 49, CassetteTheme.BORDER)
 					.FillRectangle(mx + 1, my + 1, 120, 47, CassetteTheme.BG1);
+				if (_original) {
+					// Room for all six lines.
+					this.FillRectangle(mx, my, 122, 56, CassetteTheme.BG1);
+					OriginalTheme.ToGreyPanel(Bitmap, mx, my, 122, 56);
+					this.DrawRectangle(mx, my, 122, 56, OriginalPalette.Slot(5))
+						.DrawRectangle3D(mx + 1, my + 1, 120, 54, OriginalPalette.Slot(15), OriginalPalette.Slot(8));
+				}
 				
 				CreateMenu();
 			}
@@ -191,7 +200,8 @@ namespace CivOne.Screens
 				ActiveColour = CassetteTheme.PHOS_FAINT,
 				TextColour = CassetteTheme.INK_HIGH,
 				DisabledColour = CassetteTheme.INK_LOW,
-				FontId = 0
+				FontId = 0,
+				OnGreyPanel = _original
 			};
 			menu.Items.Add("Start a New Game").OnSelect(StartNewGame);
 			menu.Items.Add("Load a Saved Game").OnSelect(LoadSavedGame);
@@ -300,7 +310,8 @@ namespace CivOne.Screens
 				ActiveColour = CassetteTheme.PHOS_FAINT,
 				TextColour = CassetteTheme.INK_HIGH,
 				DisabledColour = CassetteTheme.INK_LOW,
-				FontId = 0
+				FontId = 0,
+				OnGreyPanel = _original
 			};
 			menu.Items.Add("Yes").OnSelect((s, a) => StartIntro(new AurigaIntroScreen()));
 			menu.Items.Add("No").OnSelect((s, a) => StartIntro());
@@ -388,7 +399,8 @@ namespace CivOne.Screens
 			OnResize += Resize;
 			Closed += (s, a) => Runtime.WindowTitle = Settings.WindowTitle;
 
-			_introText = new string[25];   // the DOS CREDITS.TXT lines, no longer read
+			_introText = OriginalArt.Lines(OriginalFiles.CreditTexts) ?? new string[25];
+			if (_introText.Length < 25) Array.Resize(ref _introText, 25);
 			_pictures = new Picture[3];
 			for (int i = 0; i < 2; i++)
 				_pictures[i] = new Picture(320, 200);
@@ -402,6 +414,19 @@ namespace CivOne.Screens
 				_noiseCounter = 0;
 				_introSkipped = true;
 			}
+			// The stars, the credits and the logo of 1991. Scifilization's own picture has been
+			// shown before, by Splash.
+			OriginalPicture?[] intro = { OriginalArt.Picture(OriginalFiles.Stars), OriginalArt.Picture(OriginalFiles.MoreStars), OriginalArt.Picture(OriginalFiles.Logo) };
+			using (Palette palette = Common.DefaultPalette)
+			{
+				using (Palette theme = CassetteTheme.CreatePalette()) palette.MergePalette(theme, 1, 17);
+				if (OriginalStage.Open(palette, true, intro) is OriginalStage stage)
+				{
+					for (int i = 0; i < 3; i++) _pictures[i] = new Picture(stage.Whole(intro[i]!), palette);
+					(_introLeft, _logoSwipe, _cycleCounter, _noiseCounter, _introSkipped) = (320, 0, 0, NOISE_COUNT, false);
+					_original = true;
+				}
+			}
 			_noiseMap = new byte[320, 200];
 			if (_noiseCounter > 0)
 			{
@@ -412,14 +437,16 @@ namespace CivOne.Screens
 					_noiseMap[x, y] = (byte)rng.Next(1, _noiseCounter);
 				}
 			}
-			DefaultTextSettings = TextSettings.ThreeLayers(244, 248, 242);
+			DefaultTextSettings = _original
+				? TextSettings.ThreeLayers(OriginalPalette.Slot(15), OriginalPalette.Slot(7), OriginalPalette.Slot(8))
+				: TextSettings.ThreeLayers(244, 248, 242);
 			DefaultTextSettings!.Alignment = TextAlign.Center;
 			DefaultTextSettings!.FontId = 4;
 			
 			
 			Palette = _pictures[2].Palette;
 
-			if (!Runtime.Settings.ShowCredits) SkipIntro();
+			if (_original ? Runtime.Settings.SkipCredits : !Runtime.Settings.ShowCredits) SkipIntro();
 		}
 	}
 }

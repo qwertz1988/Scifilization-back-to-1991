@@ -119,7 +119,7 @@ Try 'civone-sdl --help' for more information.
 						settings["profile-name"] = args[++i];
 						Console.WriteLine($@"Using profile ""{settings["profile-name"]}""");
 						break;
-					case "skip-credits": settings.ShowCredits = false; continue;
+					case "skip-credits": settings.ShowCredits = false; settings.SkipCredits = true; continue;
 					case "skip-intro": continue; // obsolete: the DOS story intro is gone
 					case "software-render": settings["software-render"] = true; continue;
 					default: Console.WriteLine(ErrorText); return;

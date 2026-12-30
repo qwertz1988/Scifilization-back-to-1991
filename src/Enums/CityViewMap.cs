@@ -36,6 +36,19 @@ namespace CivOne.Enums
 		Lighthouse,
 		AngkorWat,
 		DarwinsVoyage,
+		// Only the 1991 view has pictures for these.
+		GreatLibrary,
+		MagellansExpedition,
+		MichelangelosChapel,
+		CopernicusObservatory,
+		ShakespearesTheatre,
+		IsaacNewtonsCollege,
+		JSBachsCathedral,
+		WomensSuffrage,
+		ManhattanProject,
+		UnitedNations,
+		ApolloProgram,
+		CureForCancer,
 		Occupied = 255
 	}
 }

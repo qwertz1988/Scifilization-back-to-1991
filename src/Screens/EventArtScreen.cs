@@ -9,10 +9,13 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
 using CivOne.Graphics.ImageFormats;
+using CivOne.IO;
+using CivOne.Original;
 
 namespace CivOne.Screens
 {
@@ -26,6 +29,11 @@ namespace CivOne.Screens
 		// shared by a dozen unrelated events, so anything that wants to purge ONE kind from
 		// the task queue needs to tell them apart — see Show.DropAllWeLovePresidentDay.
 		internal string? ArtKey { get; }
+
+		// The 1991 picture of the same event.
+		private OriginalPicture? OriginalScene =>
+			OriginalTheme.Active && ArtKey == "spaceshiparrived" ? OriginalArt.Picture(OriginalFiles.Arrival) : null;
+
 		private readonly byte[] _rawRgba = null!;
 		private readonly int _rawW, _rawH;
 		private byte[,] _indices = null!;
@@ -48,7 +56,30 @@ namespace CivOne.Screens
 		{
 			Palette p = Common.DefaultPalette;
 			CassetteTheme.ApplyTo(p);
+			for (int i = 0; OriginalTheme.Active && i < Shades; i++)
+			{
+				float f = i / (Shades - 1f);
+				p[FirstShade + i] = new Colour((int)(20 + 228 * f), (int)(16 + 218 * f), (int)(12 + 190 * f));
+			}
 			return p;
+		}
+
+		// Among the 1991 pictures the amber art is shown as an old photograph.
+		private const int FirstShade = 19, Shades = 72;
+
+		private static byte[,] Photograph(byte[] rgba, int width, int height)
+		{
+			var light = new int[width * height];
+			for (int i = 0; i < light.Length; i++) light[i] = (rgba[i * 4] * 40 + rgba[i * 4 + 1] * 45 + rgba[i * 4 + 2] * 15) / 100;
+			int[] sorted = light.OrderBy(l => l).ToArray();
+			int dark = sorted[sorted.Length / 50], bright = Math.Max(dark + 1, sorted[sorted.Length - 1 - sorted.Length / 200]);
+			var output = new byte[height, width];
+			for (int i = 0; i < light.Length; i++)
+			{
+				double f = Math.Pow(Math.Max(0, Math.Min(1, (light[i] - dark) / (double)(bright - dark))), 0.7);
+				output[i / width, i % width] = (byte)(FirstShade + (int)(f * (Shades - 1)));
+			}
+			return output;
 		}
 
 		private static byte[] ScaleRgba(byte[] src, int srcW, int srcH, int dstW, int dstH)
@@ -80,7 +111,8 @@ namespace CivOne.Screens
 			_scaledW = Math.Max(1, (int)(_rawW * scale));
 			_scaledH = Math.Max(1, (int)(_rawH * scale));
 			byte[] scaled = ScaleRgba(_rawRgba, _rawW, _rawH, _scaledW, _scaledH);
-			using (Palette pal = BuildPalette())
+			if (OriginalTheme.Active) _indices = Photograph(scaled, _scaledW, _scaledH);
+			else using (Palette pal = BuildPalette())
 				_indices = PngFile.ToIndices(scaled, _scaledW, _scaledH, pal);
 			_builtForW = Width;
 			_builtForH = Height;
@@ -94,6 +126,18 @@ namespace CivOne.Screens
 			if (_rawRgba is not null && (Width != _builtForW || Height != _builtForH))
 				RebuildIndices();
 
+			if (OriginalScene is OriginalPicture scene)
+			{
+				using Palette palette = BuildPalette();
+				OriginalStage stage = OriginalStage.Open(palette, true, scene)!;
+				Palette = palette;
+				this.FillRectangle(0, 0, Width, Height, OriginalPalette.Slot(5));
+				using Bytemap picture = stage.Whole(scene);
+				this.AddLayer(picture, (Width - 320) / 2, (Height - 200) / 2);
+				OriginalText.Shadowed(this, 5, Caption, Width / 2, (Height - 200) / 2 + 6);
+				return true;
+			}
+
 			this.CassetteBackground();
 
 			if (_indices is not null)
@@ -103,6 +147,15 @@ namespace CivOne.Screens
 				for (int y = 0; y < _scaledH; y++)
 				for (int x = 0; x < _scaledW; x++)
 					Bitmap[ox + x, oy + y] = _indices[y, x];
+			}
+
+			if (OriginalTheme.Active)
+			{
+				using Picture caption = OriginalText.Panel(Caption);
+				bool fits = caption.Width <= Width;
+				if (fits) this.AddLayer(caption, (Width - caption.Width) / 2, Height - caption.Height - 4);
+				else OriginalText.Shadowed(this, 0, Caption, Width / 2, Height - 10);
+				return true;
 			}
 
 			this.AddScanlines();

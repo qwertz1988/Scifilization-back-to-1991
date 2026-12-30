@@ -77,9 +77,10 @@ namespace CivOne.Screens
 			Menu menu = new Menu("NewGameMenu", Palette)
 			{
 				Title = title,
-				X = OffsetX + MenuLeft,
+				X = OffsetX + (_original ? 159 : MenuLeft),
 				Y = OffsetY + 39,
-				MenuWidth = MenuSpaceWidth,
+				MenuWidth = _original ? 148 : MenuSpaceWidth,
+				Indent = _original ? 3 : 8,
 				TitleColour = 15,
 				ActiveColour = CassetteTheme.PHOS_FAINT,
 				TextColour = CassetteTheme.INK_HIGH,
@@ -87,7 +88,8 @@ namespace CivOne.Screens
 				FontId = 6,
 				IndentTitle = 2,
 				RowHeight = rowHeight,
-				Columns = columns
+				Columns = columns,
+				OnGreyPanel = _original
 			};
 			
 			for (int i = 0; i < menuTexts.Length; i++)
@@ -151,7 +153,7 @@ namespace CivOne.Screens
 			if (Common.HasScreenType<Input>()) return;
 			
 			ICivilization civ = _tribesAvailable[_tribe];
-			Input input = new Input(Palette, civ.Leader.Name, 6, 5, 11, OffsetX + 168, OffsetY + 105, 109, 10, 13);
+			Input input = new Input(Palette, civ.Leader.Name, 6, InputInk, InputCursor, OffsetX + 168, OffsetY + 105, 109, 10, 13);
 			input.Accept += LeaderName_Accept;
 			input.Cancel += LeaderName_Accept;
 			Common.AddScreen(input);
@@ -208,7 +210,7 @@ namespace CivOne.Screens
 			CloseMenus();
 			
 			ICivilization civ = _tribesAvailable[_tribe];
-			Input input = new Input(Palette, civ.NamePlural, 6, 5, 11, OffsetX + 168, OffsetY + 105, 109, 10, 11);
+			Input input = new Input(Palette, civ.NamePlural, 6, InputInk, InputCursor, OffsetX + 168, OffsetY + 105, 109, 10, 11);
 			input.Accept += TribeName_Accept;
 			input.Cancel += TribeName_Accept;
 			Common.AddScreen(input);
@@ -301,8 +303,22 @@ namespace CivOne.Screens
 			return lines.ToArray();
 		}
 
+		private byte InputInk => _original ? OriginalPalette.Slot(5) : (byte)5;
+		private byte InputCursor => _original ? OriginalPalette.Slot(11) : (byte)11;
+
 		private void DrawInputBox(string text)
 		{
+			if (_original)
+			{
+				this.FillRectangle(OffsetX + 158, OffsetY + 88, 161, 33, CassetteTheme.BG1);
+				OriginalTheme.ToGreyPanel(Bitmap, OffsetX + 158, OffsetY + 88, 161, 33);
+				this.DrawRectangle(OffsetX + 158, OffsetY + 88, 161, 33, OriginalPalette.Slot(5))
+					.DrawRectangle3D(OffsetX + 159, OffsetY + 89, 159, 31, OriginalPalette.Slot(15), OriginalPalette.Slot(8))
+					.DrawText(text, 6, OriginalPalette.Slot(15), OffsetX + 166, OffsetY + 91)
+					.FillRectangle(OffsetX + 166, OffsetY + 103, 113, 14, OriginalPalette.Slot(5))
+					.FillRectangle(OffsetX + 167, OffsetY + 104, 111, 12, OriginalPalette.Slot(15));
+				return;
+			}
 			this.FillRectangle(OffsetX + 158, OffsetY + 88, 161, 33, 11)
 				.FillRectangle(OffsetX + 159, OffsetY + 89, 159, 31, 15)
 				.DrawText(text, 6, 5, OffsetX + 166, OffsetY + 90)
@@ -464,10 +480,27 @@ namespace CivOne.Screens
 			_showIntroText = false;
 		}
 		
+		private bool _original;
+
 		private void LoadBackground()
 		{
-			_background = new Picture(Free.Instance.Difficulties, Common.GetPalette256);
+			OriginalPicture? panels = OriginalArt.Picture(OriginalFiles.Difficulties);
+			using Palette palette = Common.DefaultPalette;
+			using (Palette theme = CassetteTheme.CreatePalette()) palette.MergePalette(theme, 1, 17);
+			OriginalStage? stage = OriginalStage.Open(palette, true, panels);
+			_original = stage is not null;
+			_background = _original ? new Picture(stage!.Whole(panels!), palette) : new Picture(Free.Instance.Difficulties, Common.GetPalette256);
 
+			if (_original)
+			{
+				// Scifilization's tribes need a wider box than the original's.
+				const int Right = 275, Wider = 28;
+				for (int y = 0; y < 200; y++)
+				{
+					for (int x = 11; x >= 0; x--) _background.Bitmap[Right + Wider + x, y] = _background.Bitmap[Right + x, y];
+					for (int x = 0; x < Wider; x++) _background.Bitmap[Right + x, y] = _background.Bitmap[Right - 1, y];
+				}
+			}
 			Palette = _background.Palette;
 			this.AddLayer(_background);
 		}

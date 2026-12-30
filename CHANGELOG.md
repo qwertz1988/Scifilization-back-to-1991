@@ -7,6 +7,14 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Added
 
+- With those files, the city view is the one of 1991: houses that follow the age, all its
+  buildings and wonders, the people, and the walks for a founding, a riot, a celebration
+  and a conquest. What the original had no picture for appears as its encyclopedia picture
+  when it is built.
+- With those files, the intro and title, new game, Customize World, discoveries, newspaper,
+  nuclear blast, conquest and defeat are the screens of 1991. The intro plays at each start
+  (any key skips it, `--skip-credits` turns it off). Event pictures that the original
+  did not have are shown as old photographs.
 - Setup > Original Civ 1 files: choose the folder of your own copy of the 1991
   game (Shift+F1 on the title screen, or start with `--setup`). The files are read
   there and never copied.

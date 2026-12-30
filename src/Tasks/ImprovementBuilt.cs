@@ -64,7 +64,7 @@ namespace CivOne.Tasks
 					// place, which would hand the player a look at a city they may not have
 					// discovered. The art screen shows the wonder and names its city
 					// without touching the map, so it is safe either way.
-					string? artPath = Game.Animations ? ImprovementArtScreen.FindArtPath(name) : null;
+					string? artPath = Game.Animations && !CityView.HasOriginal ? ImprovementArtScreen.FindArtPath(name) : null;
 					IScreen screen = artPath is not null
 						? new ImprovementArtScreen(artPath, name, _city.Name)
 						: new Newspaper(null, [$"{name} completed", $"in {_city.Name}."], showGovernment: false);
@@ -102,7 +102,7 @@ namespace CivOne.Tasks
 			}
 			else
 			{
-				string? artPath = ImprovementArtScreen.FindArtPath(name);
+				string? artPath = CityView.HasOriginal ? null : ImprovementArtScreen.FindArtPath(name);
 				if (artPath is not null)
 				{
 					cityView = new ImprovementArtScreen(artPath, name, _city.Name);

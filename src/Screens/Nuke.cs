@@ -16,6 +16,7 @@ using CivOne.Events;
 using CivOne.Graphics;
 using CivOne.Graphics.Sprites;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.Tiles;
 using CivOne.Units;
 
@@ -91,6 +92,18 @@ namespace CivOne.Screens
 			_gameMap = Map[_x, _y, 15, 12].ToBitmap(TileSettings.BlinkOff, renderPlayer);
 
 			_sprites = new Picture[28];
+			OriginalPicture? sheet = OriginalArt.Picture(OriginalFiles.Blast);
+			using Palette palette = Palette.Copy();
+			if (OriginalStage.Open(palette, false, sheet) is OriginalStage stage)
+			{
+				Palette = palette;
+				for (int f = 0; f < 28; f++)
+				{
+					using Bytemap blast = stage.Cut(sheet!, 1 + f % 7 * 45, 1 + f / 7 * 45, 44, 44, 0);
+					_sprites[f] = new Picture(blast, palette);
+				}
+				return;
+			}
 			for (int f = 0; f < 28; f++)
 				_sprites[f] = new Picture(Free.Instance.NukeBlast(f), Common.GetPalette256);
 		}

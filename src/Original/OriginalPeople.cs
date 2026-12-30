@@ -30,6 +30,10 @@ namespace CivOne.Original
 		public static OriginalPicture? Sheet(ILeader leader) =>
 			Place(leader) is (int sheet, _, _) ? OriginalArt.Picture($"KING{sheet:00}.PIC") : null;
 
+		// The portrait for the wall of the defeated.
+		public static OriginalPicture? Small(ILeader leader) => Place(leader) is (int sheet, _, _)
+			? OriginalArt.Picture("SLAM2.PIC")?.Crop(28 * (sheet % 7) + 1, 34 * (sheet / 7), 27, 33) : null;
+
 		// The leader before the empty room, and the changed face with its place.
 		public static IO.Bytemap Portrait(OriginalStage stage, ILeader leader, FaceState face)
 		{

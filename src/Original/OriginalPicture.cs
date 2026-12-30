@@ -51,6 +51,25 @@ namespace CivOne.Original
 			return new OriginalPicture(width, height, pixels, Colours);
 		}
 
+		public static OriginalPicture Of(OriginalPedia.Illustration drawing)
+		{
+			int width = drawing.Pixels.Width, height = drawing.Pixels.Height;
+			var pixels = new byte[width * height];
+			for (int y = 0; y < height; y++)
+			for (int x = 0; x < width; x++) pixels[y * width + x] = drawing.Pixels[x, y];
+			var colours = new Colour[256];
+			Array.Copy(drawing.Colours, colours, Math.Min(256, drawing.Colours.Length));
+			return new OriginalPicture(width, height, pixels, colours);
+		}
+
+		public OriginalPicture Shrink(int width, int height)
+		{
+			var pixels = new byte[width * height];
+			for (int y = 0; y < height; y++)
+			for (int x = 0; x < width; x++) pixels[y * width + x] = this[x * Width / width, y * Height / height];
+			return new OriginalPicture(width, height, pixels, Colours);
+		}
+
 		// Null when the bytes are not a complete picture with its palette.
 		public static OriginalPicture? Decode(byte[] file)
 		{

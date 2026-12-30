@@ -15,7 +15,7 @@ using CivOne.Graphics;
 namespace CivOne.Screens
 {
 	[Expand, OwnPalette]
-	internal class CustomizeWorld : BaseScreen
+	internal partial class CustomizeWorld : BaseScreen
 	{
 		private static readonly (string Label, Size Size)[] MapSizes = new[]
 		{
@@ -72,6 +72,7 @@ namespace CivOne.Screens
 
 		private void Draw()
 		{
+			if (DrawOriginal()) return;
 			const int font = 0;
 			int fh = Resources.GetFontHeight(font);
 			int rowH = fh + 4;
@@ -201,6 +202,8 @@ namespace CivOne.Screens
 			using (Palette cassette = CassetteTheme.CreatePalette())
 				p.MergePalette(cassette, 1, 17);
 			Palette = p;
+			OpenStage();
+			OnResize += (s, a) => _hasUpdate = true;
 		}
 	}
 }

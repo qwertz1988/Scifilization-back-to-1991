@@ -23,7 +23,7 @@ using ObservatoryBuilding = CivOne.Buildings.Observatory;
 namespace CivOne.Screens
 {
 	[Modal, Expand]
-	internal class CityView : BaseScreen
+	internal partial class CityView : BaseScreen
 	{
 		private const float FADE_STEP = 0.1f;
 		private const int NOISE_COUNT = 40;
@@ -32,13 +32,13 @@ namespace CivOne.Screens
 
 		private readonly City _city;
 		private readonly IProduction? _production;
-		private readonly Picture _background;
+		private Picture _background = null!;
 		private readonly bool _founded;
 		private readonly bool _firstView;
 		private readonly bool _captured;
 		private readonly bool _disorder;
 		private readonly bool _weLovePresidentDay;
-		private readonly byte[,] _noiseMap = null!;
+		private byte[,] _noiseMap = null!;
 
 		private int _noiseCounter = NOISE_COUNT + 15;
 
@@ -53,7 +53,7 @@ namespace CivOne.Screens
 		// city, and every animation frame spent some. Opening a city before an attack decided it.
 		private Random _rng = new Random();
 
-		private readonly Picture _overlay;
+		private Picture _overlay = null!;
 		private readonly Picture[] _invadersOrRevolters = null!;
 
 		private bool _update = true;
@@ -627,7 +627,8 @@ namespace CivOne.Screens
                     typeof(ObservatoryBuilding),
 					typeof(UniversityBuilding), typeof(Colosseum), typeof(Factory), typeof(MfgPlant),
 					typeof(RecyclingCenter), typeof(NuclearPlant),
-					typeof(Lighthouse), typeof(HangingGardens), typeof(Oracle), typeof(DarwinsVoyage)
+					typeof(Lighthouse), typeof(HangingGardens), typeof(Oracle), typeof(DarwinsVoyage),
+					.. MoreWonders
 				])
 				{
 					if (_city.HasBuilding(type) || _city.HasWonder(type))
@@ -653,6 +654,7 @@ namespace CivOne.Screens
 						else if (type == typeof(HangingGardens))  { id = CityViewMap.HangingGardens; sizeX = 3; sizeY = 3; }
 						else if (type == typeof(Oracle))           { id = CityViewMap.AngkorWat;      sizeX = 3; sizeY = 3; }
 						else if (type == typeof(DarwinsVoyage))    { id = CityViewMap.DarwinsVoyage;  sizeX = 3; sizeY = 3; }
+						else if (MorePlace(type) is not CityViewMap.Empty and CityViewMap more) { id = more; sizeX = 3; sizeY = 3; }
 						else continue;
 
 						for (int i = 0; i < 1000; i++)
@@ -927,6 +929,8 @@ namespace CivOne.Screens
 
 		protected override bool HasUpdate(uint gameTick)
 		{
+			if (_stage is not null) return UpdateOriginal(gameTick);
+
 			if (gameTick % 4 == 0)
 			{
 				this.Cycle(64, 79);
@@ -1012,6 +1016,7 @@ namespace CivOne.Screens
 
 		private bool SkipAction()
 		{
+			if (_stage is not null) { LeaveOriginal(); return true; }
 			if (_viewOnly) { Destroy(); return true; }
 			if (_fadeStep != 0.0F && _fadeStep != 1.0F) return false;
 			if (_noiseCounter > 0 && _noiseCounter < NOISE_COUNT) return false;
@@ -1026,16 +1031,17 @@ namespace CivOne.Screens
 
 		// ── static factory methods ────────────────────────────────────────────
 
-		public static CityView Capture(City city)           => new CityView(city, captured: true);
+		public static CityView Capture(City city, string? caption = null) => new CityView(city, captured: true, caption: caption);
 		public static CityView Disorder(City city)          => new CityView(city, disorder: true);
 		public static CityView WeLovePresidentDay(City city) => new CityView(city, weLovePresidentDay: true);
+		internal static CityView Celebrate(City city, string caption) => new CityView(city, weLovePresidentDay: true, caption: caption);
 
 		// ── constructor ───────────────────────────────────────────────────────
 
 		public CityView(City city, bool founded = false, bool firstView = false,
 		                IProduction? production = null, bool captured = false,
 		                bool disorder = false, bool weLovePresidentDay = false,
-		                bool viewOnly = false)
+		                bool viewOnly = false, string? caption = null)
 		{
 			_dialogText         = TextSettings.ShadowText(15, 5);
 			_dialogText.FontId  = 5;
@@ -1044,6 +1050,13 @@ namespace CivOne.Screens
 			_production = production;
 			_founded    = founded;
 			_firstView  = firstView;
+
+			_captured = captured;
+			_disorder = disorder;
+			_weLovePresidentDay = weLovePresidentDay;
+			_viewOnly = viewOnly;
+			OnResize += (s, a) => _update = true;
+			if (BuildOriginal(caption)) return;
 
 			// Native background — no original game assets
 			_background = NativeBackground();

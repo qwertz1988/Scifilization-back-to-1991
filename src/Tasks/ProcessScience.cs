@@ -69,6 +69,13 @@ namespace CivOne.Tasks
 
 			Civilopedia civilopedia = new Civilopedia(_player.CurrentResearch, discovered: true);
 			civilopedia.Closed += CivilopediaClosed;
+			if (Discovery.HasOriginal)
+			{
+				var discovery = new Discovery(_player.CurrentResearch);
+				discovery.Closed += (s, a) => Common.AddScreen(civilopedia);
+				Common.AddScreen(discovery);
+				return;
+			}
 			Common.AddScreen(civilopedia);
 		}
 

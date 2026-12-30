@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using CivOne.Advances;
+using CivOne.Buildings;
 using CivOne.Civilizations;
 using CivOne.Enums;
 using CivOne.Events;
@@ -16,6 +18,7 @@ using CivOne.Original;
 using CivOne.Screens;
 using CivOne.Screens.Dialogs;
 using CivOne.Screens.Reports;
+using CivOne.Wonders;
 
 namespace CivOne.Tests
 {
@@ -149,6 +152,187 @@ namespace CivOne.Tests
 					Write($"report{width}_{name}");
 					CloseAll();
 				}
+			}
+		}
+
+		private static City ACity(string name, byte size, bool modern, params IProduction[] built)
+		{
+			Game g = Game.Instance;
+			Player me = g.HumanPlayer;
+			if (modern)
+				foreach (IAdvance advance in Common.Advances.Where(a => a.Id < 60)) me.AddAdvance(advance, false);
+			City? city = g.GetCities().FirstOrDefault();
+			if (city is null)
+			{
+				Map.Instance.ChangeTileType(30, 20, Terrain.Grassland1);
+				city = g.AddCity(me, 1, 30, 20);
+			}
+			city!.Size = size;
+			foreach (IProduction one in built)
+				if (one is IBuilding building) city.AddBuilding(building); else if (one is IWonder wonder) city.AddWonder(wonder);
+			return city;
+		}
+
+		private static void Run(CityView view, int ticks)
+		{
+			for (uint i = 0; i < ticks && Common.Screens.Contains(view); i++) view.Update(i);
+		}
+
+		[OriginalFilesFact]
+		public void TheCityStandsOnItsHill()
+		{
+			foreach (int width in new[] { 320, 576 })
+			{
+				Canvas(width, width == 320 ? 200 : 360);
+				void Show(string name, CityView view, int ticks)
+				{
+					Common.AddScreen(view);
+					Run(view, ticks);
+					Assert.Contains(view, Common.Screens);
+					Write($"view{width}_{name}");
+					CloseAll();
+				}
+				bool first = width == 320;
+				if (first)
+				{
+					Show("founded", new CityView(ACity("Rome", 1, false), founded: true), 60);
+					Show("village", new CityView(ACity("Rome", 3, false, new Barracks(), new Granary()), viewOnly: true), 3);
+					Show("temple", new CityView(ACity("Rome", 6, false, new Temple(), new Library(), new CityWalls(), new Pyramids(), new GreatWall()), production: new Temple()), 20);
+					Show("riot", CityView.Disorder(ACity("Rome", 6, false)), 300);
+					Show("invaders", CityView.Capture(ACity("Rome", 6, false), "Rome conquered!"), 250);
+				}
+				City big = ACity("Rome", 14, true, new MarketPlace(), new Courthouse(), new Bank(), new Cathedral(), new Buildings.University(), new Colosseum(),
+					new Factory(), new Aqueduct(), new NuclearPlant(), new Lighthouse(), new HangingGardens(), new GreatLibrary(), new Colossus(), new UnitedNations(),
+					new ShakespearesTheatre(), new Harbour());
+				Show("city", new CityView(big, viewOnly: true), 3);
+				Show("harbour", new CityView(big, production: new Harbour()), 80);
+				Show("love", CityView.WeLovePresidentDay(big), 300);
+				Show("modernriot", CityView.Disorder(big), 300);
+			}
+		}
+
+		[OriginalFilesFact]
+		public void TheCrowdsLeaveByThemselvesAndTheGoldStays()
+		{
+			City city = ACity("Rome", 6, false);
+			Game.Instance.HumanPlayer.Gold = 500;
+			foreach (Func<CityView> open in new Func<CityView>[]
+			{
+				() => new CityView(city, founded: true), () => CityView.Disorder(city), () => CityView.WeLovePresidentDay(city), () => CityView.Capture(city),
+			})
+			{
+				CityView view = open();
+				int closed = 0;
+				view.Closed += (s, a) => closed++;
+				Common.AddScreen(view);
+				Run(view, 3000);
+				Assert.Equal(1, closed);
+				Assert.DoesNotContain(view, Common.Screens);
+			}
+			Assert.Equal(500, Game.Instance.HumanPlayer.Gold);
+		}
+
+		[OriginalFilesFact]
+		public void ACelebrationMayBeDroppedButNotADefection()
+		{
+			City city = ACity("Rome", 6, false);
+			Assert.True(CityView.WeLovePresidentDay(city).IsCelebration);
+			Assert.False(CityView.Celebrate(city, "Rome DEFECTS").IsCelebration);
+			Assert.IsType<CityView>(Tasks.Show.CityEvent(city, "civilunrest0", "Civil disorder in Rome!").Displayed);
+		}
+
+		private static T Until<T>(T screen, int ticks) where T : IScreen
+		{
+			Common.AddScreen(screen);
+			for (uint i = 0; i < ticks && Common.Screens.Contains(screen); i++) screen.Update(i);
+			return screen;
+		}
+
+		private static void Set(object target, string field, object value) => target.GetType().GetField(field, Any)!.SetValue(target, value);
+
+		[OriginalFilesFact]
+		public void TheOtherScreensAreThoseOf1991()
+		{
+			string root = AppContext.BaseDirectory;
+			while (!File.Exists(Path.Combine(root, "CivOne.csproj"))) root = Path.GetDirectoryName(root)!;
+			string events = Path.Combine(root, "runtime", "sdl", "Resources", "defaults", "data", "event_art");
+			Player me = Game.Instance.HumanPlayer;
+			foreach (int width in new[] { 320, 576 })
+			{
+				Canvas(width, width == 320 ? 200 : 360);
+				void Shot(string name, Action open)
+				{
+					open();
+					Write($"scene{width}_{name}");
+					CloseAll();
+				}
+				Shot("intro", () => Until(new Credits(), 700));
+				Shot("credits", () => Until(new Credits(), 150));
+				Shot("credits2", () => Until(new Credits(), 420));
+				Shot("title", () => { var c = new Credits(); Common.AddScreen(c); c.SkipIntro(); for (uint i = 0; i < 90; i++) c.Update(i); });
+				Shot("newgame", () => Until(new NewGame(), 3));
+				Shot("newgame_tribe", () => { var n = new NewGame(); Set(n, "_difficulty", 1); Set(n, "_competition", 7); Set(n, "_optionsChosen", true); Common.AddScreen(n);
+					typeof(NewGame).GetMethod("SetCompetition", Any)!.Invoke(n, new object?[] { null, new MenuItemEventArgs<int>(0) }); });
+				Shot("newgame_options", () => { var n = new NewGame(); Set(n, "_difficulty", 4); Set(n, "_competition", 7); Until(n, 2); });
+				Shot("newgame_name", () => { var n = new NewGame(); Common.AddScreen(n); Set(n, "_difficulty", 2);
+					typeof(NewGame).GetMethod("SetCompetition", Any)!.Invoke(n, new object?[] { null, new MenuItemEventArgs<int>(0) });
+					Set(n, "_optionsChosen", true); typeof(NewGame).GetMethod("SetTribe", Any)!.Invoke(n, new object?[] { null, new MenuItemEventArgs<int>(3) }); });
+				Shot("custom", () => { var c = new CustomizeWorld(); foreach (int answer in new[] { 2, 0, 2 }) typeof(CustomizeWorld).GetMethod("Confirm", Any)!.Invoke(c, new object[] { answer }); Until(c, 2); });
+				Shot("news", () => Until(new Newspaper(null, new[] { "Romans complete the", "Hanging Gardens." }), 2));
+				Shot("longnews", () => Until(new Newspaper(null, new[] { "The Zulus fired a nuclear", "weapon at Constantinople, but the engineers", "of the Fusion Core shot it down.", "Nobody was hurt." }), 2));
+				Shot("cabinet", () => Until(new Newspaper(null, new[] { "Roman government", "changed to Monarchy!" }, showGovernment: true), 2));
+				Shot("discovery", () => Until(new Discovery(new Pottery()), 2));
+				Shot("photo", () => Until(new EventArtScreen(Path.Combine(events, "pollution.png"), "Pollution in Rome!", "pollution"), 2));
+				Shot("arrived", () => Until(new EventArtScreen(Path.Combine(events, "spaceshiparrived.png"), "The Romans reach Alpha Centauri!", "spaceshiparrived"), 2));
+				Shot("defeat", () => Until(new GameOver(), 61));
+			}
+			foreach (IAdvance advance in Common.Advances.Where(a => a.Id < 60)) me.AddAdvance(advance, false);
+			Canvas(320, 200);
+			Until(new Discovery(new SpaceFlight()), 2);
+			Write("scene320_modern");
+			CloseAll();
+			Until(new Discovery(Common.Advances.First(a => a is CivOne.Advances.BasePostContactAdvance)), 2);
+			Write("scene320_his");
+		}
+
+		[OriginalFilesFact]
+		public void TheDefeatedLeadersHangInTheHall()
+		{
+			Game g = Game.Instance;
+			var log = (System.Collections.IList)typeof(Game).GetFields(Any).First(f => typeof(System.Collections.IList).IsAssignableFrom(f.FieldType) && f.FieldType.IsGenericType
+				&& f.FieldType.GetGenericArguments()[0] == typeof(ReplayData)).GetValue(g)!;
+			ICivilization[] beaten = { new English(), new Japanese(), new Mongol() };
+			foreach (ICivilization civ in beaten) log.Add(new ReplayData.CivilizationDestroyed(100, Common.Civilizations.First(c => c.GetType() == civ.GetType()).Id, g.HumanPlayer.Civilization.Id));
+			foreach (int width in new[] { 320, 576 })
+			{
+				Canvas(width, width == 320 ? 200 : 360);
+				foreach (int ticks in new[] { 30, 100, 240, 300, 640 })
+				{
+					Conquest hall = Until(new Conquest(), ticks);
+					Assert.Contains(hall, Common.Screens);
+					Write($"hall{width}_{ticks}");
+					CloseAll();
+				}
+			}
+		}
+
+		[OriginalFilesFact]
+		public void TheBombBurstsOverTheMap()
+		{
+			foreach (int width in new[] { 320, 576 })
+			{
+				Canvas(width, width == 320 ? 200 : 360);
+				Common.AddScreen(new GamePlay());
+				Common.GamePlay.CenterOnPoint(30, 20);
+				Common.GamePlay.Update(0);
+				var blast = new Nuke(30, 20);
+				Common.AddScreen(blast);
+				for (uint i = 0; i < 14; i++) blast.Update(i);
+				Assert.Contains(blast, Common.Screens);
+				Write($"scene{width}_nuke");
+				for (uint i = 14; i < 60 && Common.Screens.Contains(blast); i++) blast.Update(i);
+				Assert.DoesNotContain(blast, Common.Screens);
+				CloseAll();
 			}
 		}
 	}

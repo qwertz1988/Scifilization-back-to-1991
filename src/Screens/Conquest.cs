@@ -17,7 +17,8 @@ using CivOne.Leaders;
 
 namespace CivOne.Screens
 {
-	internal class Conquest : BaseScreen
+	[Expand]
+	internal partial class Conquest : BaseScreen
 	{
 		private struct Enemy
 		{
@@ -40,8 +41,12 @@ namespace CivOne.Screens
 
 		private string HumanName => Game.CurrentPlayer.LeaderName;
 
+		private int OX => (Width - 320) / 2;
+		private int OY => (Height - 200) / 2;
+
 		private void SetPalette()
 		{
+			if (SetScene(_enemy)) return;
 			Palette palette = _enemies[_enemy].Leader.GetPortrait().Palette;
 			for (int i = 64; i < 144; i++)
 			{
@@ -73,9 +78,10 @@ namespace CivOne.Screens
 				if (_step == 2)
 				{
 					_overlay = new Picture(_background);
-					_overlay.AddLayer(_enemies[_enemy].Leader.GetPortrait(FaceState.Angry), 90, 0);
+					_overlay.AddLayer(Face(FaceState.Angry), 90, 0);
 					_noiseCounter = NOISE_COUNT + 2;
-					_background.AddLayer(_enemies[_enemy].Leader.PortraitSmall, GetPoint(_enemy));
+					if (_stage is not null) Hang(Small(_enemies[_enemy].Leader)!, _enemy);
+					else _background.AddLayer(_enemies[_enemy].Leader.PortraitSmall, GetPoint(_enemy));
 				}
 				if (_step == 3)
 				{
@@ -86,6 +92,7 @@ namespace CivOne.Screens
 						_step = 4;
 						_enemy = -1;
 						_timer = 0;
+						SetScene(-1);
 						return true;
 					}
 					SetPalette();
@@ -100,31 +107,27 @@ namespace CivOne.Screens
 			switch (_step)
 			{
 				case 0:
-					this.AddLayer(_background)
-						.AddLayer(_enemies[_enemy].Leader.GetPortrait(FaceState.Smiling), 90, 0);
+					this.AddLayer(_background, OX, OY)
+						.AddLayer(Face(FaceState.Smiling), OX + 90, OY);
 					break;
 				case 1:
-					this.AddLayer(_background)
-						.AddLayer(_enemies[_enemy].Leader.GetPortrait(FaceState.Angry), 90, 0)
-						.DrawText($"{_enemies[_enemy].DestroyYear}: {Human.Civilization.NamePlural} destroy", 5, 20, 159, 152, TextAlign.Center)
-						.DrawText($"{_enemies[_enemy].DestroyYear}: {Human.Civilization.NamePlural} destroy", 5, 23, 159, 151, TextAlign.Center)
-						.DrawText($"{_enemies[_enemy].Civilization.Name} civilization!", 5, 20, 159, 168, TextAlign.Center)
-						.DrawText($"{_enemies[_enemy].Civilization.Name} civilization!", 5, 23, 159, 167, TextAlign.Center);
+					this.AddLayer(_background, OX, OY)
+						.AddLayer(Face(FaceState.Angry), OX + 90, OY);
+					Line($"{_enemies[_enemy].DestroyYear}: {Human.Civilization.NamePlural} destroy", 151);
+					Line($"{_enemies[_enemy].Civilization.Name} civilization!", 167);
 					break;
 				case 2:
 					_overlay.ApplyNoise(_noiseMap, --_noiseCounter);
 					if (_noiseCounter < -2) _timer = 90;
-					this.AddLayer(_background)
-						.AddLayer(_overlay)
-						.DrawText($"{_enemies[_enemy].DestroyYear}: {Human.Civilization.NamePlural} destroy", 5, 20, 159, 152, TextAlign.Center)
-						.DrawText($"{_enemies[_enemy].DestroyYear}: {Human.Civilization.NamePlural} destroy", 5, 23, 159, 151, TextAlign.Center)
-						.DrawText($"{_enemies[_enemy].Civilization.Name} civilization!", 5, 20, 159, 168, TextAlign.Center)
-						.DrawText($"{_enemies[_enemy].Civilization.Name} civilization!", 5, 23, 159, 167, TextAlign.Center);
+					this.AddLayer(_background, OX, OY)
+						.AddLayer(_overlay, OX, OY);
+					Line($"{_enemies[_enemy].DestroyYear}: {Human.Civilization.NamePlural} destroy", 151);
+					Line($"{_enemies[_enemy].Civilization.Name} civilization!", 167);
 					break;
 				case 4:
-					this.AddLayer(_background)
-						.DrawText($"The entire world hails", 5, 22, 159, 153, TextAlign.Center)
-						.DrawText($"{HumanName} the CONQUEROR!", 5, 22, 159, 168, TextAlign.Center);
+					this.AddLayer(_background, OX, OY);
+					Line("The entire world hails", 152);
+					Line($"{HumanName} the CONQUEROR!", 167);
 					break;
 			}
 
@@ -163,7 +166,7 @@ namespace CivOne.Screens
 
 			Palette = _background.Palette;
 			
-			this.AddLayer(_background);
+			this.AddLayer(_background, OX, OY);
 			
 			_noiseMap = new byte[320, 200];
 			var rng = new Random();   // the screen's own dice; see ScreenDiceTests

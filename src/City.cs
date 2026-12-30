@@ -2508,7 +2508,7 @@ namespace CivOne
 					if (Player == Human) Guide.Note(GuideNote.Disorder, Name);
 					if (Player == Human && Game.Animations)
 					{
-						GameTask.Insert(Show.EventArt("civilunrest0", $"Civil disorder in {Name}!"));
+						GameTask.Insert(Show.CityEvent(this, "civilunrest0", $"Civil disorder in {Name}!"));
 					}
 					Log($"City {Name} belonging to {Player.TribeName} has gone into disorder");
 				}
@@ -2605,7 +2605,7 @@ namespace CivOne
 					// along — so with animations off the celebration is still visible, it just
 					// stops interrupting once per celebrating city per turn.
 					if (Human == Owner && Game.Animations)
-						GameTask.Enqueue(Show.EventArt("welovethekingday", $"We Love the King Day in {Name}!"));
+						GameTask.Enqueue(Show.CityEvent(this, "welovethekingday", $"We Love the King Day in {Name}!"));
 					WLTKNotifications.Add(Name);
 				}
 				else

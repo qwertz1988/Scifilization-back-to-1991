@@ -15,7 +15,7 @@ using CivOne.Graphics;
 namespace CivOne.Screens
 {
 	[Expand]
-	internal class Newspaper : BaseScreen
+	internal partial class Newspaper : BaseScreen
 	{
 		private bool _update = true;
 
@@ -24,6 +24,7 @@ namespace CivOne.Screens
 
 		private void Render()
 		{
+			if (RenderOriginal()) return;
 			int fh = Resources.GetFontHeight(0);
 			int lh = fh + 2;
 			const string hint = "ANY KEY OR CLICK TO CLOSE";
@@ -89,6 +90,7 @@ namespace CivOne.Screens
 			using (Palette cassette = CassetteTheme.CreatePalette())
 				p.MergePalette(cassette, 1, 17);
 			Palette = p;
+			OpenPress(city, showGovernment);
 
 			Render();
 			OnResize += (s, a) => { Render(); _update = true; };

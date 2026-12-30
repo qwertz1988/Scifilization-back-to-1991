@@ -11,6 +11,8 @@ using CivOne.Advances;
 using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
+using CivOne.IO;
+using CivOne.Original;
 
 namespace CivOne.Screens
 {
@@ -43,8 +45,19 @@ namespace CivOne.Screens
 			this.SetPalette(palette);
 		}
 
+		// Whether there is a picture of the scholars, or only the Civilopedia's page.
+		internal static bool HasOriginal => OriginalTheme.Active &&
+			OriginalArt.Picture(OriginalFiles.Scholars) is not null && OriginalArt.Picture(OriginalFiles.Scientists) is not null;
+
+		private readonly Picture? _scene;
+
 		protected override bool HasUpdate(uint gameTick)
 		{
+			if (_scene is not null)
+			{
+				this.FillRectangle(0, 0, Width, Height, OriginalPalette.Slot(5)).AddLayer(_scene, OX, OY);
+				return true;
+			}
 			if (_fadeStep < 1.0F)
 			{
 				_fadeStep += FADE_STEP;
@@ -76,6 +89,26 @@ namespace CivOne.Screens
 			_advance = advance;
 			_modern = Human.HasAdvance<Electricity>() && advance.Not<Electricity>();
 			string scientistName = Human.HasAdvance<Invention>() && (advance.Not<Invention>()) ? "scientists" : "scholars";
+
+			OriginalPicture? room = OriginalArt.Picture(_modern ? OriginalFiles.Scientists : OriginalFiles.Scholars);
+			using Palette palette = Common.DefaultPalette;
+			OriginalPedia.Illustration? picture = OriginalPedia.Picture(advance);
+			OriginalPicture? board = picture is null ? null : OriginalPicture.Of(picture);
+			if (board is not null && OriginalStage.Open(palette, true, room, board) is OriginalStage stage)
+			{
+				Palette = palette;
+				_fadeStep = 1.0f;
+				_scene = new Picture(stage.Whole(room!), palette);
+				// Dark on the bright wall, white over the blue sky.
+				string[] lines = { $"{Human.TribeName} {scientistName}", "discover the secret", $"of {advance.Name}!" };
+				for (int i = 0; i < lines.Length; i++)
+					if (_modern) OriginalText.Draw(_scene, 0, lines[i], OriginalPalette.Slot(5), 100, 28 + 8 * i);
+					else OriginalText.Shadowed(_scene, 5, lines[i], 101, 6 + 15 * i, TextAlign.Left);
+				(int left, int top, int width, int height) = _modern ? (80, 53, 182, 66) : (119, 61, 125, 68);
+				using Bytemap drawing = stage.Cut(board, 0, 0, board.Width, board.Height, 0);
+				_scene.AddLayer(drawing, left + (width - board.Width) / 2, top + (height - board.Height) / 2);
+				return;
+			}
 
 			// A blank stand-in, as it always was without the DOS files (gone Nov 2026).
 			Picture background = new Picture(320, 200, Common.GetPalette256);

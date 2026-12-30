@@ -18,6 +18,8 @@ namespace CivOne
 		public bool Demo { get; set; }
 		public bool Setup { get; set; }
 		public bool ShowCredits { get; set; }
+		// Asked for on the command line. The 1991 intro plays unless this is set.
+		public bool SkipCredits { get; set; }
 
 		public object this[string customSetting]
 		{

@@ -50,6 +50,7 @@ namespace CivOne.Tasks
 		{
 			RemoveQueued(t => t is Show s
 				&& (s._screen is WeLovePresidentDayScreen
+				 || s._screen is CityView { IsCelebration: true }
 				 || (s._screen is EventArtScreen e && e.ArtKey == "welovethekingday")));
 		}
 
@@ -198,6 +199,8 @@ namespace CivOne.Tasks
 		// instead, exactly like famine, hurricane and the other event keys.
 		public static Show CaptureCity(City city, string? caption = null)
 		{
+			if (CityView.HasOriginal)
+				return new Show(caption is null ? CityView.Capture(city) : CityView.Celebrate(city, caption));
 			string? art = CivOne.Screens.EventArtScreen.FindPath("citycaptured");
 			return art is null
 				? new Show(CityView.Capture(city))
@@ -207,11 +210,20 @@ namespace CivOne.Tasks
 		// Founding art, shown before the new city's first view when present.
 		public static Show? CityFounded(City city)
 		{
-			string? art = CivOne.Screens.EventArtScreen.FindPath("cityfounded");
+			string? art = CityView.HasOriginal ? null : CivOne.Screens.EventArtScreen.FindPath("cityfounded");
 			return art is null
 				? null
 				: new Show(new CivOne.Screens.EventArtScreen(art, $"{city.Name} IS FOUNDED"));
 		}
+
+		// The riot, the celebration and the conquest of 1991, or the event art.
+		public static Show CityEvent(City city, string key, string caption) => !CityView.HasOriginal ? EventArt(key, caption) : new Show(key switch
+		{
+			"civilunrest0" => CityView.Disorder(city),
+			"welovethekingday" => CityView.WeLovePresidentDay(city),
+			"cityliberated" => CityView.Celebrate(city, caption),
+			_ => CityView.Capture(city, caption)
+		});
 
 		public static Show DisorderCity(City city) => new Show(CityView.Disorder(city));
 

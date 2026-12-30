@@ -84,6 +84,13 @@ namespace CivOne.Tasks
 
 			CityView cityView = new CityView(_city!, firstView: true);
 			cityView.Closed += CityViewed;
+			if (CityView.HasOriginal)   // the settlers arrive first
+			{
+				CityView arrival = new CityView(_city!, founded: true);
+				arrival.Closed += (s, a) => Common.AddScreen(cityView);
+				Common.AddScreen(arrival);
+				return;
+			}
 			Common.AddScreen(cityView);
 		}
 

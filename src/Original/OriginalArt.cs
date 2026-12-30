@@ -27,6 +27,9 @@ namespace CivOne.Original
 			return picture;
 		}
 
+		public static string[]? Lines(string name) => Read(name, file =>
+			new string(file.Select(b => (char)b).ToArray()).Split('\n').Select(l => l.Trim(' ', '\r', '\x1a')).Where(l => l.Length > 0).ToArray());
+
 		// The articles of a text file by their headings, each as one paragraph.
 		public static Dictionary<string, string>? Texts(string name)
 		{
