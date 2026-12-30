@@ -24,7 +24,7 @@ using CivOne.Wonders;
 namespace CivOne.Screens
 {
 	[Modal, OwnPalette, Expand]
-	internal class Civilopedia : BaseScreen
+	internal partial class Civilopedia : BaseScreen
 	{
 		internal static ICivilopedia[] Advances = Reflect.GetCivilopediaAdvances().OrderBy(x => x.Name).ToArray();
 		internal static ICivilopedia[] Improvements = Reflect.GetCivilopediaCityImprovements().OrderBy(x => x.Name).ToArray();
@@ -283,6 +283,7 @@ namespace CivOne.Screens
 
 		private bool NextPage()
 		{
+			if (InOldBook) return NextBookPage();
 			if (_singlePage is not null && _pageNumber < _singlePage.PageCount)
 			{
 				_pageNumber++;
@@ -308,6 +309,12 @@ namespace CivOne.Screens
 			if (!_update) return false;
 
 			_links.Clear();
+			if (InOldBook)
+			{
+				DrawBook();
+				_update = false;
+				return true;
+			}
 			this.Clear(CassetteTheme.BG0);
 			DrawHeader();
 
@@ -370,8 +377,8 @@ namespace CivOne.Screens
 			{
 				if (args.X - OX < 160)
 				{
-					if (_pages.Length <= 78) return false;
-					_startIndex += 78;
+					if (_pages.Length <= IndexStep) return false;
+					_startIndex += IndexStep;
 					if (_startIndex >= _pages.Length) _startIndex = 0;
 					_update = true;
 					return true;

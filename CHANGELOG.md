@@ -27,7 +27,12 @@ Changes of this fork (branch `original-graphics`) against
   the production queue and a missing material under the shields, and growth,
   treasury, corruption, output, culture and the governor in a Data panel (a page of
   its own at 320x200). Sell a building with the red mark beside it.
-- With those files, Explorer, Longboat, Dirigible and Hover Tank have new drawings in
+- With those files, the Civilopedia has the white pages of 1991 with the original
+  pictures of advances, units, buildings and terrain and the original stories. What a
+  thing does follows in Scifilization's words, because its rules differ. A discovered
+  advance shows its page too. The Marketplace has its small picture in the city screen.
+- With those files, Explorer, Longboat, Dirigible, Hover Tank, Guardian, Leviathan,
+  Cruise Missile, Fusion Infantry and Hydro Engineer have new drawings in
   the style of 1991 (src/Original/NewUnitArt.cs). tools/unit_art holds the versions to
   choose from, also for the units that still have Scifilization's art.
 - With those files, a destroyed unit shows the original explosion.

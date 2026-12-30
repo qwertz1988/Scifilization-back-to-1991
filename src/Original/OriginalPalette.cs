@@ -9,7 +9,7 @@ namespace CivOne.Original
 	// original colours move there and both kinds of art can be drawn side by side.
 	internal static class OriginalPalette
 	{
-		private const int First = 112, Used = 111, SlotOf255 = 224;
+		internal const int First = 112, Used = 111, SlotOf255 = 224;
 
 		// The water colours, 96-103 and 104-111, which the map screen turns round.
 		public const int Water = First + 96, WaterLength = 8;

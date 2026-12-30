@@ -344,7 +344,7 @@ namespace CivOne.Original
 		// Column and row on SP299. By name: Scifilization's own buildings borrow these numbers.
 		private static readonly System.Collections.Generic.Dictionary<string, (int column, int row)> _buildingPlaces = new()
 		{
-			["Palace"] = (0, 0), ["Barracks"] = (0, 1), ["Granary"] = (0, 2), ["Temple"] = (0, 3), ["Marketplace"] = (0, 4),
+			["Palace"] = (0, 0), ["Barracks"] = (0, 1), ["Granary"] = (0, 2), ["Temple"] = (0, 3), ["MarketPlace"] = (0, 4),
 			["Library"] = (1, 0), ["Courthouse"] = (1, 1), ["CityWalls"] = (1, 2), ["Aqueduct"] = (1, 3), ["Bank"] = (1, 4),
 			["Cathedral"] = (2, 0), ["University"] = (2, 1), ["MassTransit"] = (2, 2), ["Colosseum"] = (2, 3), ["Factory"] = (2, 4),
 			["MfgPlant"] = (3, 0), ["SdiDefense"] = (3, 1), ["RecyclingCenter"] = (3, 2), ["PowerPlant"] = (3, 3), ["HydroPlant"] = (3, 4),

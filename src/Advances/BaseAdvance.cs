@@ -46,6 +46,8 @@ namespace CivOne.Advances
 			}
 		}
 
+		internal (byte page, byte column, byte row) PicturePlace => (_page, _column, _row);
+
 		public Palette OriginalColours { get; private set; } = null!;
 		
 		public string Name { get; protected set; } = null!;

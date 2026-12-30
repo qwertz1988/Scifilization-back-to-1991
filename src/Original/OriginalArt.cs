@@ -16,6 +16,7 @@ namespace CivOne.Original
 		internal static readonly string[] Files = { Units, Terrain, Coast, FontFile };
 
 		private static readonly Dictionary<string, OriginalPicture?> _pictures = new();
+		private static readonly Dictionary<string, Dictionary<string, string>?> _texts = new();
 		private static OriginalFont[]? _fonts;
 		private static bool _fontsRead;
 
@@ -24,6 +25,37 @@ namespace CivOne.Original
 			if (!_pictures.TryGetValue(name, out OriginalPicture? picture))
 				_pictures[name] = picture = Read(name, OriginalPicture.Decode);
 			return picture;
+		}
+
+		// The articles of a text file by their headings, each as one paragraph.
+		public static Dictionary<string, string>? Texts(string name)
+		{
+			if (!_texts.TryGetValue(name, out Dictionary<string, string>? texts))
+				_texts[name] = texts = Read(name, DecodeTexts);
+			return texts;
+		}
+
+		// A heading is a line that starts with a star; *END is the last. What comes before the
+		// first is padding.
+		internal static Dictionary<string, string>? DecodeTexts(byte[] file)
+		{
+			var texts = new Dictionary<string, string>();
+			string? heading = null;
+			var story = new List<string>();
+			foreach (string raw in new string(file.Select(b => (char)b).ToArray()).Split('\n'))
+			{
+				string line = raw.Trim();
+				if (!line.StartsWith("*"))
+				{
+					if (line.Length > 0) story.Add(line);
+					continue;
+				}
+				if (heading is not null && !texts.ContainsKey(heading)) texts[heading] = string.Join(" ", story);
+				story.Clear();
+				heading = line.Substring(1).Trim();
+				if (heading == "END") return texts;
+			}
+			return null;   // cut off
 		}
 
 		public static OriginalFont[]? Fonts
@@ -42,6 +74,7 @@ namespace CivOne.Original
 		public static void Reload()
 		{
 			_pictures.Clear();
+			_texts.Clear();
 			_fonts = null;
 			_fontsRead = false;
 			CivOne.Graphics.Resources.Instance.ClearTextCache();

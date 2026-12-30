@@ -85,8 +85,14 @@ namespace CivOne.Original
 		// Without the files it is the usual text.
 		public const int SmallFont = 9;
 
+		// The letters of the 1991 Civilopedia.
+		public const int BookFont = 10;
+
 		// Scifilization sets everything but its headlines, 4 and 5, in one size.
-		private static int Face(int font) => font switch { 4 or 5 => font, SmallFont => 1, _ => 0 };
+		private static int Face(int font) => font switch
+		{
+			4 or 5 => font, SmallFont => 1, BookFont when OriginalArt.Fonts!.Length > 6 => 6, _ => 0
+		};
 
 		// The original's letters, or null to keep Scifilization's: without the files, for a letter
 		// the original lacks, and for the signs whose places hold the original's icons.

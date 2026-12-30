@@ -12,8 +12,8 @@ namespace CivOne.Original
 	internal static class NewUnitArt
 	{
 		// Colour numbers of the original palette. 10 and 2 become the player's colours.
-		private const string Letters = ".KWgdbsRrBncTY";
-		private static readonly byte[] Inks = { 10, 5, 15, 7, 8, 6, 45, 4, 12, 1, 9, 11, 3, 14 };
+		private const string Letters = ".KWgdbsRrBncTYGeL";
+		private static readonly byte[] Inks = { 10, 5, 15, 7, 8, 6, 45, 4, 12, 1, 9, 11, 3, 14, 39, 38, 42 };
 		private const byte Light = 10, Dark = 2, White = 15;
 
 		// Aircraft stand on a disc, as the original ones do; the others in a box that fits them.
@@ -80,6 +80,76 @@ namespace CivOne.Original
 				".ncn.....ncn.",
 				"..n.......n..",
 				"bbbbbbbbbbbbb",
+			},
+			[UnitType.HengeGuardian] = new[]
+			{
+				"....ggggg....",
+				"...gWgggdd...",
+				"...gYggYgd...",
+				"...ggggggd...",
+				".ggggKKKggdd.",
+				"gWggggggggddd",
+				"ggg.ggggd.ddd",
+				"ggd.gggdd.gdd",
+				"gg..ggddd..gd",
+				"gd..gg.dd..dd",
+				"KK..gg.dd..KK",
+				"...ggd.gdd...",
+				"bbgggdbgdddbb",
+			},
+			[UnitType.Leviathan] = new[]
+			{
+				".GGG.........",
+				"GGWGG........",
+				"GGGGGG.......",
+				"RRKGGG.......",
+				"...GGG..GG...",
+				"...GGG.GGGG..",
+				"...GGGGGLLGG.",
+				"...GGGGG..GGG",
+				"...LGGG....GG",
+				"cWWLGGcWWWcGG",
+				"TBBBBBBBBBBTT",
+			},
+			[UnitType.CruiseMissile] = new[]
+			{
+				".............",
+				".......KK....",
+				".WgggggggKK..",
+				"RRWWWWWWWKYrY",
+				".WgggggggKK..",
+				"....dd.KK....",
+				".............",
+			},
+			[UnitType.FusionInf] = new[]
+			{
+				"...dddd.....",
+				"..dgggdd....",
+				"..dgcccn....",
+				"..ddggdd....",
+				".gggdddd....",
+				".ggdKKKKKKKc",
+				".gddgKKKKgd.",
+				"..dddgg.....",
+				"..ggggd.....",
+				"..gd.gd.....",
+				"..gd.gd.....",
+				"..KK.KKK....",
+				"bbKKKbKKKbbb",
+			},
+			[UnitType.HydroEngineer] = new[]
+			{
+				".............",
+				"......YYYYY..",
+				".....YK...K..",
+				"....YYK...K..",
+				"...YY.K......",
+				"..YY.WWW.....",
+				"..KK.WBW.....",
+				"bKKKKKKKKKKK.",
+				".RRRRRRRRRRR.",
+				"..KKKKKKKKK..",
+				"TTBBBBBBBBBTT",
 			},
 		};
 
