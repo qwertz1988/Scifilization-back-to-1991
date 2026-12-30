@@ -3982,7 +3982,7 @@ namespace CivOne
 				if (airfield is not null) { unit.Goto = new Point(airfield.X, airfield.Y); return; }
 			}
 
-			if (unit.Tile?.City is not null) { unit.SkipTurn(); return; }
+			if (unit.Tile?.City is not null || (warhead && Submarine.Holds(unit))) { unit.SkipTurn(); return; }
 			City? home = Player.Cities.Where(c => c.Tile is not null)
 				.OrderBy(c => Common.DistanceToTile(unit.X, unit.Y, c.X, c.Y)).FirstOrDefault();
 			if (home is not null) unit.Goto = new Point(home.X, home.Y);
@@ -4475,6 +4475,8 @@ namespace CivOne
 					// 47,522 -> 42,016, advances 1642 -> 1518, wonders 112 -> 97. Hulls in port do
 					// not chart, and charting is worth more than the colonies they would carry.
 				}
+
+				if (unit is Submarine boat && MissileRun(boat)) return;
 
 				if (SeaPrey(unit) is ITile prey)
 				{
@@ -6436,6 +6438,7 @@ namespace CivOne
 			// A small fleet for a war that can be fought at sea. Nothing asked for a warship: of
 			// 20,049 production picks in game 57b60740, four were, all rolled by the fallback in
 			// peacetime, so the orders in SeaPrey had almost nothing to give them to.
+			if (city.AvailableProduction.Any(a => a is Submarine) && MissileBoatWanted(city)) consider(new Submarine());
 			if (FleetWanted(city))
 			{
 				if (city.HasBuilding<Shipyard>())
@@ -6899,6 +6902,84 @@ namespace CivOne
 				// Three, because a lake's far shore costs a whole failed search to rule out.
 				.Take(3)
 				.FirstOrDefault(t => Common.GotoStep(ship, t.X, t.Y) is not null);
+		}
+
+		// Missile submarines (the user, Dec 2026). A warhead flies sixteen tiles, and in a silo at
+		// home most enemies are further away than that: a boat takes it within reach. WHETHER to
+		// launch stays with FlyStrike and ConsiderUltimatum, which see a warhead at sea as they
+		// see one in a silo.
+		internal const int LaunchRange = 12;   // of 16: the target may lie inland, or the boat be driven off
+
+		// The enemy city worth bringing the bomb to: the one this civ is at war over, or else
+		// the nearest in sight.
+		private City? MissileTarget(int x, int y) => Game.GetCities()
+			.Where(c => c.Tile is not null && c.Size > 0 && c.Owner != 0 && c.Player != Player
+			         && Player.IsAtWar(c.Player) && Player.Visible(c.X, c.Y))
+			.OrderBy(c => c == _attackTarget ? 0 : 1)
+			.ThenBy(c => Common.DistanceToTile(x, y, c.X, c.Y)).FirstOrDefault();
+
+		// The ports of ours with a warhead that cannot reach its target from there.
+		private City[] SilosOutOfReach()
+		{
+			byte own = Game.PlayerNumber(Player);
+			return Game.GetUnits()
+				.Where(u => u.Owner == own && u is Nuclear && u.Tile?.City is City c && c.Owner == own
+				         && u.Tile.GetBorderTiles().Any(t => t is not null && t.IsOcean)
+				         && MissileTarget(u.X, u.Y) is City far && Common.DistanceToTile(u.X, u.Y, far.X, far.Y) > u.Move)
+				.Select(u => u.Tile.City!).Distinct().ToArray();
+		}
+
+		// One boat for the warheads that need it.
+		internal bool MissileBoatWanted(City city)
+		{
+			byte own = Game.PlayerNumber(Player);
+			return !Game.GetUnits().Any(u => u.Owner == own && u is Submarine)
+				&& OnOrder(p => p is Submarine, except: city) == 0
+				&& SilosOutOfReach().Length > 0;
+		}
+
+		// Fetch warheads, take them within reach, wait there. False: nothing to carry, hunt ships.
+		internal bool MissileRun(Submarine boat)
+		{
+			bool docked = boat.Tile.City is not null;
+			bool armed = boat.Tile.Units.Any(u => u.Owner == boat.Owner && u is Nuclear);
+			City? target = MissileTarget(boat.X, boat.Y);
+			bool Sail(ITile to)
+			{
+				if (Common.GotoStep(boat, to.X, to.Y) is null) return false;
+				boat.Goto = new Point(to.X, to.Y);
+				return true;
+			}
+			bool ToPort(IEnumerable<City> ports) => ports
+				.OrderBy(c => Common.DistanceToTile(boat.X, boat.Y, c.X, c.Y)).Take(3).Any(c => Sail(c.Tile));
+
+			boat.OnMissileRun = false;
+			if (!armed) return ToPort(SilosOutOfReach());
+
+			if (target is not null)
+			{
+				int away = Common.DistanceToTile(boat.X, boat.Y, target.X, target.Y);
+				if (away <= LaunchRange)
+				{
+					if (docked) return false;   // the silo is near enough
+					boat.SkipTurn();
+					return true;
+				}
+				boat.OnMissileRun = true;
+				ITile[] stations = Enumerable.Range(-LaunchRange, 2 * LaunchRange + 1)
+					.SelectMany(dy => Enumerable.Range(-LaunchRange, 2 * LaunchRange + 1), (dy, dx) => (X: (target.X + dx + Map.WIDTH) % Map.WIDTH, Y: target.Y + dy))
+					.Where(p => p.Y >= 0 && p.Y < Map.HEIGHT).Select(p => Map[p.X, p.Y])
+					.Where(t => t is not null && t.IsOcean && t.City is null
+					         && Common.DistanceToTile(t.X, t.Y, target.X, target.Y) <= LaunchRange
+					         && !t.Units.Any(u => u.Owner != boat.Owner))
+					.OrderBy(t => Common.DistanceToTile(boat.X, boat.Y, t.X, t.Y)).Take(3).ToArray();
+				if (stations.Any(Sail)) return true;
+				boat.OnMissileRun = false;
+			}
+			if (docked) return false;
+			// The war is over, or there is no way there: bring them home rather than hunt with them.
+			if (!ToPort(Player.Cities.Where(c => c.Tile.GetBorderTiles().Any(t => t is not null && t.IsOcean)))) boat.SkipTurn();
+			return true;
 		}
 
 		// Where a ship should sail to chart the world. The naval AI had exactly two

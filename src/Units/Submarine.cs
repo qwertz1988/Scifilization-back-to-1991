@@ -28,12 +28,17 @@ namespace CivOne.Units
 		internal static bool Holds(IUnit unit) => Missiles(unit.Tile, unit.Owner)
 			.Take(Tubes * unit.Tile.Units.Count(u => u.Owner == unit.Owner && u is Submarine)).Contains(unit);
 
+		// A computer player's orders for this boat: it leaves port with the warheads there
+		// (AI.MissileRun). Not saved: after a load in port the next order sets it again.
+		internal bool OnMissileRun { get; set; }
+
 		protected override void MovementDone(ITile previousTile)
 		{
 			IEnumerable<IUnit> aboard = Missiles(previousTile, Owner);
-			// Out of a port sail only the ones put to sleep, as with troops; the AI's stay home.
+			// Out of a port sail only the ones put to sleep, as with troops; a computer player's,
+			// which never wake again, when the boat is on a missile run.
 			if (previousTile.City is not null)
-				aboard = aboard.Where(u => u.Sentry && Human == Owner && !Settings.Instance.Autopilot);
+				aboard = aboard.Where(u => Human == Owner && !Settings.Instance.Autopilot ? u.Sentry : OnMissileRun);
 			foreach (IUnit missile in aboard.Take(Tubes).ToArray())
 			{
 				missile.X = X;

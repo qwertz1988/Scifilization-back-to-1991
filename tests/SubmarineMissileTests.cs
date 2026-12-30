@@ -90,5 +90,105 @@ namespace CivOne.Tests
 			Assert.Equal((31, 31, 30), (boat.X, asleep.X, awake.X));
 			Assert.True(Survives(g, asleep));
 		}
+
+		// ── computer players ─────────────────────────────────────────────────
+
+		// Theirs at (20,25) and the enemy's at (60,25), forty tiles of open sea between them.
+		private static (Game g, Player p, City port, City target) ARivalAcrossTheSea()
+		{
+			Sim.NewGame(width: 80, height: 50);
+			Settings.Instance.Autopilot = false;
+			Game g = Game.Instance;
+			for (int y = 5; y <= 45; y++)
+			for (int x = 12; x <= 68; x++)
+				Map.Instance.ChangeTileType(x, y, Terrain.Ocean);
+			Map.Instance.ChangeTileType(20, 25, Terrain.Grassland1);
+			Map.Instance.ChangeTileType(60, 25, Terrain.Grassland1);
+			Map.Instance.RecalculateContinentsIfDirty();
+			Map.Instance.RecalculateWaterBodies();
+			Player[] ps = g.Players.Where(p => g.PlayerNumber(p) != 0 && p != g.HumanPlayer).ToArray();
+			City port = g.AddCity(ps[0], 0, 20, 25)!, target = g.AddCity(ps[1], 1, 60, 25)!;
+			port.Size = target.Size = 6;
+			ps[0].Explore(40, 25, range: 30);
+			ps[0].DeclareWar(ps[1]);
+			Sim.ClearTasks();
+			return (g, ps[0], port, target);
+		}
+
+		private static void OneTurn(Player p, params IUnit[] units)
+		{
+			foreach (IUnit u in units)
+			{
+				u.NewTurn();
+				for (int i = 0; i < 40 && Game.Instance.GetUnits().Contains(u) && u.MovesLeft > 0; i++) { AI.Instance(p).Move(u); Sim.Settle(); }
+			}
+		}
+
+		[Fact]
+		public void AComputerPlayerTakesItsWarheadWithinReachAndKeepsItThere()
+		{
+			(Game g, Player p, City port, City target) = ARivalAcrossTheSea();
+			byte own = g.PlayerNumber(p);
+			var boat = (Submarine)g.CreateUnit(UnitType.Submarine, port.X, port.Y, own)!;
+			IUnit nuke = g.CreateUnit(UnitType.Nuclear, port.X, port.Y, own)!;
+			for (int turn = 0; turn < 25 && Common.DistanceToTile(boat.X, boat.Y, target.X, target.Y) > AI.LaunchRange; turn++) OneTurn(p, boat);
+			Assert.InRange(Common.DistanceToTile(boat.X, boat.Y, target.X, target.Y), 1, AI.LaunchRange);
+			Assert.Equal((boat.X, boat.Y), (nuke.X, nuke.Y));
+
+			(int x, int y) = (boat.X, boat.Y);
+			OneTurn(p, boat);
+			Assert.Equal((x, y), (boat.X, boat.Y));   // on station
+			Assert.True(Survives(g, nuke));
+		}
+
+		[Fact]
+		public void AnEmptyBoatFetchesTheWarheadFromAnotherPort()
+		{
+			(Game g, Player p, City port, _) = ARivalAcrossTheSea();
+			byte own = g.PlayerNumber(p);
+			IUnit nuke = g.CreateUnit(UnitType.Nuclear, port.X, port.Y, own)!;
+			var boat = (Submarine)g.CreateUnit(UnitType.Submarine, 26, 25, own)!;
+			for (int turn = 0; turn < 8 && nuke.X == port.X; turn++) OneTurn(p, boat);
+			Assert.Equal((boat.X, boat.Y), (nuke.X, nuke.Y));
+			Assert.NotEqual(port.X, nuke.X);
+		}
+
+		[Fact]
+		public void InPeaceTheWarheadStaysInItsSilo()
+		{
+			(Game g, Player p, City port, City target) = ARivalAcrossTheSea();
+			p.MakePeace(target.Player);
+			byte own = g.PlayerNumber(p);
+			var boat = (Submarine)g.CreateUnit(UnitType.Submarine, port.X, port.Y, own)!;
+			IUnit nuke = g.CreateUnit(UnitType.Nuclear, port.X, port.Y, own)!;
+			for (int turn = 0; turn < 5; turn++) OneTurn(p, boat);
+			Assert.Equal((port.X, port.Y), (nuke.X, nuke.Y));
+			Assert.False(AI.Instance(p).MissileBoatWanted(port));
+		}
+
+		[Fact]
+		public void OneBoatIsWantedForAWarheadThatCannotReach()
+		{
+			(Game g, Player p, City port, _) = ARivalAcrossTheSea();
+			Assert.False(AI.Instance(p).MissileBoatWanted(port));   // no warhead
+			g.CreateUnit(UnitType.Nuclear, port.X, port.Y, g.PlayerNumber(p));
+			Assert.True(AI.Instance(p).MissileBoatWanted(port));
+			g.CreateUnit(UnitType.Submarine, port.X, port.Y, g.PlayerNumber(p));
+			Assert.False(AI.Instance(p).MissileBoatWanted(port));
+		}
+
+		[Fact]
+		public void FromTheBoatTheWarheadStrikesTheCityTheWarIsOver()
+		{
+			(Game g, Player p, City port, City target) = ARivalAcrossTheSea();
+			byte own = g.PlayerNumber(p);
+			g.CreateUnit(UnitType.Musketeers, target.X, target.Y, target.Owner);
+			g.CreateUnit(UnitType.Submarine, 50, 25, own);
+			IUnit nuke = g.CreateUnit(UnitType.Nuclear, 50, 25, own)!;
+			typeof(AI).GetField("_attackTarget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(AI.Instance(p), target);
+			nuke.NewTurn();
+			AI.Instance(p).Move(nuke);
+			Assert.Equal((target.X, target.Y), (nuke.Goto.X, nuke.Goto.Y));
+		}
 	}
 }

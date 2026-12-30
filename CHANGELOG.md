@@ -45,6 +45,8 @@ Changes of this fork (branch `original-graphics`) against
   Normal, Slow or Very Slow. Unit moves are not affected.
 - Submarines carry up to 16 nuclear missiles, and nothing else. The missiles
   rest aboard at the end of a turn. In port, put them on sentry to take them along.
+  Computer players at war use one for nuclear missiles that cannot reach the enemy from
+  their port.
 - Four choices when creating a game: graphics (original 1991 or Scifilization), aliens,
   the technologies added since 1991, and cursed wonders. Aliens and technologies are saved
   with the game; older saves keep both.
