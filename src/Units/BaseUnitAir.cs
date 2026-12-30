@@ -22,9 +22,11 @@ namespace CivOne.Units
 		public int TotalFuel { get; protected set; }
 		public int FuelLeft { get; set; }
 
+		private bool AtBase => Map[X, Y].City is not null || Map[X, Y].Units.Any(u => u is Carrier) || Submarine.Holds(this);
+
 		private void HandleFuel()
 		{
-			if (Map[X, Y].City is not null || Map[X, Y].Units.Any(u => u is Carrier))
+			if (AtBase)
 			{
 				MovesLeft = 0;
 				FuelLeft = TotalFuel;
@@ -61,7 +63,7 @@ namespace CivOne.Units
 
 		public override void NewTurn()
 		{
-			if (Map[X, Y].City is not null || Map[X, Y].Units.Any(u => u is Carrier))
+			if (AtBase)
 				FuelLeft = TotalFuel;
 
 			if (FuelLeft < Move)

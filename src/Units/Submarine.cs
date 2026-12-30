@@ -7,18 +7,52 @@
 // You should have received a copy of the CC0 legalcode along with this
 // work. If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
+using System.Collections.Generic;
+using System.Linq;
 using CivOne.Advances;
 using CivOne.Enums;
+using CivOne.Tiles;
 
 namespace CivOne.Units
 {
 	internal class Submarine : BaseUnitSea
 	{
+		// Launch tubes: nuclear and cruise missiles rest aboard at the end of a turn, as aircraft
+		// do on a Carrier, and nothing else does.
+		internal const int Tubes = 16;
+
+		private static IEnumerable<IUnit> Missiles(ITile tile, byte owner) => tile.Units
+			.Where(u => u.Owner == owner && u is Nuclear or CruiseMissile).OrderBy(u => u is Nuclear ? 0 : 1);
+
+		// Is there a tube for this unit where it stands?
+		internal static bool Holds(IUnit unit) => Missiles(unit.Tile, unit.Owner)
+			.Take(Tubes * unit.Tile.Units.Count(u => u.Owner == unit.Owner && u is Submarine)).Contains(unit);
+
+		protected override void MovementDone(ITile previousTile)
+		{
+			IEnumerable<IUnit> aboard = Missiles(previousTile, Owner);
+			// Out of a port sail only the ones put to sleep, as with troops; the AI's stay home.
+			if (previousTile.City is not null)
+				aboard = aboard.Where(u => u.Sentry && Human == Owner && !Settings.Instance.Autopilot);
+			foreach (IUnit missile in aboard.Take(Tubes).ToArray())
+			{
+				missile.X = X;
+				missile.Y = Y;
+			}
+
+			base.MovementDone(previousTile);
+		}
+
 		private static readonly string[] _page1 =
 		{
 			"The SUBMARINE attacks from beneath",
 			"the surface, with the heaviest",
 			"torpedoes at sea.",
+			"",
+			"It carries up to 16 NUCLEAR and",
+			"CRUISE MISSILES, and nothing else.",
+			"In port, set them to SENTRY to",
+			"take them aboard.",
 		};
 
 		private static readonly string[] _page2 =

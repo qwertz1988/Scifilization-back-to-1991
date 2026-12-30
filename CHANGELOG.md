@@ -43,6 +43,8 @@ Changes of this fork (branch `original-graphics`) against
 - With those files, a destroyed unit shows the original explosion.
 - "Explosions" in the in-game options sets how long an explosion lasts: Fast,
   Normal, Slow or Very Slow. Unit moves are not affected.
+- Submarines carry up to 16 nuclear and cruise missiles, and nothing else. The missiles
+  rest aboard at the end of a turn. In port, put them on sentry to take them along.
 
 ### Changed
 
