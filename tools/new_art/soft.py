@@ -88,3 +88,26 @@ class Soft:
         near = np.array(Image.fromarray(np.clip(c, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.1)), float); c = c + .75 * (c - near)
         gy, gx = np.mgrid[0:self.h, 0:self.w]; c = c + np.where((gx + gy) % 2, 4.5, -4.5)[..., None]
         im = Image.fromarray(np.clip(c, 0, 255).round().astype('uint8')).quantize(colours, Image.MEDIANCUT, kmeans=2, dither=Image.NONE).convert('RGB').convert('RGBA'); im.putalpha(Image.fromarray(((a > .3) * 255).astype('uint8'))); return im
+
+class Portrait(Soft):
+    """A unit as the originals show it: on a patch of pale sky with torn ends."""
+    def __init__(self, seed=1, w=156, h=58, sky=True):
+        super().__init__(w, h)
+        if not sky: return
+        rng = np.random.default_rng(seed); left, right = (np.interp(np.arange(h * S) / S, np.linspace(0, h, 12), rng.uniform(1, 9, 12)) + 9 * np.abs(np.linspace(-1, 1, h * S)) ** 7 for _ in 'lr')
+        top, bottom = (np.interp(np.arange(w * S) / S, np.linspace(0, w, 9), rng.uniform(0, 2.4, 9)) for _ in 'tb')
+        m = ((self.x > left[:, None]) & (self.x < w - right[:, None]) & (self.y > top[None]) & (self.y < h - bottom[None])).astype(float)
+        self.sky = m; self.put(m, self.tone(.98 - .78 * (self.y / h) ** .9 + .04 * self.noise, 'sky'))
+    def layer(self): return Portrait(w=self.w, h=self.h, sky=False)
+    def over(self, q, alpha=1., grey=0., dx=0, dy=0, flip=None):
+        """Another painting on top, faded like companions further away, or mirrored at the line y = flip."""
+        c, a = q.c, q.a
+        if flip is not None:
+            line = int(flip * S); c, a = np.zeros_like(c), np.zeros_like(a); n = min(self.h * S - line, line); k = np.minimum((np.arange(n) * 1.6).astype(int), line - 1); c[line:line + n] = q.c[line - 1 - k]; a[line:line + n] = q.a[line - 1 - k]
+            shift = np.round(2.2 * np.sin(np.arange(self.h * S) / S * 2.1) * S / 2).astype(int); c, a = (np.stack([np.roll(r, s, 0) for r, s in zip(z, shift)]) for z in (c, a))
+        c, a = (np.roll(z, (int(dy * S), int(dx * S)), (0, 1)) for z in (c, a)); c = c * (1 - grey) + c.mean(2, keepdims=True) * grey
+        old = self.a.copy(); self.put(a, c, alpha); self.a = np.maximum(old, a)
+    def shadow(self, cx, cy, rx, ry, c='stone', t=.25, alpha=.55): self.flat(self.ell(cx, cy, rx, ry), c, t, alpha)
+    def waves(self, y, x0, x1, n=9, seed=3):
+        rng = np.random.default_rng(seed)
+        for _ in range(n): x, d, l = rng.uniform(x0, x1), rng.uniform(0, 9), rng.uniform(6, 20); m = self.box(x, y + d, l, .8) * self.sky; self.put(m, (WHITE if rng.random() < .5 else (72, 140, 176)), .7)

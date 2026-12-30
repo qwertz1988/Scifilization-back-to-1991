@@ -1,106 +1,153 @@
-"""Portraits of Scifilization's own units for the Civilopedia, 128x60 on a torn patch of sky."""
-from paint import *
-from scenery import mist, tree
+"""Portraits of Scifilization's own units for the Civilopedia, painted like the originals."""
+from soft import *
 
-def new(c='ice', t0=1., t1=.45, ground=None):
-    p = Paint(128, 60); mist(p, 0, 0, 128, 60, c, t0, t1)
-    if ground:
-        for y in range(48, 58):
-            for x in range(6 + y % 3, 122 - y % 4): 
-                if (x, y) in p.p: p.tone(x, y, .8 - .05 * (y - 48) + .08 * math.sin(x * .7 + y * 2), ground)
-    return p
+def line(p, pts, c, t=.2, wide=.8, smooth=False): p.flat(p.stroke(pts, wide, smooth), c, t)
 
-def sea(p, y0=44, c='blue'):
-    for y in range(y0, 60):
-        for x in range(128):
-            if (x, y) in p.p: p.tone(x, y, .7 - .03 * (y - y0) + .2 * math.sin(x * .5 + y * 1.9), c)
+def explorer(p, x):
+    X = lambda pts: [(x + a, b) for a, b in pts]
+    p.round(p.poly(X([(-14, 15), (-5, 14), (-4, 33), (-13, 34), (-16, 25)]), True), 'leaf', 6, .02, .75); p.round(p.ell(x - 10, 13, 6, 2.6), 'stone', 3, .2, .95); line(p, X([(-14, 21), (-5, 20)]), 'brown', .1, .9); line(p, X([(-14, 28), (-5, 27)]), 'brown', .1, .9)
+    p.round(p.poly(X([(-6, 32), (1, 33), (-1, 43), (-1, 54), (-6, 54), (-7, 43)]), True), 'stone', 4, .0, .72); p.round(p.poly(X([(0, 32), (7, 32), (8, 43), (8, 54), (3, 54), (2, 43)]), True), 'stone', 4, .08, .9)
+    for a, b in ((-8, 1), (1, 1)): p.round(p.poly(X([(a, 45), (a + 7, 45), (a + 8, 53), (a + 11, 57), (a, 57)])), 'brown', 3, .0, .75)
+    p.round(p.poly(X([(-7, 14), (0, 12), (7, 14), (8, 24), (8, 35), (-7, 35), (-6, 24)]), True), 'gold', 6, .0, .72); p.round(p.poly(X([(-7, 14), (0, 12), (7, 14), (8, 24), (8, 35), (-7, 35), (-6, 24)]), True), 'stone', 6, .15, 1., .06)
+    line(p, X([(-5, 13), (4, 30)]), 'brown', .15, 1.4); line(p, X([(1, 14), (2, 34)]), 'stone', .25, .6); p.flat(p.poly(X([(-7, 29), (8, 29), (8, 31.4), (-7, 31.4)])), 'brown', .12); p.flat(p.box(x, 29, 2.4, 2.4), 'gold', .7); [p.edge(p.box(x + a, 19, 4, 4.5), (124, 108, 92), .5) for a in (-5, 3)]
+    p.round(p.stroke(X([(6, 16), (12, 23), (18, 21)]), 4.2), 'stone', 3.4, .12, 1.); line(p, X([(20, 0), (20.5, 57)]), 'brown', .3, 1.6); p.ball(x + 19.6, 20.4, 2.3, 2.6, 'skin', .1, .9)
+    p.round(p.poly(X([(-3, 4), (4, 4), (5, 8), (4, 13), (0, 14), (-3, 11)]), True), 'skin', 4, .25, 1.05); p.flat(p.poly(X([(0.5, 12), (5, 11.4), (4, 14.4), (1, 14.2)]), True), 'brown', .45); p.flat(p.box(x + 2.4, 7.4, 1.4, 1), 'grey', 0); p.ball(x + 5.4, 9.4, 1.1, 1.1, 'skin', .4, 1.)
+    p.round(np.maximum(p.ell(x, 4.6, 5.8, 5) * (p.y < 5), p.ell(x + .6, 5, 8.6, 1.5)), 'stone', 3.4, .3, 1.1); line(p, X([(-5.6, 3.6), (5.8, 3.6)]), 'brown', .35, .9)
 
 def Explorer():
-    p = new(ground='sand'); p.poly([(8, 48), (26, 26), (42, 40), (58, 48)], 'stone', .9, .5); tree(p, 104, 50, 8, 14)
-    p.poly([(56, 30), (70, 30), (72, 43), (54, 43)], 'sand', .75, .35); p.rect(56, 42, 6, 11, 'sand', .5, .2); p.rect(65, 42, 6, 11, 'sand', .4, .1); p.rect(55, 52, 7, 4, 'brown', .4, .1); p.rect(65, 52, 8, 4, 'brown', .4, .1); p.rect(55, 41, 16, 2, 'brown', .2)
-    p.poly([(48, 29), (56, 29), (56, 42), (48, 41)], 'green', .6, .2); p.ball(63, 23, 5, 6, 'skin', lo=.35); p.ball(63, 19, 9, 7, 'white', True, .4); p.rect(53, 18, 21, 2, 'white', .9, .4); p.dot(66, 23, K); p.rect(62, 27, 6, 3, 'brown', .4)
-    p.path([(69, 32), (77, 36), (82, 31)], R['sand'][2], 3); p.ball(83, 31, 2, 2, 'skin'); p.line(83, 13, 83, 56, R['brown'][2], 2); p.poly([(33, 34), (47, 31), (48, 39), (34, 42)], 'sand', 1, .8); p.path([(36, 38), (40, 35), (45, 37)], R['red'][3])
-    return p
+    p = Portrait(1); q = p.layer(); explorer(q, 0 + 75); p.shadow(64, 55.5, 16, 1.6); p.shadow(110, 55.5, 16, 1.6); p.over(q, .42, .5, -33, 0); p.over(q, .42, .5, 34, 0); p.shadow(80, 56, 24, 1.9, alpha=.7); p.over(q); return p
 
-def boat(p, y, x0, x1, c, d=9): p.poly([(x0, y - 6), (x0 + 9, y), (x1 - 9, y), (x1, y - 7), (x1 - 8, y + d), (x0 + 10, y + d)], c, .85, .3)
+def longboat(p):
+    line(p, [(76, 2), (76, 40)], 'brown', .15, 1.8); sail = p.poly([(48, 7), (104, 6), (107, 18), (102, 31), (76, 33), (51, 32), (52, 18)], True); p.round(sail, 'stone', 12, .3, 1.08)
+    for i in range(5): m = p.stroke([(53 + i * 11.5, 5), (56 + i * 11.2, 18), (53 + i * 11.3, 34)], 5) * sail; p.round(sail, 'red', 12, .1, .85, inside=m)
+    for y in (13, 20, 27): p.put(p.stroke([(50, y), (78, y + 1.5), (106, y - .5)], .6) * sail, (92, 60, 40), .45)
+    line(p, [(45, 7), (108, 5.5)], 'brown', .2, 1.7); [line(p, a, 'brown', .3, .5) for a in ([(76, 3), (25, 39)], [(76, 3), (128, 37)], [(50, 31), (42, 40)], [(103, 31), (112, 39)])]
+    p.round(p.stroke([(24, 42), (15, 35), (12, 25), (17, 20), (20, 24)], 2.8), 'brown', 2.6, .05, .85); p.round(p.stroke([(130, 42), (139, 34), (141, 22), (138, 15)], 3.2), 'brown', 2.8, .05, .85); p.round(p.poly([(135, 11), (141, 9), (150, 13), (149, 15.5), (143, 16), (139, 20), (135, 17)], True), 'brown', 3, .1, 1.); p.flat(p.ell(142, 12.3, .8, .8), 'gold', .8); line(p, [(143, 14.6), (149, 14.8)], 'red', .4)
+    hull = p.poly([(17, 34), (32, 40), (76, 42), (122, 40), (138, 33), (131, 46), (116, 51), (38, 51), (24, 46)], True); p.round(hull, 'brown', 8, .0, .85, .16); [p.put(p.stroke([(18, 35 + d), (34, 40.4 + d), (76, 42.4 + d), (121, 40.4 + d), (137, 34 + d)], .6) * hull, (28, 14, 4), .75) for d in (3, 5.6, 8.2)]; line(p, [(18, 34.5), (33, 39.8), (76, 41.8), (121, 39.8), (137, 33.5)], 'brown', .75, 1., True)
+    for i in range(11): line(p, [(38 + i * 7.6, 43), (31 + i * 7.6, 56)], 'stone', .75, .8)
+    for i in range(11): x = 38 + i * 7.6; y = 41.4 - .012 * (abs(x - 76) / 8) ** 2; p.ball(x, y, 3.4, 3.4, ('red', 'gold', 'teal')[i % 3], .05, .9); p.edge(p.ell(x, y, 3.4, 3.4), (48, 32, 20), .5); p.ball(x, y, 1, 1, 'steel', .3, 1.)
 
 def Longboat():
-    p = new(); sea(p); p.line(62, 8, 62, 42, R['brown'][1], 2); 
-    for i in range(9): p.poly([(38 + i * 6, 11 + (i % 2)), (44 + i * 6, 11 + (i % 2)), (45 + i * 6 + i // 4, 34 + (2 if 1 < i < 7 else 0)), (39 + i * 6 + i // 4, 34 + (2 if 1 < i < 7 else 0))], 'red' if i % 2 else 'white', .9 - i * .04, .7 - i * .05)
-    p.line(36, 10, 93, 10, R['brown'][2], 2); boat(p, 42, 18, 108, 'brown'); p.path([(108, 36), (113, 26), (111, 19), (117, 18)], R['brown'][3], 3); p.dot(114, 18, FIRE); p.path([(18, 36), (13, 27), (17, 23)], R['brown'][3], 3)
-    for i in range(9): p.ball(33 + i * 8, 43, 3.5, 3.5, ('gold', 'red', 'blue')[i % 3], lo=.25); p.dot(33 + i * 8, 43, W); p.line(33 + i * 8, 47, 28 + i * 8, 56, R['sand'][2])
-    return p
+    p = Portrait(2); q = p.layer(); longboat(q); p.over(q, .45, .1, flip=50); p.over(q); p.waves(49, 10, 135, 12); return p
 
 def Dirigible():
-    p = new(ground='lawn'); p.ball(62, 24, 48, 15, 'white', lo=.1); 
-    for r in (.3, .62, .88): p.ring(62, 24, 48, 15 * r, 'grey', .5, 190, 352, .55); p.ring(62, 24, 48, 15 * r, 'grey', .5, 10, 170, .35)
-    p.poly([(20, 20), (6, 8), (6, 18), (16, 24)], 'red', .8, .5); p.poly([(20, 28), (6, 40), (6, 30), (16, 24)], 'red', .5, .2); p.rect(4, 23, 16, 3, 'red', .6)
-    p.box(50, 45, 24, 5, 3, 'brown'); p.windows(53, 41, 6, 1, 4, 1, 2, 2, LIT); p.line(52, 38, 50, 41, K); p.line(74, 38, 76, 40, K); p.ball(40, 41, 4, 2, 'grey'); p.line(36, 37, 36, 45, K); p.line(40, 36, 40, 40, K)
+    p = Portrait(3); p.shadow(80, 53.5, 48, 2.6, 'stone', .4, .4); body = p.ell(80, 23, 58, 17)
+    for a in ([(26, 17), (12, 4), (7, 5), (11, 20)], [(26, 29), (12, 42), (7, 41), (11, 26)]): p.round(p.poly(a), 'steel', 4, .05, .8); line(p, [a[0], a[2]], 'steel', .15, .5)
+    p.ball(80, 23, 58, 17, 'stone', .02, 1.08, .06)
+    for r in (-.82, -.5, -.12, .28, .64, .9): p.put(p.stroke([(80 + 58 * math.sin(t), 23 + 17 * r * math.cos(t)) for t in np.linspace(-1.55, 1.55, 15)], .55), (72, 60, 48), .55)
+    for x in range(34, 130, 12): k = math.sqrt(1 - ((x - 80) / 58) ** 2); p.put(p.stroke([(x, 23 - 17 * k), (x + 3 * (x - 80) / 58, 23), (x, 23 + 17 * k)], .5), (72, 60, 48), .4)
+    p.round(p.poly([(30, 20.5), (8, 18), (6, 23), (8, 27), (30, 25)]), 'steel', 3, .1, .9); p.flat(p.poly([(108, 15), (118, 17), (118, 22), (108, 21)]), 'red', .5, .85); p.flat(p.ell(113, 18.5, 1.6, 1.6), 'stone', 1.)
+    car = p.poly([(84, 39), (112, 37), (110, 45), (105, 47), (89, 47)], True); p.round(car, 'brown', 5, .05, .9); [p.fade(p.box(x, 40.5, 2.6, 2.6), 'sky', (x, 40), (x + 2, 44), 1., .2) for x in range(89, 107, 4)]; line(p, [(87, 45), (108, 44.5)], 'brown', .1, .7)
+    for x, y in ((52, 41), (68, 44)): line(p, [(x - 3, y - 6), (x, y)], 'steel', .2, .6); line(p, [(x + 4, y - 5), (x, y)], 'steel', .2, .6); p.round(p.ell(x, y, 5, 2.3), 'steel', 2.4, .05, 1.); line(p, [(x - 5.6, y - 5), (x - 5.6, y + 5)], 'grey', .15, .7)
     return p
+
+def crane(p):
+    line(p, [(20, 34), (20, 20)], 'grey', .2, .7); p.round(p.box(29, 18, 24, 19), 'stone', 5, .35, 1.05); p.round(p.box(33, 10, 17, 9), 'stone', 4, .4, 1.05); p.flat(p.box(34, 12, 15, 3), 'blue', .12); [p.flat(p.box(x, 12, .7, 3), 'stone', .8) for x in (38, 42, 46)]
+    for y in (22, 28): [p.flat(p.ell(x, y + 1, 1.2, 1.2), 'blue', .15) for x in range(33, 52, 5)]
+    p.tube((36, 3), (36, 11), 5, 'gold'); p.flat(p.box(33.5, 4.5, 5, 1.6), 'grey', .1); line(p, [(46, 10), (46, 1)], 'grey', .2, .7); line(p, [(43, 3), (49, 3)], 'grey', .2, .6)
+    hull = p.poly([(12, 33), (24, 36), (118, 36), (132, 32), (124, 50), (22, 50)]); p.round(hull, 'red', 9, .0, .8, .1); p.put(hull * (p.y > 45), (52, 40, 36), .8); line(p, [(12, 33.4), (24, 36.4), (118, 36.4), (132, 32.4)], 'stone', .85, 1.1); [p.put(p.box(x, 37, .5, 8), (72, 12, 8), .6) for x in range(30, 120, 11)]
+    p.round(p.box(66, 28, 16, 8), 'gold', 4, .05, .9); p.fade(p.box(76, 23, 8, 8), 'gold', (76, 23), (84, 31), .85, .4); p.flat(p.box(78, 24.5, 5, 3.5), 'blue', .3)
+    a, b = (80, 25), (124, 3)
+    for d in (0, 3.4): line(p, [(a[0] - d * .3, a[1] - d), (b[0], b[1] - d * .3)], 'gold', .45, 1.2)
+    for i in range(9): t, u = i / 9, (i + 1) / 9; line(p, [(a[0] + 44 * t, a[1] - 22 * t), (a[0] + 44 * u, a[1] - 22 * u - 3.4 * (1 - u))], 'gold', .3, .6)
+    line(p, [(70, 28), (74, 9), (124, 3)], 'grey', .2, .6); line(p, [(74, 9), (79, 26)], 'gold', .3, 1.2); line(p, [(124, 3), (124, 24)], 'grey', .1, .7)
+    p.round(p.poly([(118, 26), (124, 22), (130, 26), (128, 33), (124, 31), (120, 33)], True), 'steel', 3, .0, .8); p.fade(p.poly([(122, 32), (126, 32), (128, 50), (120, 50)]), 'stone', (120, 32), (128, 50), .95, .65, .3)
 
 def HydroEngineer():
-    p = new(); sea(p); p.poly([(18, 38), (104, 38), (98, 50), (26, 50)], 'red', .7, .2); p.rect(18, 36, 86, 3, 'grey', .9, .5); p.box(24, 36, 16, 14, 6, 'white'); p.windows(26, 25, 4, 1, 4, 1, 2, 3); p.tube(33, 8, 5, 9, 'gold')
-    p.line(60, 36, 60, 12, R['gold'][2], 4); p.line(60, 12, 100, 6, R['gold'][3], 3); p.line(60, 12, 46, 20, R['gold'][1], 2); p.line(62, 24, 80, 10, R['gold'][1]); p.line(98, 8, 98, 26, K); p.poly([(92, 26), (104, 26), (101, 33), (95, 33)], 'grey', .7, .2); p.poly([(94, 34), (102, 34), (106, 46), (90, 46)], 'sand', .8, .4); p.ball(104, 52, 16, 4, 'sand', lo=.3)
-    return p
+    p = Portrait(4); q = p.layer(); crane(q); p.over(q, .4, .15, flip=50); p.over(q); p.round(p.poly([(100, 53), (112, 50), (124, 48.5), (136, 50), (147, 53.5), (124, 56)], True), 'stone', 5, .35, 1., .3); p.waves(49, 10, 130, 12, 5); return p
 
 def CruiseMissile():
-    p = new(); sea(p, 48); p.pipe(26, 21, 74, 10, 'white', .1, 1.05); p.ball(100, 26, 12, 5, 'white', lo=.15); p.poly([(56, 26), (74, 26), (54, 42), (47, 42)], 'grey', .8, .35); p.poly([(62, 21), (72, 21), (58, 12), (53, 12)], 'grey', .7, .5)
-    p.poly([(26, 21), (40, 21), (28, 8), (20, 8)], 'grey', .9, .5); p.poly([(26, 31), (40, 31), (28, 42), (20, 42)], 'grey', .5, .2); p.rect(23, 22, 4, 8, 'grey', .2); p.poly([(23, 22), (23, 30), (6, 28), (10, 26), (6, 24)], 'orange', .4, 1); p.rect(20, 24, 4, 4, 'gold', 1)
-    p.poly([(66, 31), (80, 31), (76, 35), (68, 35)], 'grey', .3, .1); p.rect(92, 21, 2, 10, 'red', .7, .3); p.rect(44, 21, 1, 10, 'grey', .4); p.rect(80, 21, 1, 10, 'grey', .4)
-    return p
+    p = Portrait(5); p.waves(48, 10, 130, 9, 8)
+    for i, (x, y, r) in enumerate(((10, 27, 4), (17, 25, 4.6), (14, 29, 4), (23, 27, 4))): p.ball(x, y, r * 1.5, r, 'stone', .7, 1.15, .1, alpha=.8)
+    p.fade(p.poly([(37, 21), (37, 27), (22, 26), (15, 24), (24, 22)], True), 'red', (37, 24), (16, 24), 1., .6); p.fade(p.poly([(37, 22.4), (37, 25.6), (27, 24)]), 'gold', (37, 24), (27, 24), 1., .6)
+    p.round(p.poly([(76, 20), (88, 20), (77, 5), (71, 5)]), 'steel', 4, .0, .65); p.round(p.poly([(39, 19), (50, 19), (41, 6), (35, 6)]), 'steel', 3, .1, .85)
+    p.tube((37, 24), (128, 24), 11, 'steel', .0, 1.08); p.ball(128, 24, 14, 5.5, 'steel', .0, 1.1); p.round(p.box(35, 19.5, 4, 9), 'grey', 3, .0, .7)
+    p.round(p.poly([(39, 28), (51, 28), (42, 42), (35, 42)]), 'steel', 4, .0, .75); p.round(p.poly([(73, 26), (90, 26), (71, 46), (62, 46)]), 'steel', 5, .1, 1.); line(p, [(74, 27), (63, 46)], 'steel', 1., .7); p.round(p.poly([(94, 29), (108, 29), (105, 34), (96, 34)], True), 'steel', 3, .0, .6); p.flat(p.ell(106, 31.5, 1, 1.9), 'grey', 0)
+    for x in (52, 68, 92, 112, 122): p.put(p.box(x, 18.5, .6, 11), (52, 64, 72), .75)
+    p.flat(p.box(115, 18.6, 2, 10.8), 'red', .5, .9); [line(p, [(x, 22), (x + 5, 22)], 'steel', .2, .5) for x in (56, 78, 97)]; p.flat(p.ell(61, 23, 2.1, 2.1), 'blue', .35); p.flat(p.ell(61, 23, .9, .9), 'red', .6); return p
+
+def trooper(p, x):
+    X = lambda pts: [(x + a, b) for a, b in pts]
+    for a, t in ((-1, .75), (1, 1.)):
+        p.round(p.poly(X([(a * 1, 31), (a * 8, 31), (a * 8.5, 41), (a * 2.5, 42)]), True), 'steel', 4, .0, .85 * t); p.round(p.poly(X([(a * 3, 43), (a * 8.6, 42), (a * 9, 53), (a * 3.4, 53)]), True), 'steel', 4, .0, .95 * t); p.ball(x + a * 5.6, 42, 3, 2.6, 'grey', .05, .8); p.round(p.poly(X([(a * 2.6, 52), (a * 9, 52), (a * 11.5, 57), (a * 2.4, 57)])), 'grey', 3, .0, .75)
+    p.round(p.poly(X([(-9, 13), (0, 11), (9, 13), (9, 22), (6, 32), (-6, 32), (-9, 22)]), True), 'steel', 7, .0, 1.); line(p, X([(0, 13), (0, 31)]), 'steel', .12, .7); line(p, X([(-8, 22), (0, 24), (8, 22)]), 'steel', .12, .7, True); line(p, X([(-6, 28), (6, 28)]), 'steel', .15, .7); p.ball(x, 18.6, 2.4, 2.4, 'teal', .6, 1.15); p.edge(p.ell(x, 18.6, 2.6, 2.6), (24, 40, 44), .5)
+    p.round(p.stroke(X([(-11, 18), (-13, 25), (-5, 27)]), 5), 'steel', 4, .0, .85); p.ball(x - 11, 15, 5, 4.6, 'steel', .0, 1.); p.ball(x + 11, 15, 5, 4.6, 'steel', .0, .85)
+    gun = p.poly(X([(-9, 25), (10, 22), (12, 20), (16, 20), (17, 22), (29, 21), (29, 24), (17, 26), (13, 29), (4, 28), (2, 32), (-1, 32), (-1, 28), (-9, 30)])); p.round(gun, 'grey', 3, .0, .75); line(p, X([(-7, 26.6), (27, 22.4)]), 'grey', .65, .6); p.ball(x + 29, 22.5, 1.5, 1.9, 'teal', .7, 1.2); p.flat(p.box(x + 5, 24.4, 6, 1.4), 'teal', .8)
+    p.round(p.stroke(X([(12, 18), (14, 24), (10, 27)]), 4.6), 'steel', 3.6, .0, .8); p.ball(x + 9, 27, 2.6, 2.4, 'grey', .1, .8)
+    p.round(p.poly(X([(-5, 2), (0, 0), (5, 2), (6, 7), (4, 12), (-3, 12), (-6, 7)]), True), 'steel', 5, .0, 1.05); v = p.poly(X([(-2, 4), (5.6, 4), (5.6, 8), (3, 9), (-2, 8)]), True); p.fade(v, 'teal', (x - 2, 4), (x + 6, 9), .55, .0); p.edge(v, (12, 24, 28), .6); line(p, X([(0, 5.4), (2.4, 5.2)]), 'sky', 1., .7)
 
 def FusionInf():
-    p = new(ground='brown')
-    def man(x, y, s):
-        p.rect(x - 6 * s, y - 16 * s, 5 * s, 16 * s, 'grey', .6, .2); p.rect(x + 1 * s, y - 16 * s, 5 * s, 16 * s, 'grey', .5, .1); p.rect(x - 8 * s, y - 2 * s, 7 * s, 3 * s, 'dark', .6); p.rect(x + 1 * s, y - 2 * s, 8 * s, 3 * s, 'dark', .6)
-        p.poly([(x - 8 * s, y - 33 * s), (x + 8 * s, y - 33 * s), (x + 6 * s, y - 15 * s), (x - 6 * s, y - 15 * s)], 'grey', .95, .3); p.ball(x - 9 * s, y - 31 * s, 4 * s, 4 * s, 'grey', lo=.3); p.ball(x + 9 * s, y - 31 * s, 4 * s, 4 * s, 'grey', lo=.1); p.ball(x, y - 38 * s, 5.5 * s, 6 * s, 'grey', lo=.25); p.rect(x - 2 * s, y - 40 * s, 7 * s, 3 * s, 'teal', .9, .6); p.ball(x, y - 25 * s, 2.5 * s, 2.5 * s, 'teal', lo=.7)
-        p.line(x + 8 * s, y - 29 * s, x + 11 * s, y - 23 * s, R['grey'][3], round(4 * s)); p.pipe(int(x - 6 * s), int(y - 24 * s), int(32 * s), round(4 * s), 'dark', .3, 1); p.rect(x + 24 * s, y - 24 * s, 3 * s, 3 * s, 'teal', 1)
-    man(32, 53, .8); man(92, 53, .8); man(60, 57, 1.2)
-    return p
+    p = Portrait(6); q = p.layer(); trooper(q, 76); [p.shadow(x, 56, 17, 1.7, alpha=.4) for x in (46, 114)]; p.over(q, .45, .3, -36, 0); p.over(q, .45, .3, 36, 0); p.shadow(80, 56.4, 25, 1.8, alpha=.7); p.over(q); return p
 
 def HoverTank():
-    p = new(ground='sand'); p.ball(62, 52, 46, 4, 'ice', lo=.5); p.poly([(16, 40), (34, 30), (92, 30), (112, 40), (102, 47), (24, 47)], 'grey', .9, .2); p.rect(22, 46, 82, 3, 'dark', .5, .1); [p.ball(x, 50, 6, 3, 'blue', lo=.6, hi=1.1) for x in (32, 52, 72, 92)]
-    p.poly([(16, 40), (112, 40), (102, 47), (24, 47)], 'grey', .55, .1); p.poly([(40, 30), (47, 19), (74, 19), (84, 30)], 'grey', .95, .35); p.pipe(80, 22, 36, 4, 'grey', .1, .9); p.rect(113, 21, 4, 6, 'dark', .6); p.rect(54, 23, 12, 3, 'teal', .9, .5); p.line(50, 19, 46, 6, K); p.rect(60, 16, 8, 3, 'grey', .5)
-    return p
+    p = Portrait(7); p.shadow(78, 51, 60, 4, 'stone', .3, .6)
+    for x in range(30, 130, 16): p.fade(p.ell(x, 47, 10, 4), 'sky', (x, 43), (x, 52), .1, 1.1); p.fade(p.ell(x, 45.4, 6.5, 2.2), 'blue', (x, 44), (x, 48), .95, .6)
+    for x, y, r in ((15, 50, 5), (23, 52, 5), (138, 50, 5), (130, 52, 5)): p.ball(x, y, r * 1.5, r * .7, 'stone', .6, 1.05, .2, alpha=.75)
+    skirt = p.poly([(20, 37), (134, 35), (130, 43), (118, 46), (36, 46), (24, 43)]); p.round(skirt, 'leaf', 6, .0, .45); [p.put(p.box(x, 36, .8, 10) * skirt, (12, 20, 8), .7) for x in range(34, 130, 12)]
+    p.round(p.poly([(16, 35), (40, 24), (106, 23), (142, 33), (134, 38), (24, 39)], False), 'leaf', 7, .02, .92, .14); line(p, [(40, 24.6), (106, 23.6), (141, 33)], 'leaf', .95, .8); line(p, [(17, 35.6), (142, 33.8)], 'leaf', .05, .7); [p.edge(p.box(x, 27, 9, 5), (24, 40, 16), .6) for x in (46, 100)]; [line(p, [(x, 26), (x + 5, 26)], 'leaf', .08, .6) for x in (30, 34, 114)]
+    p.tube((98, 17), (145, 13.4), 3.6, 'leaf', .0, .9); p.round(p.poly([(139, 11.6), (147, 11), (147.4, 15.6), (139.4, 16.4)]), 'grey', 2, .05, .8); p.round(p.poly([(94, 13), (104, 13), (105, 21), (94, 22)], True), 'leaf', 4, .0, .85)
+    t = p.poly([(48, 24), (54, 12), (68, 8), (90, 9), (102, 17), (100, 24)], True); p.round(t, 'leaf', 8, .02, 1., .14); line(p, [(56, 15), (72, 12), (92, 13)], 'leaf', .12, .7, True); p.fade(p.poly([(80, 13), (94, 14), (93, 18), (80, 17)], True), 'teal', (80, 13), (94, 18), 1., .3); p.round(p.ell(66, 8.4, 7, 2.6), 'leaf', 3, .05, .9); line(p, [(57, 13), (52, 0)], 'grey', .1, .7); p.ball(61, 18, 3, 3, 'red', .2, .9); p.flat(p.ell(61, 18, 1.4, 1.4), 'stone', 1.); return p
 
 def ReaperDrone():
-    p = new('orange', 1., .45); p.pipe(26, 26, 62, 8, 'dark', .3, 1.1); p.ball(90, 28, 16, 7, 'dark', lo=.3, hi=1.1); p.ball(96, 33, 4, 4, 'red', lo=.4); p.poly([(50, 28), (70, 28), (52, 50), (42, 52)], 'dark', 1, .5); p.poly([(52, 26), (68, 26), (60, 10), (54, 10)], 'dark', .8, .4)
-    p.poly([(26, 26), (36, 27), (28, 12), (22, 12)], 'dark', 1, .5); p.poly([(26, 32), (36, 32), (26, 42), (20, 42)], 'dark', .7, .3); p.line(22, 20, 22, 40, R['grey'][4]); p.dot(22, 30, W); p.line(72, 24, 98, 23, R['grey'][3])
-    for x, y in ((52, 41), (58, 36)): p.pipe(x, y, 18, 3, 'white', .2, 1); p.rect(x + 16, y, 3, 3, 'red', .7)
-    return p
+    p = Portrait(8); p.shadow(80, 54, 34, 1.5, 'stone', .45, .35)
+    p.round(p.poly([(82, 22), (94, 20), (113, 2), (107, 1)]), 'steel', 3, .0, .6); p.round(p.poly([(34, 23), (42, 22), (36, 7), (30, 7)]), 'grey', 3, .1, .8)
+    body = p.poly([(24, 26), (40, 22), (82, 19), (106, 12), (122, 12), (132, 18), (132, 24), (122, 28), (90, 30), (44, 31), (26, 30)], True); p.round(body, 'grey', 8, .1, .98, .08); line(p, [(40, 26.4), (90, 24), (128, 21)], 'grey', .2, .5, True); [p.put(p.stroke([(x, 18), (x + 1, 30)], .5) * body, (32, 32, 32), .6) for x in (52, 68, 84, 100, 114)]
+    p.round(p.poly([(70, 27), (90, 26), (52, 50), (43, 50)]), 'grey', 4, .1, 1.); line(p, [(88, 27), (52, 49)], 'grey', .95, .7); p.round(p.poly([(30, 29), (39, 29), (28, 43), (22, 43)]), 'grey', 3, .05, .85)
+    for x, y in ((66, 37), (58, 42)): p.tube((x, y), (x + 21, y - 1.5), 2.8, 'stone', .1, 1.); p.ball(x + 21, y - 1.5, 2, 1.4, 'red', .1, .9); line(p, [(x + 2, y - 3), (x + 2, y + 3)], 'grey', .15, .7)
+    p.ball(121, 30, 4.4, 4.2, 'grey', .0, .75); p.ball(122.6, 31, 2.1, 2.1, 'red', .2, 1.); p.put(p.stroke([(110, 14.5), (120, 14.4), (127, 17)], 1), WHITE, .7)
+    p.put(p.ell(22, 28, 1.8, 13), (120, 128, 132), .4); line(p, [(22, 15), (22, 41)], 'grey', .15, .8); p.ball(23.5, 28, 2.4, 2.6, 'grey', .1, .9); return p
 
 def Harvester():
-    p = new('ice', 1., .3); sea(p, 46, 'teal'); 
-    for i in range(24): w = 6 + i * .75; [p.tone(62 + k, 28 + i, .95 - .3 * abs(k) / w + .1 * ((i + k) % 3 == 0), 'blue') for k in range(-int(w), int(w) + 1)]
-    p.ball(62, 13, 17, 12, 'teal', True, .3, 1.1); p.ball(62, 20, 50, 9, 'grey', lo=.15); p.ball(62, 17, 34, 5, 'grey', lo=.4); p.ball(62, 13, 15, 10, 'teal', True, .4, 1.1); p.ball(62, 10, 3, 4, 'green', lo=.4)
-    [p.ball(62 + 42 * math.cos(math.radians(a)), 21 + 6 * math.sin(math.radians(a)), 2, 1.6, 'orange', lo=.7) for a in range(10, 171, 20)]; p.rect(54, 27, 17, 3, 'dark', .5, .2); p.ball(62, 53, 30, 3, 'ice', lo=.6)
-    return p
+    p = Portrait(9); water = p.sky * (p.y > 46); p.fade(water, 'blue', (0, 46), (0, 58), .85, .6)
+    beam = p.poly([(66, 26), (90, 26), (106, 51), (50, 51)]); p.put(beam, (232, 246, 252), .72); [p.put(p.stroke([(78 + a * .45, 27), (78 + a, 50)], .8, False), WHITE, .7) for a in (-22, -12, -4, 6, 15, 23)]
+    for x, y, r in ((72, 44, 1.6), (84, 40, 1.4), (76, 36, 1.2), (88, 46, 1.6), (66, 48, 1.4), (80, 31, 1)): p.ball(x, y, r, r * 1.3, 'blue', .3, 1.1)
+    p.edge(p.ell(78, 51, 31, 3.6), WHITE, 1., .9); p.edge(p.ell(78, 51, 21, 2.2), (72, 140, 176), .8, .9); p.waves(48, 10, 130, 9, 6)
+    p.round(p.poly([(58, 24), (98, 24), (90, 30), (66, 30)]), 'steel', 4, .0, .6); p.ball(78, 20, 60, 8.6, 'steel', .0, 1.05, .04); p.ball(78, 17, 42, 5.4, 'steel', .15, 1.1, .04); [p.put(p.stroke([(78 + 30 * math.sin(t), 15 + 1.5 * math.cos(t)), (78 + 58 * math.sin(t), 20 + 7 * math.cos(t))], .5, False), (52, 68, 76), .6) for t in np.linspace(-1.4, 1.4, 11)]
+    for t in np.linspace(-1.35, 1.35, 11): x, y = 78 + 54 * math.sin(t), 21 + 5.4 * math.cos(t); p.ball(x, y, 1.8, 1.4, 'gold', .55, 1.15); p.edge(p.ell(x, y, 2, 1.6), (60, 52, 32), .4)
+    dome = p.ell(78, 15, 20, 13) * (p.y < 15.5); p.fade(dome, 'teal', (64, 3), (94, 16), 1., .35); p.put(dome, (232, 244, 244), .25); q = p.ell(78, 10, 3.6, 4.4); p.round(q, 'leaf', 4, .1, .9); p.round(p.poly([(72, 16), (75, 13), (81, 13), (84, 16)], True), 'leaf', 3, .0, .7); [p.flat(p.ell(78 + a, 10.4, 1, 1.5), 'grey', 0) for a in (-1.6, 1.8)]
+    p.edge(dome, (40, 88, 92), .7); p.put(p.stroke([(63, 11), (67, 6), (72, 4)], 1.4), WHITE, .9); return p
+
+def serpent(p):
+    for x, r, t in ((78, 17, 1.), (108, 13, .95), (132, 9, .9)):
+        arc = [(x - r, 50), (x - r * .85, 38 - r * .1), (x, 45 - r * 1.25), (x + r * .85, 38 - r * .1), (x + r, 50)]
+        for a in np.linspace(200, 340, 8): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); X, Y = x + r * .95 * c, 44 + r * 1.1 * s; p.round(p.poly([(X - 2.2, Y), (X + 2.6 * c * 1.3, Y - r * .36), (X + 2.4, Y)]), 'red', 2, .1, .8)
+        m = p.stroke(arc, r * .62); p.round(m, 'teal', r * .5, .0, .95 * t, .2); p.round(p.stroke([(a, b + r * .22) for a, b in arc], r * .22) * m, 'pale', 3, .2, .9)
+    neck = [(56, 52), (47, 44), (42, 34), (45, 23), (40, 14)]; m = p.stroke(neck, 11)
+    for x, y in ((55, 40), (52, 33), (53, 25), (51, 17), (46, 9)): p.round(p.poly([(x - 5, y - 2.5), (x + 6, y - 4), (x - 4, y + 4)]), 'red', 2, .1, .8)
+    p.round(m, 'teal', 8, .0, .98, .2); belly = p.stroke([(a - 3.4, b) for a, b in neck], 4) * m; p.round(belly, 'pale', 4, .15, .95); [p.put(p.stroke([(neck[0][0] - 22, y), (neck[0][0] - 2, y + 2)], .5, False) * belly, (72, 92, 60), .7) for y in range(16, 52, 3)]
+    p.round(p.poly([(38, 17), (28, 19), (20, 22), (23, 25), (33, 25), (42, 22)], True), 'teal', 4, .0, .7); p.flat(p.poly([(39, 15), (22, 17), (20, 21), (30, 21.5), (40, 21)], True), 'red', .25); p.round(p.poly([(50, 14), (46, 6), (38, 3), (31, 6), (22, 10), (15, 12), (16, 16), (26, 17), (38, 18), (47, 20)], True), 'teal', 6, .0, 1.05, .14)
+    for x in range(19, 37, 3): p.flat(p.poly([(x, 16), (x + 2, 16.3), (x + 1, 19.4)]), 'stone', 1.); p.flat(p.poly([(x + 3, 22.6), (x + 4.8, 22.4), (x + 4, 19.8)]), 'stone', 1.)
+    p.ball(33.5, 9, 2.3, 2, 'gold', .6, 1.15); p.flat(p.ell(33.2, 9.2, .6, 1.7), 'grey', 0); line(p, [(29.5, 7.8), (36, 5.6)], 'teal', .08, 1.1); p.flat(p.ell(17.5, 12.6, .8, .6), 'teal', 0)
 
 def Leviathan():
-    p = new('ice', .9, .3); sea(p, 40)
-    for x, r in ((44, 13), (76, 11), (101, 8)): p.ring(x, 46, r, r * 1.35, 'green', r * .5, 180, 360, .9, .3); [p.poly([(x + r * math.cos(math.radians(a)) - 2, 46 + r * 1.35 * math.sin(math.radians(a))), (x + r * 1.3 * math.cos(math.radians(a)), 45 + r * 1.75 * math.sin(math.radians(a))), (x + r * math.cos(math.radians(a)) + 2, 47 + r * 1.35 * math.sin(math.radians(a)))], 'red', .7) for a in range(210, 331, 24)]
-    for i in range(34): t = i / 33; p.ball(24 - 7 * math.sin(t * 3), 46 - 32 * t, 6 - t, 4, 'green', lo=.15)
-    p.ball(28, 12, 12, 6, 'green', lo=.2); p.poly([(30, 14), (43, 14), (38, 19), (28, 18)], 'red', .4); [p.dot(x, 14, W) for x in range(31, 41, 2)]; p.ball(27, 9, 2, 2, 'gold', lo=.7); p.dot(27, 9, K); p.poly([(14, 16), (12, 3), (20, 9)], 'red', .7, .4)
-    for x in (24, 44, 76, 101): [p.line(x - 14 + 5 * k, 47 + k % 2, x - 11 + 5 * k, 47 + k % 2, W) for k in range(6)]
-    p.box(108, 45, 8, 3, 2, 'brown'); p.line(112, 32, 112, 42, K); p.poly([(113, 32), (119, 40), (113, 41)], 'white', .9)
+    p = Portrait(10); q = p.layer(); serpent(q); p.over(q, .4, .1, flip=50); q.a *= (q.y < 50); p.over(q); p.waves(49, 10, 135, 14, 4)
+    for x in (56, 61, 95, 121, 141): p.edge(p.ell(x, 50.4, 7, 1.5), WHITE, .9, .85)
     return p
 
 def Gozira():
-    p = new('orange', 1., .3); sea(p, 46, 'dark'); [p.box(x, 48, w, h, 4, 'dark', front=(.8, .3)) or p.windows(x + 1, 50 - h, w // 3, h // 4, 3, 4, 1, 2, LIT) for x, w, h in ((8, 10, 20), (100, 9, 26), (90, 8, 14), (22, 8, 13))]
-    p.poly([(44, 58), (48, 30), (56, 18), (72, 18), (80, 32), (86, 58)], 'green', .75, .1); p.ball(66, 46, 13, 14, 'sand', lo=.1, hi=.6); [p.line(56, y, 76, y, R['green'][1]) for y in range(36, 58, 4)]
-    p.ball(66, 13, 13, 9, 'green', lo=.15); p.poly([(66, 11), (86, 12), (84, 17), (66, 18)], 'green', .6, .4); p.poly([(68, 18), (84, 17), (80, 22), (66, 23)], 'red', .4); [p.dot(x, 18, W) for x in range(70, 84, 2)]; p.ball(68, 9, 2.5, 2, 'gold', lo=.7); p.dot(69, 9, K)
-    for x, y, s in ((53, 6, 6), (47, 16, 8), (42, 29, 10), (40, 43, 9)): p.poly([(x + 5, y - s // 2), (x - s, y - 3), (x + 4, y + s)], 'stone', .9, .4)
-    p.path([(56, 28), (50, 36), (54, 41)], R['green'][1], 4); p.path([(78, 30), (88, 33), (91, 28)], R['green'][2], 4); [p.line(91 + k, 27, 92 + k, 24, W) for k in (0, 2)]
-    [p.line(36 + 6 * k, 56 + k % 2, 40 + 6 * k, 56 + k % 2, R['ice'][3]) for k in range(9)]
+    p = Portrait(11); far = p.layer()
+    for x, w, t in ((10, 12, 30), (23, 9, 20), (33, 12, 34), (108, 11, 26), (120, 10, 14), (131, 13, 32)): far.fade(far.box(x, t, w, 58 - t), 'blue', (x, t), (x + w, 58), .5, .2); [far.flat(far.box(a, b, 1.2, 1.6), 'gold', .85) for a in np.arange(x + 2, x + w - 2, 3) for b in range(t + 3, 54, 5) if (a * 7 + b * 3) % 5 > 1]
+    far.a *= p.sky; p.over(far, .5, .2); [p.ball(x, y, r * 1.6, r, 'stone', .5, 1.05, .3, inside=p.sky, alpha=.6) for x, y, r in ((22, 56, 5), (40, 57, 6), (112, 57, 6), (132, 56, 5))]
+    for x, y, k in ((57, 7, 6), (50, 16, 8), (45, 27, 10), (40, 40, 10), (32, 51, 7)): p.round(p.poly([(x + 8, y - 4), (x + 3, y - 2), (x - k, y - k * .6), (x - k * .3, y + 1), (x - k * .8, y + 4), (x + 8, y + 7)]), 'stone', 4, .05, .95)
+    p.round(p.poly([(62, 12), (52, 24), (47, 40), (40, 52), (24, 56), (30, 60), (104, 60), (104, 48), (98, 34), (90, 22), (82, 14)], True), 'leaf', 13, .0, .82, .3); belly = p.poly([(78, 20), (88, 26), (95, 38), (97, 50), (92, 60), (72, 60), (68, 44), (71, 30)], True); p.round(belly, 'pale', 9, .0, .72, .15); [p.put(p.stroke([(67, y), (82, y + 2.4), (98, y)], .7) * belly, (60, 76, 44), .8) for y in range(24, 60, 4)]
+    p.round(p.poly([(76, 20), (92, 19), (104, 20), (101, 24), (88, 26), (76, 26)], True), 'leaf', 5, .0, .65); p.flat(p.poly([(76, 14), (106, 14.5), (103, 20.5), (86, 21), (75, 20)], True), 'red', .3)
+    p.round(p.poly([(60, 14), (62, 5), (72, 0.6), (84, 2), (90, 6), (102, 7), (108, 11), (107, 15), (92, 15.6), (80, 17), (70, 22), (62, 21)], True), 'leaf', 8, .0, 1., .3); [p.flat(p.poly([(x, 14.6), (x + 2.2, 14.6), (x + 1, 18)]), 'stone', 1.) for x in range(84, 106, 3)]; [p.flat(p.poly([(x, 21), (x + 2, 21), (x + 1, 18.2)]), 'stone', 1.) for x in range(85, 101, 3)]
+    p.ball(85, 6.8, 2.5, 2, 'gold', .55, 1.15); p.flat(p.ell(85.6, 7, .7, 1.7), 'grey', 0); line(p, [(80, 5.4), (89, 5.6)], 'leaf', .02, 1.4); p.flat(p.ell(104, 9.6, 1, .7), 'leaf', 0)
+    for pts, lo in (([(62, 30), (66, 40), (78, 42)], .0), ([(93, 28), (104, 34), (112, 30)], .05)):
+        p.round(p.stroke(pts, 6.4), 'leaf', 5, lo, .9, .3); x, y = pts[-1]; [p.flat(p.poly([(x + 1, y + d - 1), (x + 6, y + d * 1.5 - 1), (x + 1, y + d + 1)]), 'stone', .95) for d in (-2, 0.4, 2.6)]
     return p
 
 def HengeGuardian():
-    p = new(ground='lawn'); 
-    for x, h in ((18, 28), (34, 28), (92, 26), (108, 26)): p.rect(x, 52 - h, 7, h, 'stone', .8, .3)
-    p.box(16, 25, 27, 5, 3, 'stone'); p.box(90, 27, 27, 5, 3, 'stone')
-    p.box(56, 57, 8, 14, 3, 'grey'); p.box(70, 57, 8, 14, 3, 'grey'); p.poly([(50, 18), (84, 18), (81, 44), (55, 44)], 'grey', .9, .25); p.ball(67, 12, 9, 9, 'grey', lo=.2); p.rect(61, 10, 5, 2, 'gold', 1); p.rect(69, 10, 5, 2, 'gold', 1); p.rect(63, 16, 9, 1, K)
-    for x, f in ((48, -1), (86, 1)): p.ball(x, 21, 7, 6, 'grey', lo=.2); p.rect(x - 4, 24, 8, 12, 'grey', .8, .3); p.ball(x + f, 40, 6, 7, 'grey', lo=.15)
-    p.path([(58, 22), (62, 29), (59, 36), (64, 42)], R['grey'][1]); p.path([(76, 20), (73, 27), (78, 32)], R['grey'][1]); [p.ball(x, y, 3, 1.5, 'green', lo=.4) for x, y in ((52, 18), (80, 19), (66, 4), (87, 18))]
+    p = Portrait(12); far = p.layer()
+    for x in (14, 118): [far.round(far.box(x + a, 25, 8, 32), 'stone', 5, .0, .95, .25) for a in (0, 17)]; far.round(far.poly([(x - 3, 18), (x + 28, 17), (x + 29, 25), (x - 2, 26)]), 'stone', 4, .1, 1.05, .25)
+    p.over(far, .55, .2); p.shadow(80, 56, 38, 2, alpha=.65); c = 'stone'
+    for a in ([(62, 38), (75, 38), (76, 56), (59, 57)], [(82, 38), (95, 38), (99, 57), (82, 56)]): p.round(p.poly(a, True), c, 8, .0, .85, .3)
+    for f, t in ((-1, 1.), (1, .85)): X = lambda a: 78.5 + f * a; p.round(p.poly([(X(17), 14), (X(27), 15), (X(31), 24), (X(29), 32), (X(20), 30)], True), c, 7, .0, t, .3); p.round(p.poly([(X(21), 30), (X(30), 31), (X(33), 42), (X(31), 49), (X(22), 50), (X(20), 41)], True), c, 7, .0, .9 * t, .3); [line(p, [(X(a), 46), (X(a + .6), 50)], c, .08, .8) for a in (24, 27, 30)]
+    p.round(p.poly([(58, 14), (70, 10), (88, 10), (100, 14), (100, 26), (94, 41), (64, 41), (57, 26)], True), c, 11, .0, .98, .35); p.round(p.poly([(70, 3), (77, 0), (84, 1), (88, 6), (87, 14), (80, 17), (73, 15), (69, 9)], True), c, 7, .02, 1.05, .3)
+    p.flat(p.poly([(71, 7), (87, 7), (86, 10), (72, 10)], True), c, .05); [p.ball(x, 8.6, 1.7, 1.2, 'gold', .75, 1.2) for x in (75, 83)]; line(p, [(75, 13), (79, 13.6), (83, 13)], c, .05, .9)
+    for a in ([(66, 14), (70, 22), (67, 27), (73, 35)], [(94, 17), (89, 23), (91, 31)], [(80, 20), (78, 28), (82, 33)], [(52, 20), (55, 25)], [(66, 44), (69, 51)], [(90, 43), (88, 50)]): line(p, a, c, .05, .8)
+    p.edge(p.ell(79, 24, 5, 5), (56, 76, 80), .9); line(p, [(79, 19), (79, 29)], 'teal', .3, .8); line(p, [(74, 24), (84, 24)], 'teal', .3, .8)
+    for x, y, a, b in ((61, 13, 6, 2), (98, 13.6, 5, 1.8), (78, 1.4, 4, 1.4), (52, 15, 4, 1.8), (64, 40, 4, 1.4), (106, 31, 3, 1.4)): p.ball(x, y, a, b, 'leaf', .1, .9, .35)
     return p
 
-ALL = {n: f for n, f in list(globals().items()) if callable(f) and n[0].isupper() and getattr(f, '__module__', '') == __name__ and n != 'ALL' and n != 'Paint'}
+ALL = {n: f for n, f in list(globals().items()) if callable(f) and n[0].isupper() and getattr(f, '__module__', '') == __name__ and n not in ('ALL', 'S', 'R')}
