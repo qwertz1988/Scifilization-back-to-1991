@@ -370,7 +370,8 @@ namespace CivOne.Graphics
 		public static IBitmap City(City city, bool smallFont = false)
 		{
 			if (Game.Instance?.GetPlayer(city.Owner)?.Civilization is Olvir)
-				return OlvirCity(city, smallFont);
+				return OriginalSprites.DomeCity(city.Owner, city.Tile.Units.Length > 0) is Bytemap dome
+					? OriginalCity(city, dome, smallFont) : OlvirCity(city, smallFont);
 
 			if (OriginalSprites.City(city.Owner, city.Tile.Units.Length > 0) is Bytemap square)
 				return OriginalCity(city, square, smallFont);

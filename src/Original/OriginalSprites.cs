@@ -269,6 +269,39 @@ namespace CivOne.Original
 		}
 
 		// The city square without its number.
+		// Glass over the city: K outline, c light, T shaded, W shine, g base; '.' is the owner's colour.
+		private static readonly string[] _dome =
+		{
+			"....KKKK....",
+			"..KKccccKK..",
+			".KcWccccccK.",
+			".KWccccccTK.",
+			"KcWcccccccTK",
+			"KcccccccccTK",
+			"KcccccccccTK",
+			"KcccccccccTK",
+			"KccccccccTTK",
+			"KTccccccTTTK",
+			"KggggggggggK",
+			".KKKKKKKKKK.",
+		};
+
+		// 1991 had no aliens: its city square, with a dome in place of the streets.
+		public static Bytemap? DomeCity(int player, bool garrison)
+		{
+			if (!OriginalPalette.Active) return null;
+			Bytemap output = new Bytemap(16, 16);
+			if (garrison) output.FillRectangle(0, 0, 16, 16, 5);
+			output.FillRectangle(1, 1, 14, 14, 15)
+				.FillRectangle(2, 1, 13, 13, OriginalPalette.Dark(player))
+				.FillRectangle(2, 2, 12, 12, OriginalPalette.Light(player));
+			for (int y = 0; y < 12; y++)
+			for (int x = 0; x < 12; x++)
+				if (_dome[y][x] != '.')
+					output[x + 2, y + 2] = _dome[y][x] switch { 'K' => 5, 'c' => 11, 'T' => 3, 'W' => 15, _ => 7 };
+			return Recolour(output);
+		}
+
 		public static Bytemap? City(int player, bool garrison)
 		{
 			if (!OriginalPalette.Active) return null;

@@ -99,6 +99,7 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Fixed
 
+- Alien cities and their coastal farms are drawn in the style of 1991 too.
 - The Combat Analysis window was cut off at window sizes above 320x200.
 - The map screen no longer waits forever when another player's turn leaves a message.
 - In a city or a fortress the unit that lost the battle dies. Before, it could be another one

@@ -306,5 +306,23 @@ namespace CivOne.Tests
 			}
 			finally { Settings.Instance.ExplosionSpeed = speed; }
 		}
+
+		[OriginalFilesFact]
+		public void AnAlienCityStandsOnTheOriginalSquareWithADome()
+		{
+			Scene();
+			Game g = Game.Instance;
+			g.AddPlayer(new Player(Common.Civilizations.First(c => c is Civilizations.Olvir), "The Council"));
+			Player aliens = g.Players.Last(p => p?.Civilization is Civilizations.Olvir);
+			City city = g.AddCity(aliens, 0, 27, 18)!;
+			city.Size = 5;
+			byte owner = g.PlayerNumber(aliens);
+			using IBitmap picture = Icons.City(city);
+			byte[] seen = picture.Bitmap.ToByteArray();
+			// The owner's colour in the corner of the square, as for every city, and the glass above it.
+			Assert.Equal(OriginalSprites.City(owner, false)![2, 2], seen[2 * 16 + 2]);
+			Assert.NotEqual(OriginalSprites.City(owner, false)!.ToByteArray(), OriginalSprites.DomeCity(owner, false)!.ToByteArray());
+			Assert.Equal(OriginalSprites.DomeCity(owner, false)![7, 3], seen[3 * 16 + 7]);
+		}
 	}
 }
