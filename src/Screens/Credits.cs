@@ -416,7 +416,7 @@ namespace CivOne.Screens
 			}
 			// The stars, the credits and the logo of 1991. Scifilization's own picture has been
 			// shown before, by Splash.
-			OriginalPicture?[] intro = { OriginalArt.Picture(OriginalFiles.Stars), OriginalArt.Picture(OriginalFiles.MoreStars), OriginalArt.Picture(OriginalFiles.Logo) };
+			OriginalPicture?[] intro = { OriginalArt.Picture(OriginalFiles.Stars), OriginalArt.Picture(OriginalFiles.MoreStars), OriginalTitle.Scifilization(OriginalArt.Picture(OriginalFiles.Logo)) };
 			using (Palette palette = Common.DefaultPalette)
 			{
 				using (Palette theme = CassetteTheme.CreatePalette()) palette.MergePalette(theme, 1, 17);

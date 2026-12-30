@@ -335,5 +335,30 @@ namespace CivOne.Tests
 				CloseAll();
 			}
 		}
+
+		[OriginalFilesFact]
+		public void TheTitleHasTheNewNameAndNothingElse()
+		{
+			OriginalPicture logo = OriginalArt.Picture("LOGO.PIC")!, title = OriginalTitle.Scifilization(logo)!;
+			bool Ink(int x, int y) => title[x, y] != 0;
+			int[] rows = Enumerable.Range(0, title.Height).Where(y => Enumerable.Range(0, 320).Any(x => Ink(x, y))).ToArray();
+			Assert.Equal(74, rows.First());    // the rule; "Sid Meier's" began at 64
+			Assert.True(rows.Last() <= 137);
+			Assert.False(Ink(0, 100) || Ink(319, 100));
+			Assert.Equal(logo.Colours, title.Colours);
+			Assert.False(Enumerable.Range(0, 320).Any(x => Ink(x, 81) || Ink(x, 137)));
+			// Thirteen letters, each from the first row to the last.
+			int letters = 0;
+			for (int x = 1, start = -1; x < 320; x++)
+			{
+				bool column = Enumerable.Range(82, 55).Any(y => Ink(x, y));
+				if (column && start < 0) start = x;
+				if (column || start < 0) continue;
+				Assert.Contains(Enumerable.Range(start, x - start), c => Ink(c, 82));
+				Assert.Contains(Enumerable.Range(start, x - start), c => Ink(c, 136));
+				(start, letters) = (-1, letters + 1);
+			}
+			Assert.Equal(13, letters);
+		}
 	}
 }
