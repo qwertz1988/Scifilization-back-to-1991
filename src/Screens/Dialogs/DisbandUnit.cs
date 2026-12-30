@@ -65,9 +65,11 @@ namespace CivOne.Screens.Dialogs
 				used[bmp[xx, yy]] = true;
 			for (int i = 144; i < 256; i++)
 				if (used[i]) palette[i] = governmentPortrait.Palette[i];
+			using IO.Bytemap? minister = Original.OriginalPeople.Advisor(palette, Advisor.Defense);
 			this.SetPalette(palette);
 
-			DialogBox.AddLayer(governmentPortrait, 2, 2);
+			if (minister is not null) DialogBox.AddLayer(minister, 2, 2);
+			else DialogBox.AddLayer(governmentPortrait, 2, 2);
 			DialogBox.DrawText("Defense Minister:", 0, 15, 47, 4);
 			DialogBox.FillRectangle(47, 11, 94, 1, 11);
 

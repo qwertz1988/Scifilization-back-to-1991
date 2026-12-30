@@ -26,6 +26,9 @@ namespace CivOne.Screens.Reports
 
 		protected byte BackgroundColour { get; }
 
+		// Whose report it is; the 1991 minister's head stands in the title bar.
+		protected virtual Advisor? Minister => null;
+
 		protected int OX => (Width - 320) / 2;
 		
 		protected override bool HasUpdate(uint gameTick)
@@ -68,6 +71,7 @@ namespace CivOne.Screens.Reports
 			using (Palette cassette = CassetteTheme.CreatePalette())
 				p.MergePalette(cassette, 1, 17);
 			p.MergePalette(Portrait[0].Palette, 144);
+			using IO.Bytemap? head = Minister is Advisor minister ? Original.OriginalPeople.Advisor(p, minister, 6, 26) : null;
 			Palette = p;
 
 			this.Clear(CassetteTheme.BG0)
@@ -76,6 +80,7 @@ namespace CivOne.Screens.Reports
 				.DrawText(title, 0, CassetteTheme.PHOS_GLOW, Width / 2, 2, TextAlign.Center)
 				.DrawText($"Empire of the {Human.TribeNamePlural}", 0, CassetteTheme.INK_MID, Width / 2, 10, TextAlign.Center)
 				.DrawText($"Emperor {Human.LeaderName}: {Game.GameYear}", 0, CassetteTheme.INK_LOW, Width / 2, 18, TextAlign.Center);
+			if (head is not null) this.AddLayer(head, Width - 42, 1);
 		}
 	}
 }

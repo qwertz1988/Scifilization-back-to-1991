@@ -43,6 +43,8 @@ namespace CivOne.Screens.Reports
 
 		private static int TextW(string s) => Resources.GetTextSize(0, s).Width;
 
+		protected override Enums.Advisor? Minister => Enums.Advisor.Defense;
+
 		public MilitaryStatus() : base("MILITARY STATUS", 1)
 		{
 			byte player = Game.PlayerNumber(Human);

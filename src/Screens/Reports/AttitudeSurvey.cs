@@ -203,6 +203,8 @@ namespace CivOne.Screens.Reports
 			return NextPage();
 		}
 
+		protected override Enums.Advisor? Minister => Enums.Advisor.Domestic;
+
 		public AttitudeSurvey() : base("SENTIMENT SURVEY", 9, MouseCursor.Pointer)
 		{
 			_cities = Game.GetCities().Where(c => Human == c.Owner && c.Size > 0).ToArray();

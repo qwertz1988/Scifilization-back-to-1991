@@ -52,6 +52,8 @@ namespace CivOne.Leaders
 			catch { return null; }
 		}
 
+		internal string? ArtPath => LeaderArtPath(Name);
+
 		private Picture? LoadPngPortrait()
 		{
 			if (_pngPortrait is not null) return _pngPortrait;

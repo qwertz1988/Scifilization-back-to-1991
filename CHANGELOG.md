@@ -27,6 +27,10 @@ Changes of this fork (branch `original-graphics`) against
   the production queue and a missing material under the shields, and growth,
   treasury, corruption, output, culture and the governor in a Data panel (a page of
   its own at 320x200). Sell a building with the red mark beside it.
+- With those files, the 12 leaders that both games have receive you in the throne room of
+  their government, with their changing faces. The other leaders keep Scifilization's
+  portrait, as an old photograph in a gold frame. The ministers of 1991 bring their
+  messages, and stand in the title bar of their reports.
 - With those files, everything that the 1991 game did not have is drawn in its style:
   the added buildings and wonders (city screen and Civilopedia), inventions, units,
   salt flats and forested hills in the Civilopedia, and on the map iron, copper, salt,
@@ -59,3 +63,7 @@ Changes of this fork (branch `original-graphics`) against
 
 - Changing what a city builds keeps its shields, as in Civ 1. The old rule is
   back when "Change Penalty" is switched on in the in-game options.
+
+### Fixed
+
+- The trade report crashed while you had no city.

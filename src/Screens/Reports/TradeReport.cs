@@ -147,8 +147,8 @@ namespace CivOne.Screens.Reports
 
 			Columns col = Layout(Width,
 				MaintenanceLines().Max(TextWidth),
-				_cities.Max(c => TextWidth(Stats(c))),
-				_cities.Max(c => TextWidth(Split(c))));
+				_cities.Select(c => TextWidth(Stats(c))).DefaultIfEmpty().Max(),
+				_cities.Select(c => TextWidth(Split(c))).DefaultIfEmpty().Max());
 			int splitRight = col.SplitRight, statsRight = col.StatsRight, nameRoom = col.NameRoom;
 
 			int pageSize = PageSize;
@@ -242,6 +242,8 @@ namespace CivOne.Screens.Reports
 		{
 			return NextPage();
 		}
+
+		protected override Enums.Advisor? Minister => Enums.Advisor.Domestic;
 
 		public TradeReport() : base("TRADE REPORT", 2)
 		{

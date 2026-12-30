@@ -90,6 +90,8 @@ namespace CivOne.Screens.Reports
 			if (args.Handled) { _infoButtons.Clear(); _talkButtons.Clear(); }
 		}
 
+		protected override Enums.Advisor? Minister => Enums.Advisor.Foreign;
+
 		public IntelligenceReport() : base("INTELLIGENCE REPORT", 1, MouseCursor.Pointer)
 		{
 			OnMouseDown += MouseDown;

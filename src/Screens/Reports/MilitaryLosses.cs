@@ -43,6 +43,8 @@ namespace CivOne.Screens.Reports
 
 		private static int TextW(string s) => Resources.GetTextSize(0, s).Width;
 
+		protected override Enums.Advisor? Minister => Enums.Advisor.Defense;
+
 		public MilitaryLosses() : base("BATTLE RECORD", 4)
 		{
 			const int top = 32, gap = 16;

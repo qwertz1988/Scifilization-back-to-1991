@@ -3,6 +3,7 @@
 // into the grey stone panels with dark text. Its drawing code stays as it is.
 
 using System;
+using System.Collections.Generic;
 using CivOne.Enums;
 using CivOne.Graphics;
 using CivOne.IO;
@@ -47,6 +48,15 @@ namespace CivOne.Original
 
 		// The original colour nearest to each amber token, for Scifilization's own unit tiles.
 		private static readonly byte[] _fixed = { 0, 5, 5, 8, 8, 8, 6, 7, 15, 5, 8, 6, 14, 14, 10, 15, 12, 11, 1 };
+
+		public static HashSet<byte> StoneSlots()
+		{
+			var slots = new HashSet<byte>();
+			if (OriginalArt.Picture(OriginalArt.Coast) is not OriginalPicture sheet) return slots;
+			for (int y = 0; y < 16; y++)
+			for (int x = 0; x < 32; x++) slots.Add(OriginalPalette.Slot(sheet[288 + x, 120 + y]));
+			return slots;
+		}
 
 		public static void ToGreyPanel(Bytemap map) => ToGreyPanel(map, 0, 0, map.Width, map.Height);
 

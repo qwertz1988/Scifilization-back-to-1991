@@ -457,6 +457,8 @@ namespace CivOne.Screens.Reports
 
 		// ── constructor ───────────────────────────────────────────────────────────
 
+		protected override Enums.Advisor? Minister => Enums.Advisor.Science;
+
 		public ScienceReport() : base("SCIENCE REPORT", 1, MouseCursor.Pointer)
 		{
 			// Research progress bar (positioned just below the header)

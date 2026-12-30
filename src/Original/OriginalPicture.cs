@@ -23,7 +23,7 @@ namespace CivOne.Original
 		public int Height { get; }
 		public Colour[] Colours { get; }
 
-		private OriginalPicture(int width, int height, byte[] pixels, Colour[] colours)
+		internal OriginalPicture(int width, int height, byte[] pixels, Colour[] colours)
 		{
 			Width = width;
 			Height = height;
@@ -40,6 +40,15 @@ namespace CivOne.Original
 			for (int x = 0; x < width; x++)
 				if (left + x < Width && top + y < Height) output[x, y] = this[left + x, top + y];
 			return output;
+		}
+
+		public OriginalPicture Crop(int left, int top, int width, int height)
+		{
+			var pixels = new byte[width * height];
+			for (int y = 0; y < height; y++)
+			for (int x = 0; x < width; x++)
+				if (left + x < Width && top + y < Height) pixels[y * width + x] = this[left + x, top + y];
+			return new OriginalPicture(width, height, pixels, Colours);
 		}
 
 		// Null when the bytes are not a complete picture with its palette.

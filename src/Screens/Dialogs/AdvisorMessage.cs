@@ -36,7 +36,17 @@ namespace CivOne.Screens.Dialogs
 		}
 
 		private const int BadgeMargin = 4;
+
+		// The minister of 1991 instead of the badge.
+		private static bool HasPortrait(Advisor advisor)
+		{
+			using Palette palette = Common.DefaultPalette;
+			using Bytemap? portrait = Original.OriginalPeople.Advisor(palette, advisor);
+			return portrait is not null;
+		}
+
 		private static int TextLeft(Advisor advisor) =>
+			HasPortrait(advisor) ? 2 + Original.OriginalPeople.AdvisorWidth + BadgeMargin :
 			Badge(advisor) is null ? 8 : BadgeMargin + Free.BadgeSize + BadgeMargin;
 
 		private static int DialogWidth(string[] message, Advisor advisor)
@@ -48,6 +58,7 @@ namespace CivOne.Screens.Dialogs
 		private static int DialogHeight(string[] message, Advisor advisor)
 		{
 			int textHeight = 4 + 9 + 4 + TextBitmaps(message).Sum(b => b.Height) + 6;
+			if (HasPortrait(advisor)) return System.Math.Max(textHeight, Original.OriginalPeople.AdvisorHeight + 2);
 			if (Badge(advisor) is null) return textHeight;
 			// Never shorter than the badge it has to hold.
 			int badgeHeight = BadgeMargin + Free.BadgeSize + BadgeMargin;
@@ -58,7 +69,14 @@ namespace CivOne.Screens.Dialogs
 		{
 			string[] advisorNames = ["Defense Minister", "Domestic Advisor", "Foreign Minister", "Science Advisor"];
 
-			Bytemap? badge = Badge(advisor);
+			using Palette palette = Palette.Copy();
+			using Bytemap? portrait = Original.OriginalPeople.Advisor(palette, advisor);
+			if (portrait is not null)
+			{
+				Palette = palette;
+				DialogBox.AddLayer(portrait, 2, 2);
+			}
+			Bytemap? badge = portrait is null ? Badge(advisor) : null;
 			if (badge is not null)
 				DialogBox.AddLayer(badge, BadgeMargin, BadgeMargin);
 

@@ -22,7 +22,7 @@ using Gov = CivOne.Governments;
 namespace CivOne.Screens
 {
 	[Expand]
-	internal class King : BaseScreen
+	internal partial class King : BaseScreen
 	{
 		private const int FONT_ID  = 0;
 		private const int HEADER_H = 28;
@@ -46,6 +46,7 @@ namespace CivOne.Screens
 
 		private void DrawScene()
 		{
+			if (DrawOriginalScene()) return;
 			int fh = Resources.GetFontHeight(FONT_ID);
 
 			this.FillRectangle(0, 0, Width, Height, CassetteTheme.BG0);
@@ -396,6 +397,7 @@ namespace CivOne.Screens
 		private void SetResponse(FaceState face, params string[] lines)
 		{
 			_portraitState = face;
+			_rows          = 0;
 			_speechLines   = lines;
 			_needsRedraw   = true;
 		}
@@ -436,7 +438,7 @@ namespace CivOne.Screens
 			SetResponse(FaceState.Neutral,
 				$"We seek {pendingGive.Name}.",
 				"Name your price:");
-			AddMenu(BuildAdvancePicker(theyOffer, pendingGive));
+			ShowMenu(BuildAdvancePicker(theyOffer, pendingGive));
 		}
 
 		private Menu BuildAdvancePicker(IAdvance[] advances, IAdvance pendingGive)
@@ -507,6 +509,7 @@ namespace CivOne.Screens
 		// between the transcript panel and the bottom of the screen.
 		private int MenuRowsAvailable()
 		{
+			if (_stage is not null) return RowsBelow;
 			int fh = Resources.GetFontHeight(FONT_ID);
 			int speechPanelH = _speechLines.Length * fh + fh + 2 * PAD + 4;
 			int menuY = BodyY + speechPanelH + PAD + fh + PAD / 2;
@@ -602,7 +605,7 @@ namespace CivOne.Screens
 						$"{duration} turns of goodwill — agreed.");
 				});
 			}
-			AddMenu(menu);
+			ShowMenu(menu);
 		}
 
 		private void OfferTechnology(object sender, EventArgs args)
@@ -643,7 +646,7 @@ namespace CivOne.Screens
 						$"{duration} turns of goodwill — agreed.");
 				});
 			}
-			AddMenu(menu);
+			ShowMenu(menu);
 		}
 
 		// Mutual defense pact: an attack on either signatory pulls the other in
@@ -827,9 +830,9 @@ namespace CivOne.Screens
 			{
 				_menuAdded = true;
 				if (_aiInitiated && _demands is { Count: > 0 })
-					AddMenu(BuildDemandsMenu());
+					ShowMenu(BuildDemandsMenu());
 				else
-					AddMenu(BuildMenu(Human.IsAtWar(_enemy)));
+					ShowMenu(BuildMenu(Human.IsAtWar(_enemy)));
 			}
 
 			return true;
@@ -864,6 +867,7 @@ namespace CivOne.Screens
 			Palette = p;
 
 			_speechLines = (_aiInitiated && demands is { Count: > 0 }) ? DemandGreeting() : GreetingText();
+			OpenStage();
 		}
 	}
 }
