@@ -17,12 +17,12 @@ namespace CivOne.Units
 {
 	internal class Submarine : BaseUnitSea
 	{
-		// Launch tubes: nuclear and cruise missiles rest aboard at the end of a turn, as aircraft
-		// do on a Carrier, and nothing else does.
+		// Launch tubes: Nuclear units rest aboard at the end of a turn, as aircraft do on a
+		// Carrier, and sail along. Nothing else does.
 		internal const int Tubes = 16;
 
 		private static IEnumerable<IUnit> Missiles(ITile tile, byte owner) => tile.Units
-			.Where(u => u.Owner == owner && u is Nuclear or CruiseMissile).OrderBy(u => u is Nuclear ? 0 : 1);
+			.Where(u => u.Owner == owner && u is Nuclear);
 
 		// Is there a tube for this unit where it stands?
 		internal static bool Holds(IUnit unit) => Missiles(unit.Tile, unit.Owner)
@@ -49,8 +49,8 @@ namespace CivOne.Units
 			"the surface, with the heaviest",
 			"torpedoes at sea.",
 			"",
-			"It carries up to 16 NUCLEAR and",
-			"CRUISE MISSILES, and nothing else.",
+			"It carries up to 16 NUCLEAR",
+			"missiles, and nothing else.",
 			"In port, set them to SENTRY to",
 			"take them aboard.",
 		};

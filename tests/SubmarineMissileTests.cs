@@ -1,6 +1,7 @@
 // CivOne tests
 //
-// Submarines carry nuclear and cruise missiles, up to 16 and nothing else (the user, Dec 2026).
+// Submarines carry nuclear missiles, up to 16 and nothing else (the user, Dec 2026). A cruise
+// missile rests on any ship, as before, and stays behind when that ship sails.
 
 using System.Linq;
 using CivOne.Enums;
@@ -40,11 +41,11 @@ namespace CivOne.Tests
 
 		[Theory]
 		[InlineData(UnitType.Nuclear, true)]
-		[InlineData(UnitType.CruiseMissile, true)]
+		[InlineData(UnitType.CruiseMissile, true)]   // CruiseMissile.NewTurn, on any ship
 		[InlineData(UnitType.ReaperDrone, false)]
 		[InlineData(UnitType.Fighter, false)]
 		[InlineData(UnitType.Bomber, false)]
-		public void OnlyMissilesRestAboard(UnitType type, bool rests)
+		public void OnlyMissilesRestOnASubmarine(UnitType type, bool rests)
 		{
 			Game g = AnOpenSea();
 			Make(g, UnitType.Submarine);
@@ -66,14 +67,13 @@ namespace CivOne.Tests
 		public void SixteenMissilesSailWithIt()
 		{
 			Game g = AnOpenSea();
-			IUnit boat = Make(g, UnitType.Submarine), drone = Make(g, UnitType.ReaperDrone);
-			IUnit[] missiles = Enumerable.Range(0, 18).Select(i => Make(g, i < 9 ? UnitType.CruiseMissile : UnitType.Nuclear)).ToArray();
+			IUnit boat = Make(g, UnitType.Submarine), drone = Make(g, UnitType.ReaperDrone), cruise = Make(g, UnitType.CruiseMissile);
+			IUnit[] missiles = Enumerable.Range(0, 18).Select(i => Make(g, UnitType.Nuclear)).ToArray();
 			Assert.True(boat.MoveTo(1, 0));
 			Sim.Settle();
 			Assert.Equal(31, boat.X);
 			Assert.Equal(16, missiles.Count(m => m.X == 31));
-			Assert.Equal(9, missiles.Count(m => m is Nuclear && m.X == 31));
-			Assert.Equal(30, drone.X);
+			Assert.Equal((30, 30), (drone.X, cruise.X));
 		}
 
 		[Fact]
