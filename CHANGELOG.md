@@ -7,6 +7,10 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Added
 
+- Combat Analysis in the in-game options, off by default: after each of your battles a window
+  shows both units with every bonus, the strengths, the chance, and the two numbers that were
+  rolled. Any key closes it, then the explosion plays.
+- The in-game options stand in two columns, so the longer list still fits the small screen.
 - With those files, the city view is the one of 1991: houses that follow the age, all its
   buildings and wonders, the people, and the walks for a founding, a riot, a celebration
   and a conquest. What the original had no picture for appears as its encyclopedia picture

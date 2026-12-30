@@ -28,10 +28,13 @@ namespace CivOne.Screens
 		// ── layout ───────────────────────────────────────────────────────────────
 		private int Fh      => Resources.GetFontHeight(FONT);
 		private int RowH    => Fh + 2;
-		private int PanelW  => 160;
+		// Two columns, so that the list fits the 200 lines of the small screen.
+		private const int ColumnW = 144;
+		private int Rows    => (_options.Length + 1) / 2;
+		private int PanelW  => 2 * ColumnW + 4;
 		private int HeaderH => Fh + 8;
 		private int FooterH => Fh + 6;
-		private int ListH   => _options.Length * RowH + 4;
+		private int ListH   => Rows * RowH + 4;
 		private int PanelH  => HeaderH + ListH + FooterH;
 		private int PanelX  => (Width  - PanelW) / 2;
 		private int PanelY  => (Height - PanelH) / 2;
@@ -49,20 +52,21 @@ namespace CivOne.Screens
 			int listTop = py + HeaderH + 2;
 			for (int i = 0; i < _options.Length; i++)
 			{
-				int  ry  = listTop + i * RowH;
+				int  rx  = px + 2 + i / Rows * ColumnW;
+				int  ry  = listTop + i % Rows * RowH;
 				bool sel = (i == _cursor);
 				bool on  = _options[i].Get();
 
 				if (sel)
-					this.FillRectangle(px + 2, ry, pw - 4, RowH, CassetteTheme.PHOS_FAINT);
+					this.FillRectangle(rx, ry, ColumnW, RowH, CassetteTheme.PHOS_FAINT);
 
 				byte checkCol = on  ? (sel ? CassetteTheme.PHOS_GLOW : CassetteTheme.OK)
 				                    : (sel ? CassetteTheme.INK_MID   : CassetteTheme.INK_LOW);
 				byte textCol  = sel ? CassetteTheme.PHOS_GLOW
 				                    : (on  ? CassetteTheme.INK_HIGH  : CassetteTheme.INK_MID);
 
-				this.DrawText(on ? "^" : " ",    FONT, checkCol, px + 5,      ry);
-				this.DrawText(_options[i].Label(), FONT, textCol,  px + 5 + 8,  ry);
+				this.DrawText(on ? "^" : " ",    FONT, checkCol, rx + 3,      ry);
+				this.DrawText(_options[i].Label(), FONT, textCol,  rx + 3 + 8,  ry);
 			}
 
 			int footerY = py + HeaderH + ListH + 2;
@@ -86,6 +90,14 @@ namespace CivOne.Screens
 				case Key.NumPad2:
 					if (_cursor < _options.Length - 1) { _cursor++; _update = true; }
 					return true;
+				case Key.Left:
+				case Key.NumPad4:
+					if (_cursor >= Rows) { _cursor -= Rows; _update = true; }
+					return true;
+				case Key.Right:
+				case Key.NumPad6:
+					if (_cursor < Rows) { _cursor = Math.Min(_cursor + Rows, _options.Length - 1); _update = true; }
+					return true;
 				case Key.Enter:
 				case Key.Space:
 					_options[_cursor].Toggle();
@@ -102,9 +114,9 @@ namespace CivOne.Screens
 		{
 			int listTop = PanelY + HeaderH + 2;
 			if (args.X >= PanelX + 2 && args.X < PanelX + PanelW - 2
-			    && args.Y >= listTop && args.Y < listTop + _options.Length * RowH)
+			    && args.Y >= listTop && args.Y < listTop + Rows * RowH)
 			{
-				int row = (args.Y - listTop) / RowH;
+				int row = (args.X - PanelX - 2) / ColumnW * Rows + (args.Y - listTop) / RowH;
 				if (row < 0 || row >= _options.Length) return true;
 				if (row == _cursor)
 				{
@@ -139,6 +151,7 @@ namespace CivOne.Screens
 				(() => "End of Turn",       () => Game.EndOfTurn,       () => { Game.EndOfTurn       = !Game.EndOfTurn;       }),
 				(() => "Animations",        () => Game.Animations,      () => { Game.Animations      = !Game.Animations;      }),
 				(() => $"Explosions: {Settings.ExplosionSpeedName}", () => true, () => Settings.ExplosionSpeed++),
+				(() => "Combat Analysis",   () => Settings.CombatAnalysis, () => { Settings.CombatAnalysis = !Settings.CombatAnalysis; }),
 				(() => "Enemy Moves",       () => Game.EnemyMoves,      () => { Game.EnemyMoves      = !Game.EnemyMoves;      }),
 				(() => "Civipedia Text",  () => Game.CivilopediaText, () => { Game.CivilopediaText = !Game.CivilopediaText; }),
 				(() => "Circuses",          () => Game.Circuses,        () => { Game.Circuses        = !Game.Circuses;        }),

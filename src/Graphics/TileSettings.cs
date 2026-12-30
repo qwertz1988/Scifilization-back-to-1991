@@ -53,6 +53,9 @@ namespace CivOne.Graphics
 			Roads = true
 		};
 
+		// Nothing but the land itself.
+		public static TileSettings Bare => new TileSettings();
+
 		public static TileSettings CityManager => new TileSettings()
 		{
 			Improvements = true,

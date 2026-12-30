@@ -123,14 +123,16 @@ namespace CivOne.Units
 			&& (Game.EnemyMoves || Settings.WatchMode)
 			&& (target.Units.Any(u => Human == u.Owner) || (target.City is not null && Human == target.City.Owner));
 
-		private int AttackStrength(IUnit defendUnit, bool planning = false)
+		private int AttackStrength(IUnit defendUnit, bool planning = false, BattleReport.Side? report = null)
 		{
+			int before;
 			// Step 1: Determine the nominal attack value of the attacking unit and multiply it by 8.
 			int attackStrength = ((int)Attack * 8);
 
 			if (Owner == 0)
 			{
 				// Step 2: If the attacking unit is a Barbarian unit and the defending unit is player-controlled, multiply the attack strength by the Difficulty Modifier, then divide it by 4.
+				before = attackStrength;
 				if (Human == defendUnit.Owner)
 				{
 					attackStrength *= (Game.Difficulty + 1);
@@ -142,6 +144,8 @@ namespace CivOne.Units
 				{
 					attackStrength /= 2;
 				}
+				report?.Add("Barbarians", before, attackStrength);
+				before = attackStrength;
 
 				// Step 4: If the attacking unit is a Barbarian unit and the defending unit is inside a city and the defending civilization does not control any other cities, set the attack strength to zero.
 				// This actually makes the defending unit invincible in this special case. Might well save you from being obliterated by that unlucky hut at 3600BC.
@@ -149,19 +153,25 @@ namespace CivOne.Units
 				{
 					attackStrength = 0;
 				}
+				report?.Add("Only city", before, attackStrength);
+				before = attackStrength;
 
 				// Step 5: If the attacking unit is a Barbarian unit and the defending unit is inside a city with a Palace, divide the attack strength by 2.
 				if (defendUnit.Tile.City is not null && defendUnit.Tile.City.HasBuilding<Palace>())
 				{
 					attackStrength /= 2;
 				}
+				report?.Add("Palace", before, attackStrength);
 			}
 
 			// Step 6: If the attacking unit is a veteran unit, increase the attack strength by 50%.
+			before = attackStrength;
 			if (Veteran)
 			{
 				attackStrength += (attackStrength / 2);
 			}
+			report?.Add("Veteran", before, attackStrength);
+			before = attackStrength;
 			
 			// Step 7: If the attacking unit has only 0.2 movement points left, multiply the attack strength by 2, then divide it by 3. If the attacking unit has only 0.1 movement points left, then just divide by 3 instead.
 			if (MovesLeft == 0 && !planning)
@@ -169,6 +179,8 @@ namespace CivOne.Units
 				attackStrength *= PartMoves;
 				attackStrength /= 3;
 			}
+			report?.Add("Tired", before, attackStrength);
+			before = attackStrength;
 
 			// Step 8: If the attacking unit is a Barbarian unit and the defending unit is player-controlled, check the difficulty level. On Chieftain and Warlord levels, divide the attack strength by 2.
 			if (Owner == 0 && Human == defendUnit.Owner)
@@ -185,11 +197,14 @@ namespace CivOne.Units
 			{
 				attackStrength *= 2;
 			}
+			report?.Add("Easy level", before, attackStrength);
 
 			return attackStrength;
 		}
 
-		private int DefendStrength(IUnit defendUnit, IUnit attackUnit)
+		private int DefendStrength(IUnit defendUnit, IUnit attackUnit) => Defence(defendUnit, attackUnit, null);
+
+		private int Defence(IUnit defendUnit, IUnit attackUnit, BattleReport.Side? report)
 		{
 			// Air attack on a non-air defender strips the defender's bonuses. A SAM Battery
 			// blunts that — it does not cancel it.
@@ -205,6 +220,7 @@ namespace CivOne.Units
 			{
 				bool hasSam = defendUnit.Tile.City?.HasBuilding<Buildings.SamBattery>() == true;
 				int baseDefend = (int)defendUnit.Defense * 2;
+				report?.Add("Air attack", 4, 1);
 				if (hasSam)
 				{
 					int fortification = defendUnit.Tile.Fortress ? 8
@@ -217,8 +233,11 @@ namespace CivOne.Units
 					// and cost the Bomber nothing — 10 rounds won on average, against 15
 					// without. Tripled, it gets two or three (the user's call, Oct 2026).
 					baseDefend = baseDefend * fortification / 4 * 3;
+					report?.Add(defendUnit.Tile.Fortress ? "Fortress" : "Fortified", 4, fortification);
+					report?.Add("SAM Battery", 1, 3);
 				}
 				if (defendUnit.Veteran) baseDefend += baseDefend / 2;
+				if (defendUnit.Veteran) report?.Add("Veteran", 2, 3);
 				return baseDefend;
 			}
 
@@ -242,12 +261,14 @@ namespace CivOne.Units
 				// Step 2: If the defending unit is a ground unit, multiply the defense strength by the Terrain Modifier.
 				// This modifier effectively includes a factor of 2.
 				defendStrength *= defendUnit.Tile.Defense;
+				report?.Add(defendUnit.Tile.Name, 2, defendUnit.Tile.Defense, always: true);
 				
 				if (!cityWalls || attackUnit.IgnoresCityWalls)
 				{
 					// Step 3: If the defending unit is a ground unit, multiply the defense strength by the Fortification Modifier.
 					// This modifier effectively includes a factor of 4, resulting in a combined factor of 8.
 					defendStrength *= fortificationModifier;
+					report?.Add(defendUnit.Tile.Fortress ? "Fortress" : "Fortified", 4, fortificationModifier);
 				}
 			}
 
@@ -263,12 +284,15 @@ namespace CivOne.Units
 			if (cityWalls && attackUnit.Attack != 12)
 			{
 				defendStrength *= 12;
+				// 4 is a ground unit without cover. An aircraft skipped the terrain's factor of 2.
+				report?.Add("City Walls", defendUnit.Class == UnitClass.Air ? 8 : 4, 12);
 			}
 
 			// Step 6: If the defending unit is a veteran unit, increase the defense strength by 50%.
 			if (defendUnit.Veteran)
 			{
 				defendStrength += (defendStrength / 2);
+				report?.Add("Veteran", 2, 3);
 			}
 
 			return defendStrength;
@@ -293,13 +317,14 @@ namespace CivOne.Units
 		// Test seam: one combat roll against this defender, with no movement or casualties.
 		internal bool TestAttackOutcome(IUnit defendUnit) => AttackOutcome(this, defendUnit);
 
-		private bool AttackOutcome(IUnit attackUnit, IUnit defendUnit)
+		private bool AttackOutcome(IUnit attackUnit, IUnit defendUnit, BattleReport? report = null)
 		{
-			int attackStrength = AttackStrength(defendUnit);
-			int defenseStrength = DefendStrength(defendUnit, attackUnit);
+			int attackStrength = AttackStrength(defendUnit, report: report?.Attacker);
+			int defenseStrength = Defence(defendUnit, attackUnit, report?.Defender);
 			int randomAttack = Common.Random.Next(attackStrength);
 			int randomDefense = Common.Random.Next(defenseStrength);
 			bool win = (randomAttack > randomDefense);
+			report?.Rolls.Add((randomAttack, randomDefense));
 			if (win && attackUnit.Owner == 0 && defendUnit.Tile.City is not null)
 			{
 				 // If the attacking unit is a Barbarian unit and the defending unit is inside a city, then, if the attacking unit won, the procedure will be repeated once
@@ -307,16 +332,25 @@ namespace CivOne.Units
 				randomAttack = Common.Random.Next(attackStrength);
 				randomDefense = Common.Random.Next(defenseStrength);
 				win = (randomAttack >= randomDefense);
+				report?.Rolls.Add((randomAttack, randomDefense));
 			}
 
 			if (attackUnit.Class == UnitClass.Water) DecisionLogger.LogSeaFight(attackUnit, defendUnit, win);
 			Game.RecordBattle(attackUnit, defendUnit, win);
 
+			bool wasVeteran = win ? attackUnit.Veteran : defendUnit.Veteran;
 			// 50% chance to award veteran status to the winner
 			if (Common.Random.Next(100) < 50)
 			{
 				if (win && !attackUnit.Veteran) attackUnit.Veteran = true;
 				if (!win && !defendUnit.Veteran) defendUnit.Veteran = true;
+			}
+			if (report is not null)
+			{
+				(report.Attacker.Strength, report.Defender.Strength) = (attackStrength, defenseStrength);
+				report.Twice = attackUnit.Owner == 0 && defendUnit.Tile.City is not null;
+				report.AttackerWins = win;
+				report.Promoted = !wasVeteran && (win ? attackUnit.Veteran : defendUnit.Veteran);
 			}
 			
 			return win;
@@ -403,6 +437,7 @@ namespace CivOne.Units
 			else if (moveTarget.Units.Any(u => u.Owner != Owner))
 				Player.DeclareWar(Game.GetPlayer(moveTarget.Units.First(u => u.Owner != Owner).Owner));
 
+			BattleReport? report = null;
 			// `this is not Nuclear` first, because this chain is checked IN ORDER and the
 			// first match returns. A missile aimed at an UNDEFENDED city matched here — as a
 			// would-be occupier — was asked "are you a land unit?", and was refused with
@@ -565,7 +600,7 @@ namespace CivOne.Units
 				nukeShow.Done += (s, a) => Game.ApplyNuclearStrike(blastX, blastY, detonator);
 				GameTask.Enqueue(nukeShow);
 			}
-			else if (Defender(moveTarget) is IUnit beaten && AttackOutcome(this, beaten))
+			else if (Defender(moveTarget) is IUnit beaten && AttackOutcome(this, beaten, report = BattleReport.For(this, beaten)))
 			{
 				Movement!.Done += (s, a) =>
 				{
@@ -585,6 +620,9 @@ namespace CivOne.Units
 					{
 						GameTask.Insert(Show.DestroyUnit(unit, true, Player));
 					}
+					// Last in, first shown: before the explosion.
+					bool spent = CruiseMissile.IsExpendable(this);
+					if (report is not null && !spent) GameTask.Insert(Show.CombatAnalysis(report));
 					
 					if (MovesLeft == 0)
 					{
@@ -610,6 +648,7 @@ namespace CivOne.Units
 					if (CruiseMissile.IsExpendable(this)
 					    && !Screens.DestroyUnit.ResolveIfUnseen(this, false))
 						GameTask.Insert(Show.DestroyUnit(this, false));
+					if (report is not null && spent) GameTask.Insert(Show.CombatAnalysis(report));
 
 					if (Map[X, Y][relX, relY].City is not null && this is Bomber)
 						Bombard(Map[X, Y][relX, relY].City, unit);
@@ -630,6 +669,7 @@ namespace CivOne.Units
 				{
 					if (!Screens.DestroyUnit.ResolveIfUnseen(this, false))
 						GameTask.Insert(Show.DestroyUnit(this, false));
+					if (report is not null) GameTask.Insert(Show.CombatAnalysis(report));
 					Movement = null;
 				};
 			}
@@ -684,7 +724,10 @@ namespace CivOne.Units
 				IUnit? next = tile.Units.Where(u => u != first && u.Owner != Owner)
 					.OrderByDescending(u => DefendStrength(u, this)).ThenBy(u => (int)u.Type).FirstOrDefault();
 				if (next is null) break;
-				if (!AttackOutcome(this, next)) { alive = false; break; }
+				BattleReport? report = BattleReport.For(this, next);
+				bool won = AttackOutcome(this, next, report);
+				if (report is not null) GameTask.Enqueue(Show.CombatAnalysis(report));
+				if (!won) { alive = false; break; }
 				Game.DisbandUnit(next);
 				killed++;
 				Raze();

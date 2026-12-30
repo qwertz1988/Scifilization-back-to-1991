@@ -129,7 +129,7 @@ namespace CivOne.Tests
 			int entries = src.Split(new[] { "() => {" }, System.StringSplitOptions.None).Length - 1;
 			Assert.True(entries >= 15, $"expected at least 15 options, counted {entries}");
 
-			int panelH = (fh + 8) + (entries * (fh + 2) + 4) + (fh + 6);
+			int panelH = (fh + 8) + ((entries + 1) / 2 * (fh + 2) + 4) + (fh + 6);
 			Assert.True(panelH <= 200,
 				$"the options panel is {panelH}px tall on a 200px screen with {entries} entries");
 		}

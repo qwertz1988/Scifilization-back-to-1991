@@ -192,6 +192,8 @@ namespace CivOne.Tasks
 
 		public static Show DestroyUnit(IUnit unit, bool stack, Player? credit = null) => new Show(new DestroyUnit(unit, stack, credit));
 
+		internal static Show CombatAnalysis(BattleReport report) => new Show(new Screens.Dialogs.CombatAnalysis(report));
+
 		// Hand-drawn event art when it exists, the built-in city view otherwise.
 		// The stick-figure animation in CityView.NativeAnimFrame is a placeholder
 		// from the asset-free work and sits oddly beside the rest of the art; drop
