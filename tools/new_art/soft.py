@@ -21,6 +21,8 @@ R = dict(
     brown=ramp('241404 482808 6c4014 8c5c28 ac7c4c c8a074 e4c8a8'),
     grey=ramp('0c0c0c 303030 545454 787878 a0a0a0 c8c8c8 f0f0f0'),
     steel=ramp('202428 444c54 68747c 909ca4 b4c0c8 d4dce4 f8fcfc'),
+    coal=ramp('08080c 18181c 28282e 3c3c44 54545e 747480 a0a0ac'),
+    ash=ramp('28262a 444046 605a60 7c767a 989296 b8b2b4'),
     violet=ramp('2c2038 4c3860 705888 947cac b8a4c8 d8cce0 f0e8f4'),
 )
 WHITE, BLACK, PAGE = (252, 252, 252), (12, 12, 12), 232

@@ -1,5 +1,5 @@
 """Backgrounds shared by the unit portraits and the landscapes."""
-from paint import *
+from fine import *
 
 def mist(p, x, y, w, h, c='ice', t0=1., t1=.45):
     """The pale patch of sky with a torn edge behind many originals."""

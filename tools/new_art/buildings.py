@@ -1,5 +1,5 @@
 """Buildings that the 1991 game did not have, 49x49 like its own."""
-from paint import *
+from fine import *
 
 def new(lawn=True):
     p = Paint(49, 49)

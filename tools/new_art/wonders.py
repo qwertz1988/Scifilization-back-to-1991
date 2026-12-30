@@ -1,5 +1,9 @@
 """Wonders that the 1991 game did not have, or of which its sheets show only a corner."""
-from paint import *
+from fine import *
+
+def smooth(p, pts):
+    """The area inside a smooth line through the points."""
+    return super(Fine, p).poly(pts, True)
 
 def new(lawn=False):
     p = Paint(60, 56)
@@ -9,8 +13,10 @@ def new(lawn=False):
 def base(p, x=4, y=54, w=36, h=5, d=14, c='stone'): p.box(x, y, w, h, d, c, front=(.8, .55), dark=(.35, .15), top=(.95, .7))
 
 def stars(p, n=26):
-    p.rect(0, 0, 60, 56, 'dark', .25, 0, 'y')
-    for i in range(n): p.dot(i * 37 % 60, i * 23 % 53, W if i % 3 else LIT)
+    p.rect(0, 0, 60, 56, 'night', .8, .1, 'y'); night = p.ell(30, 28, 28, 26)
+    for i in range(n):
+        x, y = i * 37 % 60, i * 23 % 53
+        if night[int(y * 4 + 2), int(x * 4 + 2)] and night[int(y * 4 + 2), min(239, int(x * 4 + 10))]: p.dot(x, y, W if i % 3 else LIT)
 
 def AdamSmithsTradingHouse():
     p = new(True); p.box(4, 54, 36, 24, 14, 'sand', 'brown', 'red', front=(.85, .65), dark=(.6, .3), top=(.7, .4))
@@ -28,19 +34,19 @@ def AuditAuthority():
     return p
 
 def CabinetNoir():
-    p = new(); p.rect(0, 0, 60, 42, 'purple', .25, .05); p.poly([(0, 42), (60, 42), (60, 56), (0, 56)], 'brown', .7, .35); p.line(0, 42, 59, 42, R['brown'][5])
+    p = new(); p.poly([(7, 38), (55, 38), (60, 50), (0, 50)], 'brown', .85, .5); p.rect(0, 50, 60, 5, 'brown', .45, .2)
     p.poly([(12, 37), (42, 34), (47, 50), (16, 53)], 'sand', 1, .75); p.path([(12, 37), (30, 45), (42, 34)], R['brown'][3]); p.ball(30, 45, 4.5, 4.5, 'red', lo=.35); p.dot(29, 44, R['red'][5])
     p.tube(49, 17, 5, 22, 'sand'); p.ball(51.5, 40, 6, 3, 'gold', lo=.2); p.ball(51.5, 12, 3, 5.5, 'orange', lo=.6); p.ball(51.5, 13, 1.5, 3, 'gold', lo=.9)
     p.ring(14, 15, 11, 11, 'gold', 2.5); p.ball(14, 15, 8.5, 8.5, 'ice', lo=.5); p.line(22, 23, 30, 32, R['brown'][3], 3); p.ball(14, 15, 5, 3, 'white', lo=.8); p.ball(14, 15, 2, 2.5, 'dark')
     return p
 
 def globe(p, cx, cy, r):
-    p.ball(cx, cy, r, r, 'blue', lo=.15, hi=1)
-    for dx, dy, a, b in ((-.35, -.4, .38, .25), (-.2, .15, .22, .35), (.4, -.2, .3, .38), (.45, .4, .2, .15)):
-        for y in range(int(cy - r), int(cy + r) + 1):
-            for x in range(int(cx - r), int(cx + r) + 1):
-                u, v = (x + .5 - cx) / r, (y + .5 - cy) / r
-                if u * u + v * v < .95 and ((u - dx) / a) ** 2 + ((v - dy) / b) ** 2 < 1 + .35 * math.sin(x * 1.9 + y * 2.3): p.tone(x, y, .75 - .5 * (u + v) / 1.4, 'green')
+    p.ball(cx, cy, r, r, 'blue', lo=.05, hi=.95); X, Y = p.x, p.y; u, v = (X - cx) / r, (Y - cy) / r; inside = u * u + v * v < .97; z = np.sqrt(np.clip(1 - u * u - v * v, 0, 1))
+    rough = .3 * np.sin(u * 11 + v * 7) + .22 * np.sin(v * 17 - u * 9) + .15 * np.sin(u * 29 + 2)
+    land = np.zeros_like(X, bool)
+    for dx, dy, a, b in ((-.4, -.42, .4, .24), (-.28, -.16, .14, .16), (-.16, .28, .2, .34), (.42, -.3, .28, .26), (.44, .14, .2, .3), (.05, -.72, .22, .1)): land |= ((u - dx) / a) ** 2 + ((v - dy) / b) ** 2 < 1 + rough
+    light = np.clip(-.45 * u - .6 * v + .66 * z, 0, 1); p.put((land & inside).astype(float), p.col('green', .12 + .72 * light + .05 * p.noise))
+    for dx, dy, a in ((-.3, -.62, .4), (.15, .02, .42), (-.4, .5, .3), (.4, .55, .3)): p.put((((u - dx) / a) ** 2 + ((v - dy + .08 * np.sin(u * 9)) / .045) ** 2 < 1) * inside, W, .5)
 
 def DomePowerCore():
     p = new(); base(p, 5, 55, 38, 5, 11, 'grey'); 
@@ -108,12 +114,19 @@ def TajMahal():
     return p
 
 def MarcoPoloVoyage():
-    p = new(); p.ball(44, 12, 8, 8, 'orange', lo=.7, hi=1.1); p.poly([(0, 42), (18, 30), (36, 38), (60, 28), (60, 56), (0, 56)], 'sand', .9, .45); p.poly([(18, 30), (36, 38), (24, 56), (0, 56), (0, 42)], 'sand', .75, .55)
-    def camel(x, y, load):
-        p.ball(x, y, 8, 5, 'brown', lo=.4); p.ball(x - 3, y - 5, 3, 4, 'brown', lo=.5); p.ball(x + 4, y - 5, 3, 4, 'brown', lo=.4); p.rect(x - 2, y - 7, 6, 7, load, .8, .4)
-        for a in (-6, -4, 4, 6): p.line(x + a, y + 3, x + a, y + 12, R['brown'][2]); 
-        p.path([(x - 8, y - 1), (x - 12, y - 4), (x - 12, y - 11)], R['brown'][3], 2); p.rect(x - 16, y - 13, 5, 3, 'brown', .7); p.dot(x - 14, y - 13, K)
-    camel(44, 33, 'red'); camel(22, 39, 'purple'); p.rect(20, 25, 5, 8, 'blue', .7, .4); p.ball(22.5, 23, 2.5, 2.5, 'skin', lo=.4); p.rect(19, 20, 7, 2, 'red', .7)
+    p = new(); area = lambda pts: smooth(p, pts); p.ball(47, 10, 8, 8, 'gold', lo=.55, hi=1.)
+    p.put(area([(-4, 44), (12, 35), (30, 39), (46, 31), (64, 36), (64, 62), (-4, 62)]), p.col('sand', .95 - p.x / 130 + .05 * p.noise)); p.put(area([(-4, 52), (14, 47), (34, 50), (64, 44), (64, 62), (-4, 62)]), p.col('sand', .8 - p.x / 150 + .06 * p.noise))
+    def camel(dx, dy, k, c, lo, hi, rider):
+        f = lambda pts: [(dx + x * k, dy + y * k) for x, y in pts]; r = lambda m, col, a=lo, b=hi, w=4: p.round(m, col, w * k, a, b, .08)
+        for x, bend in ((-7.5, -1), (9, 1.4)): r(p.stroke(f([(x, 6), (x + bend, 13), (x - .6, 20)]), 1.9 * k), c, lo, hi * .6)
+        r(area(f([(-13, 1), (-11, -5), (-7, -11), (-2, -6), (3, -6), (7, -11), (11, -4), (13, 2), (10, 7), (0, 8), (-10, 7)])), c)
+        for x, bend in ((-10.5, 1), (6.5, -1.2)): r(p.stroke(f([(x, 5), (x + bend, 13), (x, 21)]), 2.3 * k), c); p.flat(p.ell(*f([(x - .6, 21)])[0], 1.7 * k, .9 * k), 'sand', .2)
+        r(p.stroke(f([(-11, 1), (-17, 1), (-19, -6), (-18.5, -13)]), 3.4 * k), c); r(area(f([(-17, -16), (-21, -15.6), (-25.4, -12.8), (-24.4, -11), (-19, -11.4), (-16.6, -13)])), c, lo, hi, 2.5); p.flat(p.ell(*f([(-20, -14)])[0], .5 * k, .5 * k), 'grey', 0)
+        r(area(f([(-5.6, -8), (0, -6.4), (5.6, -8), (6.4, 5), (0, 6), (-6, 5)])), 'red', .15, .9); [p.put(p.stroke(f([(-6, y), (0, y + 1), (6.2, y)]), .8 * k), (220, 176, 84)) for y in (-1, 3.2)]
+        if rider:
+            r(area(f([(-4, -5), (-4.4, -14), (-1, -17.4), (3, -16), (5, -8), (4.4, -4), (0, -3)])), 'blue', .1, .95); r(p.stroke(f([(2, -5), (-1, 0), (-.6, 5)]), 3 * k), 'blue', .05, .8); r(p.stroke(f([(-2.4, -13), (-6, -9), (-9, -9.4)]), 1.9 * k), 'blue', .2, 1.)
+            p.ball(*f([(-.8, -19.6)])[0], 2.3 * k, 2.6 * k, 'skin', lo=.2); r(area(f([(-4, -21), (-3, -24.4), (1, -25), (3, -22.6), (2, -20.6)])), 'red', .3, 1.); p.put(p.stroke(f([(-9, -9.4), (-18, -11.6)]), .5 * k, False), (72, 48, 28)); r(p.ell(*f([(9, -1)])[0], 3.4 * k, 4 * k), 'gold', .1, .8)
+    camel(49, 36, .5, 'sand', .1, .85, False); p.shade(p.ell(28, 53, 18, 2) * (p.a > .5), .3); camel(28, 32, 1., 'brown', .15, 1., True); p.trim()
     return p
 
 def junk(p, x, y, s, c='red'):
@@ -164,20 +177,19 @@ def Oracle():   # Scifilization's Angkor Wat
 
 def Pyramids():
     p = new(); p.rect(0, 46, 60, 10, 'sand', .9, .55, 'y'); p.poly([(37, 48), (50, 22), (54, 48)], 'gold', .85, .7); p.poly([(50, 22), (60, 44), (60, 48), (54, 48)], 'brown', .6, .3); p.poly([(1, 51), (27, 5), (34, 51)], 'gold', 1, .7); p.poly([(27, 5), (52, 46), (34, 51)], 'brown', .7, .35)
-    for y in range(9, 51, 3): 
-        for x in range(60):
-            if p.p.get((x, y)) in R['gold'] and x < 33 and (x + y) % 5: p.dot(x, y, R['gold'][2])
+    face = p.poly([(1, 51), (27, 5), (34, 51)]); [p.shade(face * (np.abs(p.y - y) < .3), .35, (110, 70, 20)) for y in range(9, 51, 3)]; [p.shade(face * (np.abs(p.x - x) < .25) * (p.y > y) * (p.y < y + 3), .3, (110, 70, 20)) for y in range(9, 48, 3) for x in range(4 + y % 4, 34, 5)]
     p.rect(27, 46, 4, 5, K); p.line(47, 47, 47, 53, R['brown'][1]); [p.line(47, 47, 47 + a, 47 + b, R['green'][3]) for a, b in ((4, 1), (-4, 1), (3, -2), (-3, -2), (0, -3))]
     return p
 
 def GreatWall():
-    p = new(); p.poly([(0, 30), (14, 14), (30, 26), (46, 10), (60, 24), (60, 56), (0, 56)], 'green', .75, .35)
+    p = new(); p.rect(0, 0, 60, 40, 'ice', .35, 1, 'y'); p.put(smooth(p, [(-4, 30), (10, 15), (24, 21), (40, 9), (54, 13), (66, 24), (66, 60), (-4, 60)]), p.col('ice', .3 + .1 * p.noise)); p.put(smooth(p, [(-4, 34), (14, 24), (30, 28), (46, 14), (66, 24), (66, 60), (-4, 60)]), p.col('green', .95 - (p.x + p.y * .6) / 110 + .06 * p.noise + .03 * p.grain))
     pts = [(58, 14), (45, 12), (36, 24), (22, 23), (16, 33), (34, 40), (30, 55)]
     for (a, b), (c, d) in zip(pts, pts[1:]):
         for i in range(40): 
             t = i / 39; x, y = a + (c - a) * t, b + (d - b) * t; s = 2 + y / 8; p.rect(x - s / 2, y - s, s, s + 2, 'stone', .75, .3); p.rect(x - s / 2, y - s, s, 1, 'stone', 1)
             if i % 5 == 0: p.rect(x - s / 2, y - s - 1, max(1, s / 3), 1, 'stone', .9)
     for x, y, s in ((45, 14, 7), (21, 25, 9), (32, 44, 14)): p.box(x - s // 2, y + s // 2, s, s, s // 3, 'stone', front=(.95, .7)); p.rect(x - 1, y, max(2, s // 5), max(2, s // 4), K); [p.rect(k, y - s // 2 - 2, 2, 2, 'stone', .9) for k in range(x - s // 2, x + s // 2, 4)]
+    p.trim()
     return p
 
 def HumanGenomeProject():
@@ -207,6 +219,7 @@ def SouthPoleExpedition():
     p = new(); p.rect(0, 0, 60, 30, 'blue', .9, .7, 'y'); p.poly([(0, 30), (12, 14), (22, 26), (36, 10), (52, 26), (60, 20), (60, 36), (0, 36)], 'ice', .9, .3); p.poly([(0, 33), (60, 30), (60, 56), (0, 56)], 'white', 1, .75)
     p.box(5, 46, 20, 9, 8, 'red', 'white'); p.windows(7, 39, 4, 1, 5, 1, 2, 3, LIT); p.ball(39, 42, 8, 8, 'orange', True, .2); p.rect(37, 38, 4, 4, K); [p.line(x, 46, x, 48, K) for x in (7, 14, 22)]
     p.line(48, 20, 48, 48, R['red'][3]); [p.dot(48, y, W) for y in range(21, 48, 4)]; p.poly([(49, 20), (57, 22), (49, 26)], 'orange', .8); p.ball(48, 19, 2, 2, 'gold'); p.box(24, 54, 12, 4, 4, 'orange'); p.rect(23, 54, 14, 2, K); p.windows(26, 51, 2, 1, 5, 1, 3, 1)
+    p.trim()
     return p
 
 def Starlab():
@@ -214,6 +227,7 @@ def Starlab():
     p.ring(31, 25, 25, 13, 'white', 4, 0, 180, .95, .5)
     for a in range(12, 172, 12): p.dot(31 + 23.6 * math.cos(math.radians(a)), 25 + 11.8 * math.sin(math.radians(a)), R['blue'][3])
     p.rect(27, 2, 9, 8, 'blue', .6, .3); p.line(31, 10, 31, 18, R['grey'][4]); p.rect(27, 41, 9, 8, 'blue', .6, .3); p.line(31, 32, 31, 40, R['grey'][4])
+    p.trim(True)
     return p
 
 def TheInternet():
@@ -233,7 +247,7 @@ def ThePortal():
     return p
 
 def TheReprocessor():
-    p = new(); p.rect(0, 0, 60, 30, 'orange', .15, .6, 'y'); p.ball(14, 7, 16, 6, 'grey', lo=.1, hi=.6); p.ball(40, 5, 20, 7, 'grey', lo=.0, hi=.5); p.poly([(0, 47), (60, 44), (60, 56), (0, 56)], 'brown', .4, .1)
+    p = new(); [p.ball(x, y, a, b, 'grey', lo=.12, hi=.75) for x, y, a, b in ((47, 5, 11, 5), (36, 7, 10, 5), (24, 4, 9, 4), (12, 8, 7, 4), (38, 11, 6, 3), (51, 9, 8, 4))]; p.poly([(0, 56), (15, 41), (59, 41), (47, 56)], 'brown', .5, .2)
     p.box(3, 53, 36, 14, 14, 'grey', 'dark', front=(.35, .15), dark=(.1, 0), top=(.45, .3)); 
     for x, t in ((6, 12), (18, 8), (30, 14)): p.poly([(x, 40), (x + 2, t), (x + 7, t), (x + 9, 40)], 'grey', .55, .05); p.rect(x + 2, t, 5, 2, 'orange', .8)
     p.windows(6, 43, 8, 2, 4, 5, 2, 2, FIRE); p.ball(48, 38, 5, 5, 'dark', lo=.2); p.ball(47, 37, 2, 2, 'red', lo=.8)
@@ -244,10 +258,12 @@ def TheVessel():
     for a, b, c in ((12, 38, 7), (22, 41, 12), (33, 41, 9), (44, 38, 13)): p.path([(a, b), (a - 3, b + c // 2), (a + 1, b + c)], R['red'][3], 2)
     for x, y, r in ((14, 22, 4), (30, 25, 3), (43, 24, 4), (24, 33, 2), (38, 34, 2)): p.ball(x, y, r, r, 'gold', lo=.5); p.ball(x, y, r / 2.5, r / 1.5, 'dark')
     for x in range(8, 52, 6): p.line(x, 18 + abs(x - 30) // 6, x + 3, 12 + abs(x - 30) // 4, R['stone'][4])
+    p.trim(True)
     return p
 
 def InterstellarProbe():
     p = new(); stars(p); p.ball(24, 24, 18, 16, 'white', lo=.15); p.ball(22, 22, 13, 11, 'white', lo=.4, hi=.9); p.line(22, 22, 8, 10, R['grey'][4]); p.ball(8, 10, 2, 2, 'red', lo=.5); p.box(27, 42, 13, 10, 5, 'gold'); p.line(42, 34, 59, 26, R['grey'][4], 2); p.rect(53, 23, 6, 6, 'orange', .6); p.line(30, 43, 20, 54, R['grey'][3])
+    p.trim(True)
     return p
 
 ALL = {n: f for n, f in list(globals().items()) if callable(f) and n[0].isupper() and getattr(f, '__module__', '') == __name__ and n != 'ALL'}
