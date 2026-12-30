@@ -71,6 +71,7 @@ namespace CivOne.Screens.Reports
 			using (Palette cassette = CassetteTheme.CreatePalette())
 				p.MergePalette(cassette, 1, 17);
 			p.MergePalette(Portrait[0].Palette, 144);
+			Original.OriginalTheme.ReportPage(p, backgroundColour);
 			using IO.Bytemap? head = Minister is Advisor minister ? Original.OriginalPeople.Advisor(p, minister, 6, 26) : null;
 			Palette = p;
 

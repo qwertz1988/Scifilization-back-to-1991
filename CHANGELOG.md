@@ -90,6 +90,10 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Changed
 
+- With the 1991 graphics on, the last screens that still had Scifilization's look have the
+  original's: the spaceship is shown part by part in its dock, reports have their coloured pages,
+  messages from space appear among the stars, transport tubes are glass pipes, and the game starts
+  with its own title at once.
 - Saves, settings and art are kept in `%LOCALAPPDATA%\MyScifilization`, so this
   fork and the official game no longer share the folder `CivOne`. Copy old saves
   from `CivOne\saves` to `MyScifilization\saves` to go on with them.

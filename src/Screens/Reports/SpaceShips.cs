@@ -23,6 +23,7 @@ namespace CivOne.Screens.Reports
 	{
 		private readonly Player[] _civs;
 		private int _civIdx;
+		private readonly Original.OriginalSpaceship? _dock;
 		private bool _update = true;
 
 		// ── part counts ──────────────────────────────────────────────────────────
@@ -106,6 +107,26 @@ namespace CivOne.Screens.Reports
 			bool hasFuel = Game.Instance.Progress(pid).HasExoticFuel;
 			float flightYrs = Game.SpaceshipFlightYears(str, cmp, mod, hasFuel);
 			int score = Game.SpaceshipScore(mod, cmp);
+
+			if (_dock is not null)
+			{
+				var progress = Game.Instance.Progress(pid);
+				string[] lines =
+				{
+					"Structure:", $"{str} of {strNeeded}", "Components:", $"{cmp}", "Modules:", $"{mod}", "",
+					"Flight Time:", $"{flightYrs:F1} years", "Success:", $"{successPct}%", "Score:", $"+{score}", "",
+					launched ? "LAUNCHED" : canLaunch ? "READY" : "IN DOCK",
+					launched ? Common.YearString((ushort)progress.SpaceshipLaunchTurn) : canLaunch && p == Human ? "Enter: launch" : "",
+					// The arrival is set back to 0 once the ship has got there.
+					launched ? (progress.SpaceshipArrivalTurn > 0 ? "Arrival:" : "ARRIVED") : "",
+					launched && progress.SpaceshipArrivalTurn > 0 ? Common.YearString((ushort)progress.SpaceshipArrivalTurn) : "",
+					"Arrows: next",
+				};
+				_dock.Draw(this, Width, Height, pid, $"{p.TribeName} SpaceShip: {p.TribeName[0]}.S.S. {p.LeaderName}", lines, str,
+					BuiltOfType(cmp, 0, 2, 8), BuiltOfType(cmp, 1, 2, 8),
+					BuiltOfType(mod, 0, 3, 4), BuiltOfType(mod, 1, 3, 4), BuiltOfType(mod, 2, 3, 4));
+				return;
+			}
 
 			// ── layout constants ─────────────────────────────────────────────────
 			int W = Width, H = Height;
@@ -374,6 +395,7 @@ namespace CivOne.Screens.Reports
 			using Palette pal = (bg is not null) ? bg.Palette.Copy() : Common.DefaultPalette;
 			using (Palette cassette = CassetteTheme.CreatePalette())
 				pal.MergePalette(cassette, 1, 17);
+			_dock = Original.OriginalSpaceship.Open(pal);
 			Palette = pal;
 
 			this.Clear(0);

@@ -43,6 +43,46 @@ namespace CivOne.Original
 
 		public static Bytemap? LandBase() => HasTerrain ? Unit257(0, 64) : null;
 		public static Bytemap? OceanBase() => Cut(OriginalArt.Terrain, 0, 160);
+		// A glass pipe on grey footings, drawn for this fork: the tubes are Scifilization's.
+		internal static Bytemap Tube(Direction directions)
+		{
+			var output = new Bytemap(16, 16);
+			void Dot(int x, int y, byte colour) { if (x >= 0 && y >= 0 && x < 16 && y < 16) output[x, y] = OriginalPalette.Slot(colour); }
+
+			// Shadow and rim first, then the glass, then its shine, so that the arms run into each other.
+			for (int layer = 0; layer < 3; layer++)
+			foreach ((Direction way, int dx, int dy) in new[] { (North, 0, -1), (South, 0, 1), (West, -1, 0), (East, 1, 0),
+				(NorthEast, 1, -1), (NorthWest, -1, -1), (SouthEast, 1, 1), (SouthWest, -1, 1) })
+			{
+				if ((directions & way) == 0) continue;
+				for (int i = 0; i <= 8; i++)
+				{
+					int x = (dx < 0 ? 7 : 8) + dx * i, y = (dy < 0 ? 7 : 8) + dy * i;
+					bool footing = i == 5;
+					if (dx == 0 || dy == 0)
+					{
+						void Across(int offset, byte colour) { if (dx == 0) Dot(7 + offset, y, colour); else Dot(x, 7 + offset, colour); }
+						if (layer == 0) { Across(-1, 8); Across(2, 5); }
+						if (layer == 1) { Across(0, footing ? (byte)7 : (byte)11); Across(1, footing ? (byte)8 : (byte)3); }
+						if (layer == 2 && !footing) Across(0, i % 4 == 2 ? (byte)15 : (byte)11);
+					}
+					else
+					{
+						if (layer == 0) { Dot(x, y - 1, 8); Dot(x, y + 2, 5); }
+						if (layer == 1) { Dot(x, y, footing ? (byte)7 : (byte)11); Dot(x, y + 1, footing ? (byte)8 : (byte)3); }
+						if (layer == 2 && i % 4 == 2) Dot(x, y, 15);
+					}
+				}
+			}
+
+			// The station where the tubes meet.
+			string[] station = { ".5555.", "57F778", "5FBB38", "57BB38", "573388", ".5885." };
+			for (int y = 0; y < 6; y++)
+			for (int x = 0; x < 6; x++)
+				if (station[y][x] != '.') Dot(5 + x, 5 + y, System.Convert.ToByte(station[y][x].ToString(), 16));
+			return output;
+		}
+
 		public static Bytemap? River(Direction directions) => HasTerrain ? Unit257(((int)directions & 15) * 16, 80) : null;
 
 		// The four neighbours of the same terrain choose the picture.

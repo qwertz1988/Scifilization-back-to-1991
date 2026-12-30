@@ -31,6 +31,7 @@ namespace CivOne.Original
 			Scholars = "DISCOVR1.PIC",
 			Scientists = "DISCOVR2.PIC",
 			Arrival = "SPACEST.PIC",
+			Dock = "DOCKER.PIC",
 			Ruins = "ARCH.PIC",
 			KingTexts = "KING.TXT",
 			Difficulties = "DIFFS.PIC",

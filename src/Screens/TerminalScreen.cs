@@ -138,7 +138,9 @@ namespace CivOne.Screens
 			}
 
 			this.FillRectangle(0, 0, Width, Height, CassetteTheme.BG0);
-			this.DrawRectangle(2, 2, Width - 4, Height - 4, CassetteTheme.BORDER);
+			// Among the stars, as the 1991 game told its story.
+			if (Original.OriginalTheme.Active) Original.OriginalSpaceship.Stars(this, 0, Width, Height);
+			else this.DrawRectangle(2, 2, Width - 4, Height - 4, CassetteTheme.BORDER);
 
 			bool cursorVisible = !_complete && (_curTick / CURSOR_BLINK_HALF) % 2 == 0;
 

@@ -34,6 +34,18 @@ namespace CivOne.Original
 			for (int i = 0; i < _blue.Length; i++) palette[i + 1] = _blue[i];
 		}
 
+		// Each report has the page colour it had in 1991, darker so that the small text stays readable.
+		public static void ReportPage(Palette palette, byte original)
+		{
+			if (!Active) return;
+			Colour page = palette[OriginalPalette.Slot(original)];
+			Colour Shade(int percent) => new((byte)(page.R * percent / 100), (byte)(page.G * percent / 100), (byte)(page.B * percent / 100));
+			palette[CassetteTheme.BG0] = Shade(50);
+			palette[CassetteTheme.BG1] = Shade(65);
+			palette[CassetteTheme.BG2] = Shade(80);
+			palette[CassetteTheme.BG3] = Shade(32);
+		}
+
 		private const byte Stone = 255;   // the panel's pattern
 
 		// The original colour for each token on a grey panel.

@@ -215,8 +215,9 @@ namespace CivOne.Graphics.Sprites
 		// Same visual works on land and ocean — cyan reads against grass, sand, and dark blue water.
 		private static Bytemap GetTransportTube(Direction directions)
 		{
-			byte LINE = OriginalPalette.Active ? OriginalPalette.Slot(11) : (byte)11;
-			byte HUB  = OriginalPalette.Active ? OriginalPalette.Slot(15) : (byte)15;
+			if (OriginalPalette.Active) return OriginalSprites.Tube(directions);
+
+			const byte LINE = 11, HUB = 15;
 
 			Bytemap output = new Bytemap(16, 16);
 
