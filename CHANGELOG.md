@@ -11,7 +11,7 @@ Changes of this fork (branch `original-graphics`) against
   buildings and wonders, the people, and the walks for a founding, a riot, a celebration
   and a conquest. What the original had no picture for appears as its encyclopedia picture
   when it is built.
-- With those files, the title reads Werneburg's SCIFILIZATION in the letters of the 1991 logo, put
+- With those files, the title reads Retro Werneburg's SCIFILIZATION in the letters of the 1991 logo, put
   together while the game runs; the S and the F are drawn for it (tools/new_art/title.py).
 - With those files, the intro and title, new game, Customize World, discoveries, newspaper,
   nuclear blast, conquest and defeat are the screens of 1991. The intro plays at each start

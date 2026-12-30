@@ -17,7 +17,7 @@ namespace CivOne.Original
 		private const int Gap = 1;
 
 		// In the place, and in the letters, of the original's author.
-		private const string Author = "Werneburg's";
+		private const string Author = "Retro Werneburg's";
 		private const int AuthorFace = 4;
 
 		// The columns of the letters in CIVILIZATION.
