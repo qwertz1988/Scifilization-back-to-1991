@@ -34,6 +34,7 @@ namespace CivOne.Original
 			Ruins = "ARCH.PIC",
 			KingTexts = "KING.TXT",
 			Difficulties = "DIFFS.PIC",
+			PalaceHill = "CBACK.PIC",
 			Blast = "NUKE1.PIC";
 	}
 }

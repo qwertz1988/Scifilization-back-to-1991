@@ -2339,6 +2339,7 @@ namespace CivOne
 
 				GameTurn++;
 				{ long __s = TurnMetrics.Now; RecordScoreSnapshot(); TurnMetrics.AddScoreSnapshot(__s); }
+				OfferPalaceUpgrade();
 
 				// Per-turn timing: emit what the round cost, split by phase, then
 				// reset the counters for the next one. See TurnMetrics.

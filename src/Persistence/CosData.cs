@@ -57,6 +57,8 @@ namespace CivOne.Persistence
 		// Absent in saves from before the choice existed, which had both.
 		public bool? Aliens { get; set; }
 		public bool? NewAdvances { get; set; }
+		// Times earned, seven levels, seven styles, three gardens. Absent before there was a palace.
+		public int[]? Palace { get; set; }
 		public uint SETISignalTurn { get; set; }
 		public bool SETISignalReceived { get; set; }
 		public bool VisitorsArrived { get; set; }

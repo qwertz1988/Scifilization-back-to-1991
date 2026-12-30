@@ -329,6 +329,7 @@ namespace CivOne
 					MapRevealedNotified  = MapRevealedNotified,
 					Aliens                  = Aliens,
 					NewAdvances             = NewAdvances,
+					Palace                  = Palace.Save(),
 					SETISignalTurn          = SETISignalTurn,
 					SETISignalReceived      = SETISignalReceived,
 					VisitorsArrived         = VisitorsArrived,
@@ -664,6 +665,7 @@ namespace CivOne
 			MapRevealedNotified   = g.MapRevealedNotified;
 			Aliens                = g.Aliens ?? true;
 			NewAdvances           = g.NewAdvances ?? true;
+			Palace                = PalaceData.Load(g.Palace);
 			SETISignalTurn        = g.SETISignalTurn;
 			SETISignalReceived    = g.SETISignalReceived;
 			VisitorsArrived       = g.VisitorsArrived;

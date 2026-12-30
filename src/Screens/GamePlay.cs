@@ -134,6 +134,7 @@ namespace CivOne.Screens
 			_gameMenu.Items.Add("World Map (F10)").OnSelect((s, a) => Common.AddScreen(new WorldMap()));
 			_gameMenu.Items.Add("History Replay").OnSelect((s, a) => Common.AddScreen(new GameReplay()));
 			_gameMenu.Items.Add("Demographics").OnSelect((s, a) => Common.AddScreen(new Demographics()));
+			if (PalaceView.Available) _gameMenu.Items.Add("Palace").OnSelect((s, a) => Common.AddScreen(new PalaceView(Game.Palace, build: false)));
 			_gameMenu.Items.Add("Spaceships").OnSelect((s, a) => Common.AddScreen(new SpaceShips()));
 			
 			_menuX = 144;

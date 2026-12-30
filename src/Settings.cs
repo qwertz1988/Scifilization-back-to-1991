@@ -44,6 +44,7 @@ namespace CivOne
 		private bool _cursedWonders = true;
 		private bool _productionChangePenalty = false;
 		private bool _combatAnalysis = false;
+		private bool _palace = true;
 		private bool _originalGraphics = true, _aliens = true, _newAdvances = true;
 		private string _originalFolder = "";
 		private int _explosionSpeed = 1;
@@ -286,6 +287,18 @@ namespace CivOne
 			{
 				_newAdvances = value;
 				SetSetting("NewAdvances", _newAdvances ? "1" : "0");
+				Common.ReloadSettings = true;
+			}
+		}
+
+		// When on, the player adds to a palace as the score grows. It needs the 1991 pictures.
+		internal bool Palace
+		{
+			get => _palace;
+			set
+			{
+				_palace = value;
+				SetSetting("Palace", _palace ? "1" : "0");
 				Common.ReloadSettings = true;
 			}
 		}
@@ -572,6 +585,7 @@ namespace CivOne
 			GetSetting("CursedWonders", ref _cursedWonders);
 			GetSetting("ProductionChangePenalty", ref _productionChangePenalty);
 			GetSetting("CombatAnalysis", ref _combatAnalysis);
+			GetSetting("Palace", ref _palace);
 			GetSetting("OriginalFolder", ref _originalFolder);
 			// On until switched off: the bool overload of GetSetting reads "never set" as off.
 			_originalGraphics = GetSetting("OriginalGraphics") != "0";
