@@ -99,7 +99,7 @@ def main():
     y = 60 + 210 * rows
     d.text((20, y), 'For comparison, original units', (0, 0, 0), font)
     im = grass(290, 20)
-    for i, n in enumerate((0, 1, 2, 3, 4, 6, 9, 11, 12, 14, 15, 16, 17, 18, 21, 26, 27)): put(im, (1 + i * 17, 2), original(n), i % 5)
+    for i, n in enumerate((0, 1, 2, 3, 4, 6, 9, 11, 12, 14, 15, 16, 17, 18, 25, 26, 27)): put(im, (1 + i * 17, 2), original(n), i % 5)
     out.paste(im.resize((1450, 100), 0), (20, y + 30))
     out.save(sys.argv[2])
 

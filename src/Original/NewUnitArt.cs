@@ -114,11 +114,11 @@ namespace CivOne.Original
 			[UnitType.CruiseMissile] = new[]
 			{
 				".............",
-				".......KK....",
-				".WgggggggKK..",
-				"RRWWWWWWWKYrY",
-				".WgggggggKK..",
-				"....dd.KK....",
+				".WW..........",
+				"..WgKggggBgg.",
+				"YrWWgWWWWTWWg",
+				"..gdKddddBdd.",
+				".gg..........",
 				".............",
 			},
 			[UnitType.FusionInf] = new[]
