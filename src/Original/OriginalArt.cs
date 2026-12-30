@@ -83,6 +83,8 @@ namespace CivOne.Original
 			CivOne.Graphics.Resources.Instance.ClearTextCache();
 		}
 
+		public static byte[]? Bytes(string name) => Read(name, file => file);
+
 		private static T? Read<T>(string name, Func<byte[], T?> decode) where T : class
 		{
 			string folder = Settings.Instance.OriginalFolder;

@@ -26,6 +26,14 @@ namespace CivOne.Tests
 		}
 	}
 
+	public sealed class OriginalFilesTheoryAttribute : TheoryAttribute
+	{
+		public OriginalFilesTheoryAttribute()
+		{
+			if (!Directory.Exists(OriginalFilesFactAttribute.Folder)) Skip = "no copy of the 1991 game here";
+		}
+	}
+
 	public class OriginalArtTests
 	{
 		private static byte[] Chunk(string id, IEnumerable<byte> body)

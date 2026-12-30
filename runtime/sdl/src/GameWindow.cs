@@ -55,6 +55,7 @@ namespace CivOne
 			Size canvas = SetCanvasSize();
 			if (canvas != Runtime.CanvasSize)
 				Runtime.CanvasSize = canvas;
+			PlayMusic(_runtime.Music);
 			if (_runtime.SignalQuit) StopRunning();
 		}
 

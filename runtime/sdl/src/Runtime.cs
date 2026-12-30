@@ -81,6 +81,8 @@ namespace CivOne
 		{
 			set => SetWindowTitle?.Invoke(value);
 		}
+		internal IMusic Music { get; private set; }
+		IMusic IRuntime.Music { set => Music = value; }
 		void IRuntime.Quit() => SignalQuit = true;
 
 		private const string DefaultsPrefix = "CivOne.Resources.defaults.";

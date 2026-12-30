@@ -35,6 +35,7 @@ namespace CivOne.Original
 			KingTexts = "KING.TXT",
 			Difficulties = "DIFFS.PIC",
 			PalaceHill = "CBACK.PIC",
+			AdLibDriver = "ASOUND.CVL",
 			Blast = "NUKE1.PIC";
 	}
 }

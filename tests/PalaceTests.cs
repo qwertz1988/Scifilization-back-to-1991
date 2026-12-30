@@ -204,6 +204,63 @@ namespace CivOne.Tests
 			Assert.Equal(1, g.Palace.Earned);
 		}
 
+		// In the tall side bar the tiny palace has a strip of its own; at 200 lines it stands
+		// where the government was. The panels fill the column either way.
+		[OriginalFilesTheory]
+		[InlineData(192, 50)]
+		[InlineData(352, 67)]
+		public void TheSideBarShowsItSmall(int height, int panel)
+		{
+			OriginalArt.Reload();
+			using Palette palette = Common.DefaultPalette;
+			using (Palette theme = CassetteTheme.CreatePalette()) palette.MergePalette(theme, 1, 17);
+			var bar = new CivOne.Screens.GamePlayPanels.SideBar(palette);
+			bar.Resize(height);
+			int Panel(string name) => ((Picture)bar.GetType().GetField(name, Any)!.GetValue(bar)!).Height;
+			void Shot(string name)
+			{
+				bar.Update(0);
+				if (Environment.GetEnvironmentVariable("CIVONE_RENDER") is not string folder || folder == "") return;
+				using FileStream f = File.Create(Path.Combine(folder, $"palace_bar{height}_{name}.ppm"));
+				f.Write(System.Text.Encoding.ASCII.GetBytes($"P6 80 {height} 255\n"));
+				f.Write(bar.Bitmap.ToByteArray().SelectMany(i => new[] { bar.Palette[i].R, bar.Palette[i].G, bar.Palette[i].B }).ToArray());
+			}
+			Shot("none");
+			byte[] before = bar.Bitmap.ToByteArray();
+			Assert.Equal(50, Panel("_demographics"));
+			PalaceData palace = Game.Instance.Palace;
+			foreach (int i in new[] { 3, 2, 4 }) palace.Build(i, i % 3);
+			Shot("three");
+			// The castle's grey stone, in the colour of the 1991 palette.
+			Assert.Contains(OriginalPalette.Slot(7), OriginalPalace.Tiny(palace)!.Bitmap.ToByteArray());
+			Assert.NotEqual(before, bar.Bitmap.ToByteArray());
+			for (int l = 0; l < 4; l++) foreach (int i in new[] { 3, 2, 4, 1, 5, 0, 6 }) palace.Build(i, l < 2 ? 0 : i % 3);
+			Shot("full");
+			Assert.Equal((panel, height - 11 - 50 - panel), (Panel("_demographics"), Panel("_gameInfo")));
+			Settings.Instance.Palace = false;
+			Shot("off");
+			Assert.Equal(50, Panel("_demographics"));
+		}
+
+		[OriginalFilesFact]
+		public void TheNationsTunePlaysWhileItIsOpen()
+		{
+			var runtime = (TestRuntime)RuntimeHandler.Runtime;
+			void Watch(bool music)
+			{
+				Settings.Instance.PalaceMusic = music;
+				var screen = new PalaceView(Game.Instance.Palace, build: false);
+				Assert.Null(runtime.Music);
+				Common.AddScreen(screen);
+				screen.Update(0);
+				Assert.Equal(music, runtime.Music is not null);
+				screen.KeyDown(new KeyboardEventArgs(Key.Enter, KeyModifier.None));
+				Assert.Null(runtime.Music);
+			}
+			try { Watch(true); Watch(false); }
+			finally { Settings.Instance.PalaceMusic = true; }
+		}
+
 		[Fact]
 		public void ItIsSavedAndADamagedOneStartsAgain()
 		{

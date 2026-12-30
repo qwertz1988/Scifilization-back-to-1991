@@ -130,6 +130,10 @@ namespace CivOne
 		[DllImport(DLL_SDL, CallingConvention = CallingConvention.Cdecl)]
 		private static extern int SDL_OpenAudio(ref SDL_AudioSpec desired, out SDL_AudioSpec obtained);
 
+		// Without the second specification SDL converts to what the sound card wants.
+		[DllImport(DLL_SDL, CallingConvention = CallingConvention.Cdecl)]
+		private static extern int SDL_OpenAudio(ref SDL_AudioSpec desired, IntPtr obtained);
+
 		[DllImportAttribute(DLL_SDL, CallingConvention = CallingConvention.Cdecl)]
 		private static extern int SDL_QueueAudio(uint deviceId, IntPtr data, uint length);
 

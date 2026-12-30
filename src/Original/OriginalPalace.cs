@@ -50,6 +50,27 @@ namespace CivOne.Original
 
 		internal static bool Available => OriginalTheme.Active && All().All(p => p is not null);
 
+		internal const int TinyWidth = 63, TinyHeight = 15;
+
+		// The palace above the population in the side bar; null until the first section stands.
+		internal static Picture? Tiny(PalaceData palace)
+		{
+			if (!OriginalTheme.Active || OriginalArt.Picture(OriginalArt.Units) is not OriginalPicture sheet) return null;
+			if (Enumerable.Range(0, PalaceData.Sections).All(i => palace.Level(i) == 0)) return null;
+			var tiny = new Picture(TinyWidth, TinyHeight);
+			for (int i = 1; i <= PalaceData.Sections; i++)
+			{
+				int level = LevelOf(palace, i);
+				if (level <= 0) continue;
+				int part = i == 4 ? 2 : i < 4 ? (LevelOf(palace, i - 1) == -1 ? 0 : 1) : LevelOf(palace, i + 1) == -1 ? 4 : 3;
+				using Bytemap piece = sheet.Slice(160 + ((level - 1) * 5 + part) * 7, palace.Style(i - 1) * 16, 7, TinyHeight);
+				for (int y = 0; y < TinyHeight; y++)
+				for (int x = 0; x < 7; x++)
+					if (piece[x, y] != 0) tiny.Bitmap[i * 7 + x, y] = OriginalPalette.Slot(piece[x, y]);
+			}
+			return tiny;
+		}
+
 		private OriginalPalace(OriginalStage stage, PalaceData palace)
 		{
 			_stage = stage;
@@ -60,10 +81,12 @@ namespace CivOne.Original
 		internal static OriginalPalace? Open(Palette palette, PalaceData palace) =>
 			OriginalStage.Open(palette, true, All()) is OriginalStage stage ? new OriginalPalace(stage, palace) : null;
 
-		private int Level(int i)
+		private int Level(int i) => LevelOf(_palace, i);
+
+		private static int LevelOf(PalaceData palace, int i)
 		{
 			if (i < 1 || i > 7) return -1;
-			int level = _palace.Level(i - 1);
+			int level = palace.Level(i - 1);
 			return level == 0 && (i < 3 || i > 5) ? -1 : level;
 		}
 		private int Style(int i) => i < 1 || i > 7 ? 0 : _palace.Style(i - 1);

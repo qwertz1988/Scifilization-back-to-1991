@@ -31,6 +31,7 @@ namespace CivOne
 		internal int Style(int section) => _styles[section];   // 0 medieval, 1 classical, 2 islamic
 		internal int Garden(int garden) => _gardens[garden];
 
+		internal bool HasSection => _levels.Any(l => l > 0);
 		internal bool Complete => _levels.All(l => l == TopLevel) && _gardens.All(g => g == TopGarden);
 
 		// One more section or garden for each step, and each step dearer than the one before.

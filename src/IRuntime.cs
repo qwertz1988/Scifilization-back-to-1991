@@ -35,6 +35,8 @@ namespace CivOne
 		void Log(string text, params object[] parameters);
 		string BrowseFolder(string caption = "");
 		string WindowTitle { set; }
+		// The tune to play; null stops it.
+		IMusic? Music { set; }
 		void Quit();
 	}
 }

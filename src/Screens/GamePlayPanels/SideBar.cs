@@ -26,8 +26,8 @@ namespace CivOne.Screens.GamePlayPanels
 	{
 		private bool _update = true;
 
-		private readonly Picture _miniMap, _demographics;
-		private Picture _gameInfo;
+		private readonly Picture _miniMap;
+		private Picture _demographics, _gameInfo;
 		
 		// The game's name above the minimap. "SCIFILIZATION" measures 60x7 in the built-in
 		// font (67x9 in the DOS FONTS.CV it was laid out for), so it fits the 80-pixel column.
@@ -36,6 +36,23 @@ namespace CivOne.Screens.GamePlayPanels
 		// The population, year, treasury and score lines, one blank pixel row between each (the
 		// user, Nov 2026), in a panel grown by the 3 pixels that took from the unit panel below.
 		private const int DemographicsH = 50;
+
+		// The tiny palace of 1991 stands above the population. A tall side bar grows a strip for
+		// it; the 200-line one has no room to spare, so there it takes the government's place.
+		private const int PalaceRow = 17, RoomyHeight = 240;
+		private bool _hasPalace;
+		private bool PalaceStrip => _hasPalace && Bitmap.Height >= RoomyHeight;
+		private int DemoHeight => DemographicsH + (PalaceStrip ? PalaceRow : 0);
+
+		private void Arrange()
+		{
+			_hasPalace = PalaceView.Available && Game.Palace.HasSection;
+			if (_demographics.Height == DemoHeight) return;
+			_demographics.Dispose();
+			_gameInfo.Dispose();
+			_demographics = new Picture(80, DemoHeight, Palette);
+			_gameInfo = new Picture(80, Bitmap.Height - TitleH - 50 - DemoHeight, Palette);
+		}
 		internal const int DemoTop = 15, DemoRow = 9;
 		internal const string Title = "SCIFILIZATION";
 
@@ -98,15 +115,20 @@ namespace CivOne.Screens.GamePlayPanels
 
 		private void DrawDemographics()
 		{
-			_demographics
-				.FillRectangle(0, 0, 80, DemographicsH, CassetteTheme.BG1)
-				.FillRectangle(0, DemographicsH - 1, 80, 1, CassetteTheme.BORDER)
-				.FillRectangle(3, 2, 74, 11, CassetteTheme.BG3)
-				.FillRectangle(3, 13, 74, 1, CassetteTheme.BORDER)
-				.AddScanlines();
+			int top = PalaceStrip ? PalaceRow : 0, DemoTop = SideBar.DemoTop + top;
+			bool government = !_hasPalace || PalaceStrip;
+			_demographics.FillRectangle(0, 0, 80, DemoHeight, CassetteTheme.BG1).FillRectangle(0, DemoHeight - 1, 80, 1, CassetteTheme.BORDER);
+			if (government) _demographics.FillRectangle(3, top + 2, 74, 11, CassetteTheme.BG3).FillRectangle(3, top + 13, 74, 1, CassetteTheme.BORDER);
+			_demographics.AddScanlines();
 
 			string govName = Human.Government?.Name ?? "";
-			_demographics.DrawText(govName.ToUpper(), 0, CassetteTheme.PHOS, 39, 4, TextAlign.Center);
+			if (government) _demographics.DrawText(govName.ToUpper(), 0, CassetteTheme.PHOS, 39, top + 4, TextAlign.Center);
+			if (_hasPalace && OriginalPalace.Tiny(Game.Palace) is Picture palace)
+			{
+				// Sky and grass, or the grey castle is lost on the grey panel.
+				_demographics.FillRectangle(3, 0, 74, 15, OriginalPalette.Slot(9)).FillRectangle(3, 14, 74, 1, OriginalPalette.Slot(2));
+				_demographics.AddLayer(palace, 8, 0, dispose: true);
+			}
 
 			if (Human.Population > 0)
 			{
@@ -484,6 +506,7 @@ namespace CivOne.Screens.GamePlayPanels
 				if (!(Common.TopScreen is GamePlay))
 					gameTick = 0;
 
+				Arrange();
 				DrawMiniMap(gameTick);
 				DrawDemographics();
 				DrawGameInfo(gameTick);
@@ -493,7 +516,7 @@ namespace CivOne.Screens.GamePlayPanels
 				DrawTitle();
 				this.AddLayer(_miniMap, 0, TitleH)
 					.AddLayer(_demographics, 0, TitleH + 50)
-					.AddLayer(_gameInfo, 0, TitleH + 50 + DemographicsH);
+					.AddLayer(_gameInfo, 0, TitleH + 50 + DemoHeight);
 				DrawGrey();
 
 				_update = false;
@@ -540,7 +563,9 @@ namespace CivOne.Screens.GamePlayPanels
 		{
 			Bitmap = new Bytemap(80, height);
 			_gameInfo?.Dispose();
-			_gameInfo = new Picture(80, height - TitleH - 50 - DemographicsH, Palette);
+			_demographics.Dispose();
+			_demographics = new Picture(80, DemoHeight, Palette);
+			_gameInfo = new Picture(80, height - TitleH - 50 - DemoHeight, Palette);
 			_update = true;
 		}
 
