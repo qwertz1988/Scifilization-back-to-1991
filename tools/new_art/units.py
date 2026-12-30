@@ -1,6 +1,6 @@
 """Portraits of Scifilization's own units for the Civilopedia, 128x60 on a torn patch of sky."""
 from paint import *
-from inventions import mist, tree
+from scenery import mist, tree
 
 def new(c='ice', t0=1., t1=.45, ground=None):
     p = Paint(128, 60); mist(p, 0, 0, 128, 60, c, t0, t1)

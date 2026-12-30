@@ -1,6 +1,6 @@
 """Landscapes for the Civilopedia, 106x84 like the originals'."""
 from paint import *
-from inventions import tree
+from scenery import tree
 def new():
     p = Paint(106, 84); p.rect(0, 0, 106, 40, 'ice', .35, 1.05, 'y'); return p
 def hill(p, cx, top, half, c, lo, hi, base=84):
