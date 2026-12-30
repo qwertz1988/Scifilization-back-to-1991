@@ -16,6 +16,10 @@ namespace CivOne.Original
 		private const int Top = 81, Height = 57;   // the rows of the letters
 		private const int Gap = 1;
 
+		// In the place, and in the letters, of the original's author.
+		private const string Author = "Werneburg's";
+		private const int AuthorFace = 4;
+
 		// The columns of the letters in CIVILIZATION.
 		private static readonly Dictionary<char, (int Left, int Right)> _letters = new()
 		{
@@ -23,7 +27,7 @@ namespace CivOne.Original
 			['A'] = (171, 198), ['T'] = (195, 224), ['O'] = (242, 269), ['N'] = (272, 299),
 		};
 
-		public static OriginalPicture? Scifilization(OriginalPicture? logo, string authors = "", int face = 1)
+		public static OriginalPicture? Scifilization(OriginalPicture? logo, string authors = Author)
 		{
 			if (logo is null || logo.Width < 320 || logo.Height < Top + Height) return logo;
 
@@ -43,7 +47,7 @@ namespace CivOne.Original
 			}
 			foreach (int y in new[] { 74, 76, 77 })
 				for (int i = 0; i < width; i++) pixels[y * 320 + left + i] = Shade(logo, left + i, y, left, width);
-			if (authors.Length > 0 && OriginalArt.Fonts is OriginalFont[] fonts) Sign(logo, pixels, authors, fonts[face], left, width);
+			if (authors.Length > 0 && OriginalArt.Fonts is OriginalFont[] fonts) Sign(logo, pixels, authors, fonts[AuthorFace], left, width);
 			return new OriginalPicture(320, logo.Height, pixels, logo.Colours);
 		}
 
@@ -54,7 +58,7 @@ namespace CivOne.Original
 			int x = 0;
 			foreach (char c in authors) { using IO.Bytemap letter = font.GetLetter(c, 1); line.AddLayer(letter, x, 0); x += letter.Width + 1; }
 			if (x > width - 12) return;   // no room
-			int start = (320 - x) / 2, top = 76 - font.FontHeight + 2;
+			int start = (320 - x) / 2, top = 80 - font.FontHeight;
 			for (int y = 74; y <= 77; y++) for (int i = Math.Max(0, start - 5); i < Math.Min(320, start + x + 4); i++) pixels[y * 320 + i] = 0;
 			for (int y = 0; y < font.FontHeight; y++)
 			for (int i = 0; i < Math.Min(x, 320 - Math.Max(0, start)); i++)

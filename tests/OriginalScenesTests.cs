@@ -382,29 +382,21 @@ namespace CivOne.Tests
 		}
 
 		[OriginalFilesFact]
-		public void TheAuthorsMayStandAboveTheTitle()
-		{
-			string[] lines = { "Michael Werneburg's", "Werneburg & Friends'", "Wouters, Werneburg & Friends'", "Friends'" };
-			for (int face = 0; face < OriginalArt.Fonts!.Length; face++)
-			for (int i = 0; i < lines.Length; i++)
-			{
-				OriginalPicture title = OriginalTitle.Scifilization(OriginalArt.Picture("LOGO.PIC"), lines[i], face)!;
-				if (face == 1 && i == 0) Assert.Contains(Enumerable.Range(0, 320), x => title[x, 73] != 0 || title[x, 72] != 0);
-				Assert.False(Enumerable.Range(0, 320).Any(x => title[x, 81] != 0));
-				if (Environment.GetEnvironmentVariable("CIVONE_RENDER") is not string folder) continue;
-				using var output = new BinaryWriter(File.Create(Path.Combine(folder, $"by{face}_{i}.ppm")));
-				output.Write(System.Text.Encoding.ASCII.GetBytes("P6 320 100 255\n"));
-				for (int p = 0; p < 32000; p++) { Colour c = title.Colours[title[p % 320, 50 + p / 320]]; output.Write(new[] { c.R, c.G, c.B }); }
-			}
-		}
-
-		[OriginalFilesFact]
-		public void TheTitleHasTheNewNameAndNothingElse()
+		public void TheTitleHasTheNewNameAndItsAuthor()
 		{
 			OriginalPicture logo = OriginalArt.Picture("LOGO.PIC")!, title = OriginalTitle.Scifilization(logo)!;
 			bool Ink(int x, int y) => title[x, y] != 0;
 			int[] rows = Enumerable.Range(0, title.Height).Where(y => Enumerable.Range(0, 320).Any(x => Ink(x, y))).ToArray();
-			Assert.Equal(74, rows.First());    // the rule; "Sid Meier's" began at 64
+			Assert.InRange(rows.First(), 62, 68);    // "Sid Meier's" began at 64
+			// The name stands in the middle, in a gap of the rule.
+			int[] name = Enumerable.Range(0, 320).Where(x => Ink(x, 70) || Ink(x, 72)).ToArray();
+			Assert.InRange(name.First() + name.Last(), 312, 328);
+			Assert.False(Ink(name.First() - 3, 76) || Ink(name.Last() + 3, 76));
+			Assert.True(Ink(20, 76) && Ink(300, 76));
+			Assert.Equal(74, Enumerable.Range(0, 82).First(y => Ink(20, y)));
+			// Without a name, only the rule.
+			OriginalPicture plain = OriginalTitle.Scifilization(logo, "")!;
+			Assert.False(Enumerable.Range(0, 320 * 74).Any(i => plain[i % 320, i / 320] != 0));
 			Assert.True(rows.Last() <= 137);
 			Assert.False(Ink(0, 100) || Ink(319, 100));
 			Assert.Equal(logo.Colours, title.Colours);
