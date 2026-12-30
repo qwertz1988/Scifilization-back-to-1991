@@ -168,7 +168,8 @@ namespace CivOne.Tests
 		public void EveryUnitWithArtInTheOriginalStyleIsInOriginalColours()
 		{
 			UnitType[] drawn = { UnitType.Explorer, UnitType.Longboat, UnitType.Dirigible, UnitType.HoverTank, UnitType.HengeGuardian,
-				UnitType.Leviathan, UnitType.CruiseMissile, UnitType.FusionInf, UnitType.HydroEngineer };   // NewUnitArt
+				UnitType.Leviathan, UnitType.CruiseMissile, UnitType.FusionInf, UnitType.HydroEngineer,
+				UnitType.Gozira, UnitType.Harvester, UnitType.ReaperDrone };   // NewUnitArt
 			for (int id = 0; id <= 40; id++)
 			{
 				byte[] pixels = Unit.Base((UnitType)id, 1).Bitmap.ToByteArray();

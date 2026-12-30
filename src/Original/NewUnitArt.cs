@@ -151,6 +151,52 @@ namespace CivOne.Original
 				"..KKKKKKKKK..",
 				"TTBBBBBBBBBTT",
 			},
+			[UnitType.Gozira] = new[]
+			{
+				"....KKKK.....",
+				"...KGGGGK.W..",
+				"..KGYGGGGKW..",
+				".KGGGGGGGGKW.",
+				".KKKKRGGGGKW.",
+				"..WRRRGGGGKWW",
+				".KKKKGGGGGGKW",
+				"...KLLGGGGGKW",
+				"KKKKLLGGGGGGK",
+				"KGGGLLGGGGGGK",
+				"KKKLLLGGGGGGK",
+				"cWcLLLGGGGGWc",
+				"BBWWcBBWWWcBB",
+			},
+			[UnitType.Harvester] = new[]
+			{
+				".............",
+				".....ggg.....",
+				"....gWnng....",
+				"....gnnng....",
+				"..ddddddddd..",
+				".dgYgYgYgYgd.",
+				"..KKKKKKKKK..",
+				"....K.n.K....",
+				"......n......",
+				".....nnn.....",
+				".....ncn.....",
+				"....nncnn....",
+				"bbbTBBBBBTbbb",
+			},
+			[UnitType.ReaperDrone] = new[]
+			{
+				".............",
+				"..........KK.",
+				".........KdK.",
+				"..KKKK..KdK..",
+				".KggggKKddKKK",
+				"KgWggggggggdY",
+				"KcggggddddddK",
+				".KKKKKKKKKKK.",
+				"...KRK.K.....",
+				"...KRK.......",
+				".............",
+			},
 		};
 
 		public static bool Has(UnitType type) => Drawings.ContainsKey(type);

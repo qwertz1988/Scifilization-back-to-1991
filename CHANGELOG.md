@@ -31,10 +31,9 @@ Changes of this fork (branch `original-graphics`) against
   pictures of advances, units, buildings and terrain and the original stories. What a
   thing does follows in Scifilization's words, because its rules differ. A discovered
   advance shows its page too. The Marketplace has its small picture in the city screen.
-- With those files, Explorer, Longboat, Dirigible, Hover Tank, Guardian, Leviathan,
-  Cruise Missile, Fusion Infantry and Hydro Engineer have new drawings in
-  the style of 1991 (src/Original/NewUnitArt.cs). tools/unit_art holds the versions to
-  choose from, also for the units that still have Scifilization's art.
+- With those files, all units that Scifilization added have new drawings in the style
+  of 1991 (src/Original/NewUnitArt.cs); the Sea Caravan has the original Sail. The
+  versions they were chosen from are in tools/unit_art.
 - With those files, a destroyed unit shows the original explosion.
 - "Explosions" in the in-game options sets how long an explosion lasts: Fast,
   Normal, Slow or Very Slow. Unit moves are not affected.
