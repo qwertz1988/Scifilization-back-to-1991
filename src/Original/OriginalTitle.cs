@@ -17,7 +17,7 @@ namespace CivOne.Original
 		private const int Gap = 1;
 
 		// In the place, and in the letters, of the original's author.
-		private const string Author = "Retro Werneburg's";
+		private const string Author = "Back to 1991 - Werneburg's";
 		private const int AuthorFace = 4;
 
 		// The columns of the letters in CIVILIZATION.
@@ -56,9 +56,30 @@ namespace CivOne.Original
 		{
 			using var line = new IO.Bytemap(320, font.FontHeight);
 			int x = 0;
-			foreach (char c in authors) { using IO.Bytemap letter = font.GetLetter(c, 1); line.AddLayer(letter, x, 0); x += letter.Width + 1; }
+			int top = 80 - font.FontHeight;
+			foreach (char c in authors)
+			{
+				if (c == '-')   // an ornament in this font
+				{
+					for (int i = 0; i < 9; i++) line[x + i, 71 - top] = line[x + i, 72 - top] = 1;
+					x += 10;
+					continue;
+				}
+				using IO.Bytemap letter = font.GetLetter(c, 1);
+				int first = 0, last = letter.Width - 1;
+				if (char.IsDigit(c))   // all are as wide as the widest
+				{
+					bool Empty(int column) => Enumerable.Range(0, letter.Height).All(y => letter[column, y] == 0);
+					while (first < last && Empty(first)) first++;
+					while (last > first && Empty(last)) last--;
+				}
+				for (int i = first; i <= last; i++)
+				for (int y = 0; y < letter.Height; y++)
+					if (letter[i, y] != 0) line[x + i - first, y] = 1;
+				x += last - first + 2;
+			}
 			if (x > width - 12) return;   // no room
-			int start = (320 - x) / 2, top = 80 - font.FontHeight;
+			int start = (320 - x) / 2;
 			for (int y = 74; y <= 77; y++) for (int i = Math.Max(0, start - 5); i < Math.Min(320, start + x + 4); i++) pixels[y * 320 + i] = 0;
 			for (int y = 0; y < font.FontHeight; y++)
 			for (int i = 0; i < Math.Min(x, 320 - Math.Max(0, start)); i++)
