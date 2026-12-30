@@ -152,12 +152,17 @@ namespace CivOne
 		
 		internal static void SetRandomSeed(short seed) => Random = new Random(seed);
 		
-		internal static void AddScreen(IScreen screen) => _screens.Add(screen);
+		internal static void AddScreen(IScreen screen)
+		{
+			_screens.Add(screen);
+			Original.OriginalTunes.Opened(screen);
+		}
 		
 		internal static void DestroyScreen(IScreen screen)
 		{
 			screen.Dispose();
 			_screens.Remove(screen);
+			Original.OriginalTunes.Closed(screen);
 		}
 		
 		internal static bool HasScreenType<T>() where T : IScreen => _screens.Any(x => x is T);

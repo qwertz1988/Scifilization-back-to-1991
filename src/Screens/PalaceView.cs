@@ -112,7 +112,6 @@ namespace CivOne.Screens
 			if (Width != _width || Height != _height) (_update, _width, _height) = (true, Width, Height);
 			if (!_update) return false;
 			_update = false;
-			StartMusic();
 
 			using var picture = new Picture(320, 200, Palette);
 			picture.AddLayer(_now!);
@@ -190,26 +189,10 @@ namespace CivOne.Screens
 			return true;
 		}
 
-		// The first picture starts the tune, not the constructor: the screen may wait in the queue.
-		private bool _playing;
-
-		private void StartMusic()
-		{
-			if (_playing) return;
-			_playing = true;
-			if (Settings.PalaceMusic) RuntimeHandler.Runtime.Music = OriginalMusic.ForNation(Human.Civilization.Name);
-		}
-
-		public override void Dispose()
-		{
-			if (_playing) RuntimeHandler.Runtime.Music = null;
-			_playing = false;
-			base.Dispose();
-		}
-
 		public PalaceView(PalaceData palace, bool build) : base(MouseCursor.Pointer)
 		{
 			_palace = palace;
+			Tune = OriginalTunes.Long(Human);
 			_stage = build ? Stage.Message : Stage.View;
 			using Palette palette = Common.DefaultPalette;
 			using (Palette theme = CassetteTheme.CreatePalette()) palette.MergePalette(theme, 1, 17);

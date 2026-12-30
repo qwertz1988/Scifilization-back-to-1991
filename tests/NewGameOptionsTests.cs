@@ -42,7 +42,7 @@ namespace CivOne.Tests
 		{
 			var fresh = (Settings)Activator.CreateInstance(typeof(Settings), true)!;
 			Assert.Equal((true, true, true), (fresh.OriginalGraphics, fresh.Aliens, fresh.NewAdvances));
-			Assert.Equal((true, true, false), (fresh.Palace, fresh.PalaceMusic, fresh.CombatAnalysis));
+			Assert.Equal((true, true, true), (fresh.Palace, fresh.Music, fresh.CombatAnalysis));
 		}
 
 		private static void KnowsAll(Player p)

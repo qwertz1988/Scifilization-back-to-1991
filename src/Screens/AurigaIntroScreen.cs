@@ -140,6 +140,7 @@ namespace CivOne.Screens
 		internal AurigaIntroScreen()
 		{
 			_lines = Lines;
+			Tune = Original.OriginalTunes.Evolution;
 			InitTypewriter();
 		}
 	}

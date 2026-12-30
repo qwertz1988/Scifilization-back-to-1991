@@ -141,6 +141,9 @@ namespace CivOne
 		private static extern void SDL_PauseAudio(int pauseOn);
 
 		[DllImport(DLL_SDL, CallingConvention = CallingConvention.Cdecl)]
+		private static extern void SDL_ClearQueuedAudio(uint device);
+
+		[DllImport(DLL_SDL, CallingConvention = CallingConvention.Cdecl)]
 		private static extern void SDL_CloseAudio();
 	}
 }

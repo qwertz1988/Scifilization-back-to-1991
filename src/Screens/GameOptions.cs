@@ -153,7 +153,7 @@ namespace CivOne.Screens
 				(() => $"Explosions: {Settings.ExplosionSpeedName}", () => true, () => Settings.ExplosionSpeed++),
 				(() => "Combat Analysis",   () => Settings.CombatAnalysis, () => { Settings.CombatAnalysis = !Settings.CombatAnalysis; }),
 				(() => "Palace",            () => Settings.Palace, () => { Settings.Palace = !Settings.Palace; }),
-				(() => "Palace Music",      () => Settings.PalaceMusic, () => { Settings.PalaceMusic = !Settings.PalaceMusic; }),
+				(() => "Music and Sound",   () => Settings.Music, () => { Settings.Music = !Settings.Music; if (!Settings.Music) Original.OriginalTunes.Stop(); }),
 				(() => "Enemy Moves",       () => Game.EnemyMoves,      () => { Game.EnemyMoves      = !Game.EnemyMoves;      }),
 				(() => "Civipedia Text",  () => Game.CivilopediaText, () => { Game.CivilopediaText = !Game.CivilopediaText; }),
 				(() => "Circuses",          () => Game.Circuses,        () => { Game.Circuses        = !Game.Circuses;        }),

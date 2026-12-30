@@ -240,7 +240,7 @@ namespace CivOne
 
 			public void Dispose()
 			{
-				PlayMusic(null);
+				StopAudio();
 				SDL_DestroyRenderer(_renderer);
 				SDL_DestroyWindow(_handle);
 				SDL_Quit();

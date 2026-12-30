@@ -35,7 +35,7 @@ namespace CivOne.Tests
 		{
 			foreach (IScreen screen in Common.Screens.ToArray()) Common.DestroyScreen(screen);
 			Sim.ClearTasks();
-			Settings.Instance.CombatAnalysis = false;
+			Settings.Instance.CombatAnalysis = true;
 			Settings.Instance.OriginalFolder = "";
 			Canvas(320, 200);
 		}

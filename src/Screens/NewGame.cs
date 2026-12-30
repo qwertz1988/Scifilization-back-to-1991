@@ -386,6 +386,7 @@ namespace CivOne.Screens
 				this.DrawText("[ CLICK OR PRESS ANY KEY TO CONTINUE ]", 0, 6, OffsetX + 160, OffsetY + 192, TextAlign.Center);
 
 				_showIntroText = true;
+				OriginalTunes.Play(OriginalTunes.Long(Human), this);
 				return true;
 			}
 			else if (HandleScreenFadeOut())

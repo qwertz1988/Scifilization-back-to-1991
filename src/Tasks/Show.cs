@@ -190,7 +190,8 @@ namespace CivOne.Tasks
 
 		public static Show Nuke(int x, int y) => new Show(new Nuke(x, y));
 
-		public static Show DestroyUnit(IUnit unit, bool stack, Player? credit = null) => new Show(new DestroyUnit(unit, stack, credit));
+		public static Show DestroyUnit(IUnit unit, bool stack, Player? credit = null, int tune = 0) =>
+			new Show(new DestroyUnit(unit, stack, credit) { Tune = tune, TuneRunsOut = true });
 
 		internal static Show CombatAnalysis(BattleReport report) => new Show(new Screens.Dialogs.CombatAnalysis(report));
 

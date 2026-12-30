@@ -56,6 +56,11 @@ namespace CivOne.Screens
 
 		// With the original art, popups and their menus are the grey panels of 1991.
 		internal bool OnGreyPanel { get; set; }
+
+		// The tune of 1991 that starts with this screen, 0 for none. It ends with the screen
+		// unless it is a sound that runs out by itself.
+		internal int Tune { get; set; }
+		internal bool TuneRunsOut { get; set; }
 		private bool _updated;
 		private protected void DrawGreyPanel()
 		{

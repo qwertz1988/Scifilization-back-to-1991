@@ -118,6 +118,7 @@ namespace CivOne.Screens.Reports
 		internal HallOfFameScreen(int currentIndex = -1) : base(MouseCursor.Pointer)
 		{
 			_currentIndex = currentIndex;
+			Tune          = Original.OriginalTunes.Triumph;
 			_entries      = HallOfFame.Load();
 
 			using Palette p = Common.DefaultPalette;

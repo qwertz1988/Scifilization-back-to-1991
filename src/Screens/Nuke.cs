@@ -81,6 +81,7 @@ namespace CivOne.Screens
 
 		internal Nuke(int x, int y)
 		{
+			(Tune, TuneRunsOut) = (OriginalTunes.NuclearBlast, true);
 			_x = Common.GamePlay.X;
 			_y = Common.GamePlay.Y;
 

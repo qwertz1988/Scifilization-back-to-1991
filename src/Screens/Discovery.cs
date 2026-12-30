@@ -87,6 +87,7 @@ namespace CivOne.Screens
 		public Discovery(IAdvance advance)
 		{
 			_advance = advance;
+			Tune = OriginalTunes.Short(Human);
 			_modern = Human.HasAdvance<Electricity>() && advance.Not<Electricity>();
 			string scientistName = Human.HasAdvance<Invention>() && (advance.Not<Invention>()) ? "scientists" : "scholars";
 

@@ -162,6 +162,7 @@ namespace CivOne.Screens
 		
 		public Conquest()
 		{
+			Tune = Original.OriginalTunes.Long(Human);
 			_background = new Picture(Free.Instance.Backdrop(320, 200), Common.GetPalette256);
 
 			Palette = _background.Palette;

@@ -59,6 +59,7 @@ namespace CivOne.Screens
 
 		public GameOver()
 		{
+			Tune = OriginalTunes.Lament;
 			// The ruins of 1991.
 			OriginalPicture? ruins = OriginalArt.Picture(OriginalFiles.Ruins);
 			using Palette palette = Common.DefaultPalette;

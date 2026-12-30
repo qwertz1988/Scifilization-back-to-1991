@@ -7,14 +7,17 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Added
 
-- Combat Analysis in the in-game options, off by default: after each of your battles a window
+- Combat Analysis, on by default (in-game options): after each of your battles a window
   shows both units with every bonus, the strengths, the chance, and the two numbers that were
   rolled. Any key closes it, then the explosion plays.
 - The palace of 1991, with the original pictures: as the score grows, the player adds sections in
   three styles and gardens. "Palace" in the in-game options turns it off; the World menu shows it.
   A tiny one stands in the side bar.
-- The nation's own tune accompanies the palace. It comes from the player's 1991 sound driver
-  (ASOUND.CVL), which the game runs in a small 8086 and AdLib emulation. "Palace Music" turns it off.
+- The music and sounds of 1991: the title, the story, each nation's tunes for its leader, its
+  discoveries, wonders, conquests and the palace, riots, celebrations, the endings, new
+  buildings, battles won and lost, air raids and nuclear blasts. They come from the player's
+  1991 sound driver (ASOUND.CVL), which the game runs in a small 8086 and AdLib emulation.
+  "Music and Sound" in the in-game options turns them off.
 - The in-game options stand in two columns, so the longer list still fits the small screen.
 - With those files, the city view is the one of 1991: houses that follow the age, all its
   buildings and wonders, the people, and the walks for a founding, a riot, a celebration

@@ -55,8 +55,6 @@ namespace CivOne.Original
 			return FirstLong + own;
 		}
 
-		internal static OriginalMusic? ForNation(string nation) => Open(LongTune(nation));
-
 		// Null when the driver is missing or is not the one of 1991.
 		internal static OriginalMusic? Open(int tune)
 		{

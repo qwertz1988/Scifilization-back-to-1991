@@ -197,6 +197,7 @@ namespace CivOne.Screens
 			ArtKey = artKey;
 			_name = artPath is null ? artKey : Path.GetFileNameWithoutExtension(artPath);
 			OnResize += (s, e) => _update = true;
+			Tune = Original.OriginalTunes.Event(artKey ?? _name);
 
 			using Palette pal = BuildPalette();
 			Palette = pal;

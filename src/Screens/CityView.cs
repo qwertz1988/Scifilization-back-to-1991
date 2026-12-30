@@ -1055,6 +1055,10 @@ namespace CivOne.Screens
 			_disorder = disorder;
 			_weLovePresidentDay = weLovePresidentDay;
 			_viewOnly = viewOnly;
+			Tune = captured ? Original.OriginalTunes.Short(Game.CurrentPlayer) : disorder ? Original.OriginalTunes.Alarm
+				: weLovePresidentDay ? Original.OriginalTunes.Triumph
+				: production is IWonder ? Original.OriginalTunes.Short(Game.GetPlayer(city.Owner))
+				: production is not null ? Original.OriginalTunes.NewBuilding : 0;
 			OnResize += (s, a) => _update = true;
 			if (BuildOriginal(caption)) return;
 

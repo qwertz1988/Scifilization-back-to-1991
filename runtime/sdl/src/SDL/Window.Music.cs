@@ -13,25 +13,37 @@ namespace CivOne
 			private const ushort Signed16 = 0x8010;   // AUDIO_S16LSB
 
 			private IMusic _music;
-			private bool _audioOpen;
+			private bool _audioOpen, _audioFailed;
+
+			protected void StopAudio()
+			{
+				if (_audioOpen) SDL_CloseAudio();
+				(_audioOpen, _music) = (false, null);
+			}
 
 			// Called on every update: keeps half a second of sound ahead of the speakers, so a
-			// slow picture does not interrupt it.
+			// slow picture does not interrupt it. The device stays open between tunes, since
+			// opening it takes too long for a sound in the middle of a battle.
 			protected void PlayMusic(IMusic music)
 			{
 				if (music != _music)
 				{
-					if (_audioOpen) SDL_CloseAudio();
-					_audioOpen = false;
 					_music = music;
-					if (music == null) return;
-
+					if (_audioOpen) SDL_ClearQueuedAudio(MusicDevice);
+				}
+				if (_music == null || _audioFailed) return;
+				if (!_audioOpen)
+				{
 					var wanted = new SDL_AudioSpec { Frequency = music.Rate, Format = Signed16, Channels = 1, Samples = 2048 };
 					_audioOpen = SDL_OpenAudio(ref wanted, IntPtr.Zero) == 0;
 					if (_audioOpen) SDL_PauseAudio(0);
-					else Log("No sound: the audio device does not open");
+					else
+					{
+						_audioFailed = true;
+						Log("No sound: the audio device does not open");
+						return;
+					}
 				}
-				if (!_audioOpen) return;
 
 				var part = new short[_music.Rate / 20];
 				while (SDL_GetQueuedAudioSize(MusicDevice) < _music.Rate)   // bytes, two a sample

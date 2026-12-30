@@ -1,5 +1,5 @@
-// Plays five seconds of a nation's tune through the game's own window code and SDL.
-// music_check <folder of the built game> <folder of the 1991 game> <tune, 5-18>
+// Plays two seconds of each tune, one after the other, through the game's own window code and SDL.
+// music_check <folder of the built game> <folder of the 1991 game> <tunes, 3-44> ...
 // SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=<file> writes the sound to a file instead.
 using System;
 using System.IO;
@@ -18,14 +18,28 @@ Assembly sdl = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(gam
 NativeLibrary.SetDllImportResolver(sdl, (name, _, _) => name.Contains("SDL2") ? NativeLibrary.Load(Path.Combine(game, "SDL2.dll")) : IntPtr.Zero);
 
 byte[] driver = File.ReadAllBytes(Path.Combine(args[1], "ASOUND.CVL"));
-object music = core.GetType("CivOne.Original.OriginalMusic")!.GetConstructors(Any)[0].Invoke(new object[] { driver, int.Parse(args[2]) });
+ConstructorInfo tune = core.GetType("CivOne.Original.OriginalMusic")!.GetConstructors(Any)[0];
 
 Type window = sdl.GetType("CivOne.GameWindow")!;
 object instance = RuntimeHelpers.GetUninitializedObject(window);
 MethodInfo play = window.GetMethod("PlayMusic", Any)!;
-int updates = 0;
-for (DateTime end = DateTime.Now.AddSeconds(5); DateTime.Now < end; updates++) { play.Invoke(instance, new[] { music }); Thread.Sleep(16); }
 FieldInfo open = window.BaseType!.GetField("_audioOpen", Any)!;
-Console.WriteLine($"{updates} updates, sound {(open.GetValue(instance) is true ? "open" : "NOT open")}");
+string State() => open.GetValue(instance) is true ? "open" : "closed";
+foreach (string number in args[2..])
+{
+	var clock = System.Diagnostics.Stopwatch.StartNew();
+	object music = tune.Invoke(new object[] { driver, int.Parse(number) });
+	play.Invoke(instance, new[] { music });
+	long start = clock.ElapsedMilliseconds, longest = 0;
+	while (clock.ElapsedMilliseconds < 2000)
+	{
+		Thread.Sleep(16);
+		long before = clock.ElapsedMilliseconds;
+		play.Invoke(instance, new[] { music });
+		longest = Math.Max(longest, clock.ElapsedMilliseconds - before);
+	}
+	Console.WriteLine($"tune {number}: started in {start} ms, longest update {longest} ms, sound {State()}");
+}
 play.Invoke(instance, new object[] { null });
-Console.WriteLine($"stopped, sound {(open.GetValue(instance) is true ? "STILL open" : "closed")}");
+window.GetMethod("StopAudio", Any)!.Invoke(instance, null);
+Console.WriteLine($"stopped, sound {State()}");

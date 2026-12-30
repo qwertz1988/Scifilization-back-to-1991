@@ -248,7 +248,7 @@ namespace CivOne.Tests
 			var runtime = (TestRuntime)RuntimeHandler.Runtime;
 			void Watch(bool music)
 			{
-				Settings.Instance.PalaceMusic = music;
+				Settings.Instance.Music = music;
 				var screen = new PalaceView(Game.Instance.Palace, build: false);
 				Assert.Null(runtime.Music);
 				Common.AddScreen(screen);
@@ -258,7 +258,7 @@ namespace CivOne.Tests
 				Assert.Null(runtime.Music);
 			}
 			try { Watch(true); Watch(false); }
-			finally { Settings.Instance.PalaceMusic = true; }
+			finally { Settings.Instance.Music = true; }
 		}
 
 		[Fact]

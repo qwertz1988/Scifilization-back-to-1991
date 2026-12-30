@@ -425,6 +425,7 @@ namespace CivOne.Screens
 					for (int i = 0; i < 3; i++) _pictures[i] = new Picture(stage.Whole(intro[i]!), palette);
 					(_introLeft, _logoSwipe, _cycleCounter, _noiseCounter, _introSkipped) = (320, 0, 0, NOISE_COUNT, false);
 					_original = true;
+					Tune = OriginalTunes.Title;
 				}
 			}
 			_noiseMap = new byte[320, 200];

@@ -396,6 +396,7 @@ namespace CivOne.Screens
 
 		private void SetResponse(FaceState face, params string[] lines)
 		{
+			if (face == FaceState.Angry) Original.OriginalTunes.Play(Original.OriginalTunes.Threat, this);
 			_portraitState = face;
 			_rows          = 0;
 			_speechLines   = lines;
@@ -855,6 +856,7 @@ namespace CivOne.Screens
 		public King(Player player, bool aiInitiated = false, List<AIDemand>? demands = null)
 		{
 			_enemy       = player;
+			Tune         = Original.OriginalTunes.Long(player);
 			_aiInitiated = aiInitiated;
 			_demands     = demands ?? new List<AIDemand>();
 

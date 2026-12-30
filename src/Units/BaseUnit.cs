@@ -618,7 +618,7 @@ namespace CivOne.Units
 					if (unit is not null && Salvage(unit)) { }
 					else if (unit is not null && !Screens.DestroyUnit.ResolveIfUnseen(unit, true, Player))
 					{
-						GameTask.Insert(Show.DestroyUnit(unit, true, Player));
+						GameTask.Insert(Show.DestroyUnit(unit, true, Player, Original.OriginalTunes.Battle(this, beaten, true, Human == Owner)));
 					}
 					// Last in, first shown: before the explosion.
 					bool spent = CruiseMissile.IsExpendable(this);
@@ -665,10 +665,11 @@ namespace CivOne.Units
 			}
 			else
 			{
+				int lost = Defender(moveTarget) is IUnit victor ? Original.OriginalTunes.Battle(this, victor, false, Human == victor.Owner) : 0;
 				Movement!.Done += (s, a) =>
 				{
 					if (!Screens.DestroyUnit.ResolveIfUnseen(this, false))
-						GameTask.Insert(Show.DestroyUnit(this, false));
+						GameTask.Insert(Show.DestroyUnit(this, false, tune: lost));
 					if (report is not null) GameTask.Insert(Show.CombatAnalysis(report));
 					Movement = null;
 				};
@@ -854,7 +855,10 @@ namespace CivOne.Units
 					// Nobody is reading it in that mode, and the AI does not need telling: it
 					// re-plans the move regardless.
 					if (Human == Owner && !Settings.Instance.Autopilot)
+						{
+						Original.OriginalTunes.Play(Original.OriginalTunes.Blocked);
 						GameTask.Enqueue(Message.Error("-- Civilization Note --", TextFile.Instance.GetGameText($"ERROR/ZOC")));
+					}
 					return false;
 				}
 			}

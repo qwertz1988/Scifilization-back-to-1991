@@ -68,6 +68,7 @@ namespace CivOne.Tasks
 					IScreen screen = artPath is not null
 						? new ImprovementArtScreen(artPath, name, _city.Name)
 						: new Newspaper(null, [$"{name} completed", $"in {_city.Name}."], showGovernment: false);
+					if (screen is BaseScreen news) news.Tune = Original.OriginalTunes.Short(Game.GetPlayer(_city.Owner));
 					screen.Closed += (s, a) => EndTask();
 					Common.AddScreen(screen);
 					return;

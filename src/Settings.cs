@@ -43,9 +43,9 @@ namespace CivOne
 		private bool _quietBuilds = false;
 		private bool _cursedWonders = true;
 		private bool _productionChangePenalty = false;
-		private bool _combatAnalysis = false;
+		private bool _combatAnalysis = true;
 		private bool _palace = true;
-		private bool _palaceMusic = true;
+		private bool _music = true;
 		private bool _originalGraphics = true, _aliens = true, _newAdvances = true;
 		private string _originalFolder = "";
 		private int _explosionSpeed = 1;
@@ -292,14 +292,14 @@ namespace CivOne
 			}
 		}
 
-		// When on, the palace is accompanied by the nation's tune, from the 1991 sound driver.
-		internal bool PalaceMusic
+		// When on, the tunes and battle sounds of 1991 play, from the player's own sound driver.
+		internal bool Music
 		{
-			get => _palaceMusic;
+			get => _music;
 			set
 			{
-				_palaceMusic = value;
-				SetSetting("PalaceMusic", _palaceMusic ? "1" : "0");
+				_music = value;
+				SetSetting("Music", _music ? "1" : "0");
 				Common.ReloadSettings = true;
 			}
 		}
@@ -597,9 +597,9 @@ namespace CivOne
 			GetSetting("QuietBuilds", ref _quietBuilds);
 			GetSetting("CursedWonders", ref _cursedWonders);
 			GetSetting("ProductionChangePenalty", ref _productionChangePenalty);
-			GetSetting("CombatAnalysis", ref _combatAnalysis);
+			_combatAnalysis = GetSetting("CombatAnalysis") != "0";
 			_palace = GetSetting("Palace") != "0";   // on until it is switched off
-			_palaceMusic = GetSetting("PalaceMusic") != "0";
+			_music = GetSetting("Music") != "0";
 			GetSetting("OriginalFolder", ref _originalFolder);
 			// On until switched off: the bool overload of GetSetting reads "never set" as off.
 			_originalGraphics = GetSetting("OriginalGraphics") != "0";

@@ -50,5 +50,21 @@ namespace CivOne.Tests
 			Assert.True(at == all.Length, $"over after {music.Seconds} s");
 			Assert.True(music.Writes > 200, $"{music.Writes} writes");
 		}
+
+		public static System.Collections.Generic.IEnumerable<object[]> TheOthers => new[] { 3, 4 }.Concat(Enumerable.Range(19, 26)).Select(t => new object[] { t });
+
+		// The title, the short tunes and the sounds: each is heard, and the sounds come to an end.
+		[OriginalFilesTheory]
+		[MemberData(nameof(TheOthers))]
+		public void EveryOtherTuneIsHeard(int tune)
+		{
+			OriginalMusic music = OriginalMusic.Open(tune)!;
+			var part = new short[music.Rate / 10];
+			int loud = 0;
+			bool sounding = true;
+			while (sounding && music.Seconds < (tune >= 38 ? 20 : 8)) if (sounding = music.Fill(part)) loud = Math.Max(loud, part.Max(v => Math.Abs((int)v)));
+			Assert.InRange(loud, 500, 32766);
+			if (tune >= 38) Assert.False(sounding, "never ends");
+		}
 	}
 }
