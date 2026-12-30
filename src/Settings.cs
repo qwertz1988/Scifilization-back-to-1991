@@ -43,6 +43,7 @@ namespace CivOne
 		private bool _quietBuilds = false;
 		private bool _cursedWonders = true;
 		private bool _productionChangePenalty = false;
+		private bool _originalGraphics = true, _aliens = true, _newAdvances = true;
 		private string _originalFolder = "";
 		private int _explosionSpeed = 1;
 		private bool _powerSaving = false;
@@ -71,11 +72,28 @@ namespace CivOne
 			{
 				_originalFolder = value ?? "";
 				SetSetting("OriginalFolder", _originalFolder);
-				OriginalArt.Reload();
-				Common.ReloadPalette256();
-				MapTile.ReloadTileCaches();
-				Unit.ClearCaches();
+				ReloadArt();
 			}
+		}
+
+		// Off: Scifilization's own look, although the folder above is known.
+		internal bool OriginalGraphics
+		{
+			get => _originalGraphics;
+			set
+			{
+				_originalGraphics = value;
+				SetSetting("OriginalGraphics", _originalGraphics ? "1" : "0");
+				ReloadArt();
+			}
+		}
+
+		private static void ReloadArt()
+		{
+			OriginalArt.Reload();
+			Common.ReloadPalette256();
+			MapTile.ReloadTileCaches();
+			Unit.ClearCaches();
 		}
 
 		// Screen updates (15 a second) for each of the 8 pictures of an explosion.
@@ -243,6 +261,30 @@ namespace CivOne
 			{
 				_cursedWonders = value;
 				SetSetting("CursedWonders", _cursedWonders ? "1" : "0");
+				Common.ReloadSettings = true;
+			}
+		}
+
+		// What the next new game starts with (Game.Aliens, Game.NewAdvances keep it for that game).
+		internal bool Aliens
+		{
+			get => _aliens;
+			set
+			{
+				_aliens = value;
+				SetSetting("Aliens", _aliens ? "1" : "0");
+				Common.ReloadSettings = true;
+			}
+		}
+
+		// See Aliens.
+		internal bool NewAdvances
+		{
+			get => _newAdvances;
+			set
+			{
+				_newAdvances = value;
+				SetSetting("NewAdvances", _newAdvances ? "1" : "0");
 				Common.ReloadSettings = true;
 			}
 		}
@@ -517,6 +559,10 @@ namespace CivOne
 			GetSetting("CursedWonders", ref _cursedWonders);
 			GetSetting("ProductionChangePenalty", ref _productionChangePenalty);
 			GetSetting("OriginalFolder", ref _originalFolder);
+			// On until switched off: the bool overload of GetSetting reads "never set" as off.
+			_originalGraphics = GetSetting("OriginalGraphics") != "0";
+			_aliens = GetSetting("Aliens") != "0";
+			_newAdvances = GetSetting("NewAdvances") != "0";
 			GetSetting("ExplosionSpeed", ref _explosionSpeed, 0, _explosionSpeeds.Length - 1);
 			GetSetting("PowerSaving", ref _powerSaving);
 			// Autopilot intentionally NOT loaded from the profile — always starts off.

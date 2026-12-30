@@ -83,7 +83,7 @@ namespace CivOne.Original
 		private static T? Read<T>(string name, Func<byte[], T?> decode) where T : class
 		{
 			string folder = Settings.Instance.OriginalFolder;
-			if (folder.Length == 0) return null;
+			if (folder.Length == 0 || !Settings.Instance.OriginalGraphics) return null;
 			try
 			{
 				// Copies from a CD or an archive differ in case, which matters outside Windows.

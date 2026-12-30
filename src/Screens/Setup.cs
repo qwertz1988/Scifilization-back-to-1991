@@ -125,6 +125,7 @@ namespace CivOne.Screens
 
 		private static string OriginalStatus =>
 			Settings.OriginalFolder.Length == 0 ? "not used"
+			: !Settings.OriginalGraphics ? "switched off"
 			: $"{OriginalArt.Files.Count(OriginalArt.Usable)} of {OriginalArt.Files.Length} found";
 
 		private void OriginalMenu(int activeItem = 0) => CreateMenu("Original Civ 1 files", activeItem,
@@ -148,6 +149,7 @@ namespace CivOne.Screens
 			if (string.IsNullOrEmpty(path)) return;   // cancelled
 
 			Settings.OriginalFolder = path;
+			Settings.OriginalGraphics = true;
 			SetColours();
 			CloseMenus();
 			OriginalMenu(OriginalArt.Files.Length);

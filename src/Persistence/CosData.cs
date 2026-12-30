@@ -54,6 +54,9 @@ namespace CivOne.Persistence
 		// base64-encoded byte array, Width*Height bytes; value = player index who first explored (255 = unvisited)
 		public string FirstExplorer { get; set; } = null!;
 		public bool MapRevealedNotified { get; set; }
+		// Absent in saves from before the choice existed, which had both.
+		public bool? Aliens { get; set; }
+		public bool? NewAdvances { get; set; }
 		public uint SETISignalTurn { get; set; }
 		public bool SETISignalReceived { get; set; }
 		public bool VisitorsArrived { get; set; }

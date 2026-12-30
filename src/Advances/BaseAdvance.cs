@@ -23,9 +23,10 @@ namespace CivOne.Advances
 		private readonly byte _page, _column, _row;
 
 		private Advance[] _requiredTechs;
+		protected virtual Advance[] Prerequisites => _requiredTechs;
 		private IEnumerable<IAdvance> GetRequiredTechs()
 		{
-			foreach (Advance advance in _requiredTechs)
+			foreach (Advance advance in Prerequisites)
 			{
 				yield return Common.Advances.Where(x => x.Id == (byte)advance).FirstOrDefault();
 			}

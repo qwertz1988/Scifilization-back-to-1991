@@ -72,7 +72,7 @@ namespace CivOne.Screens.Reports
 
 		private static int LiteracyValue(Player p)
 		{
-			int total  = Common.Advances.Count(a => !(a is FutureTech));
+			int total  = Common.Advances.Count(a => !(a is FutureTech) && Game.Allows(a));
 			int have   = p.Advances.Count(a => !(a is FutureTech));
 			int cities = Math.Max(1, p.Cities.Length);
 			int libPct = p.Cities.Count(c => c.HasBuilding<Library>())           * 5 / cities;

@@ -38,6 +38,8 @@ namespace CivOne.Advances
 		// none of them could legally move to it afterwards. It is a political idea, not an
 		// industrial one: China industrialised while communist rather than the other way
 		// round. The United Nations moved to Globalism so it does not arrive early with it.
+		protected override Advance[] Prerequisites => Game.OriginalTree ? [Advance.Philosophy, Advance.Industrialization] : base.Prerequisites;
+
 		public Communism() : base(4, 0, 2, Advance.CodeOfLaws, Advance.Literacy)
 		{
 			Name = "Communism";

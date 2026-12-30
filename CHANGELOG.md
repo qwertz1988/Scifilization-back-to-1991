@@ -43,8 +43,11 @@ Changes of this fork (branch `original-graphics`) against
 - With those files, a destroyed unit shows the original explosion.
 - "Explosions" in the in-game options sets how long an explosion lasts: Fast,
   Normal, Slow or Very Slow. Unit moves are not affected.
-- Submarines carry up to 16 nuclear and cruise missiles, and nothing else. The missiles
+- Submarines carry up to 16 nuclear missiles, and nothing else. The missiles
   rest aboard at the end of a turn. In port, put them on sentry to take them along.
+- Four choices when creating a game: graphics (original 1991 or Scifilization), aliens,
+  the technologies added since 1991, and cursed wonders. Aliens and technologies are saved
+  with the game; older saves keep both.
 
 ### Changed
 

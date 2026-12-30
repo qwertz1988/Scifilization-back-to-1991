@@ -327,6 +327,8 @@ namespace CivOne
 					SpaceshipModule      = _players.Select(x => x?.Progress.SpaceshipModule      ?? 0).ToArray(),
 					FirstExplorer        = PackFirstExplorer(FirstExplorer),
 					MapRevealedNotified  = MapRevealedNotified,
+					Aliens                  = Aliens,
+					NewAdvances             = NewAdvances,
 					SETISignalTurn          = SETISignalTurn,
 					SETISignalReceived      = SETISignalReceived,
 					VisitorsArrived         = VisitorsArrived,
@@ -660,6 +662,8 @@ namespace CivOne
 			}
 
 			MapRevealedNotified   = g.MapRevealedNotified;
+			Aliens                = g.Aliens ?? true;
+			NewAdvances           = g.NewAdvances ?? true;
 			SETISignalTurn        = g.SETISignalTurn;
 			SETISignalReceived    = g.SETISignalReceived;
 			VisitorsArrived       = g.VisitorsArrived;

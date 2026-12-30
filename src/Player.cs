@@ -509,7 +509,7 @@ namespace CivOne
 
 		public void AddAdvance(IAdvance? advance, bool setOrigin = true)
 		{
-			if (advance is null) return;
+			if (advance is null || !Game.Allows(advance)) return;
 			if (advance is FutureTech)
 			{
 				_futureTechs++;
@@ -901,6 +901,7 @@ namespace CivOne
 				bool any = false;
 				foreach (IAdvance advance in Common.Advances.Where(a => !_advances.Contains(a.Id) && !(a is FutureTech)))
 				{
+					if (!Game.Allows(advance)) continue;
 					if (advance is Advances.BasePostContactAdvance pc && !pc.AvailablePreContact && !contacted) continue;
 					if (advance.RequiredTechs.Length > 0 && !advance.RequiredTechs.All(a => _advances.Contains(a.Id))) continue;
 					any = true;

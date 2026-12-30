@@ -472,6 +472,8 @@ namespace CivOne
 			//      units/techs to players who drew weaker positions (ApplyBonus).
 			_difficulty = difficulty;
 			_competition = competition;
+			Aliens = Settings.Aliens;
+			NewAdvances = Settings.NewAdvances;
 			Log("Game instance created (difficulty: {0}, competition: {1})", _difficulty, _competition);
 
 			InstantAdvice = (Settings.InstantAdvice == GameOption.On || (Settings.InstantAdvice == GameOption.Default && difficulty == 0));

@@ -189,6 +189,17 @@ namespace CivOne
 		internal bool MapRevealedNotified;
 
 		// Turn on which the SETI signal transmission should fire (0 = not scheduled)
+		// Chosen when the game was created, and saved with it. Without aliens nobody ever hears
+		// the signal, so no visitors, no Dome and no 2200 ending; nor does the South Pole
+		// Expedition bring back The Thing.
+		internal bool Aliens = true;
+
+		// Without them the tree is the one of 1991: none of the advances added since, Communism
+		// back behind Philosophy and Industrialization, and the United Nations back with it.
+		internal bool NewAdvances = true;
+		internal static bool OriginalTree => Started && !Instance.NewAdvances;
+		internal static bool Allows(IAdvance advance) => !OriginalTree || advance is not (BasePostContactAdvance or Globalism);
+
 		internal uint SETISignalTurn;
 
 		// Set permanently once the SETI signal transmission has been shown.
@@ -2400,7 +2411,7 @@ namespace CivOne
 				//
 				// Waiting on the fifth-fastest civ is a later and far more stable clock,
 				// and it scales with the size of the field on its own.
-				if (!SETISignalReceived && SETISignalTurn == 0 &&
+				if (Aliens && !SETISignalReceived && SETISignalTurn == 0 &&
 					_players.Count(p => p is not null && !p.IsDestroyed() && PlayerNumber(p) != 0
 					                 && p.Cities.Any(c => c.HasBuilding<Observatory>()))
 						>= SetiListeningCivs)
@@ -6772,7 +6783,7 @@ namespace CivOne
 		// Test/dev override: CIVONE_THING=1 forces the curse.
 		internal City? TrySouthPoleCurse(Player builder, City wonderCity)
 		{
-			if (!Settings.Instance.CursedWonders) return null;
+			if (!Settings.Instance.CursedWonders || !Aliens) return null;
 
 			// Was an inline second copy of the visitor rubric, minus the temple and culture
 			// clauses. One definition now; CharacterClauses.Expedition names what is left out

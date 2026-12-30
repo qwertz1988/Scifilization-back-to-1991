@@ -63,7 +63,7 @@ namespace CivOne.Wonders
 		
 		protected Wonder Type { get; set; }
 		
-		public IAdvance? RequiredTech { get; protected set; }
+		public virtual IAdvance? RequiredTech { get; protected set; }
 		public IAdvance? ObsoleteTech { get; protected set; }
 		public short BuyPrice { get; private set; }
 		public byte ProductionId => (byte)(Math.Abs((int)Type - 232));

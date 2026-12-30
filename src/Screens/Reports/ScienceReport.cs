@@ -75,7 +75,7 @@ namespace CivOne.Screens.Reports
 			_nodeH = _fontH + PAD_Y * 2;
 			_rowH  = _nodeH + ROW_GAP;
 
-			var all = Common.Advances.Where(a => !(a is FutureTech)).ToArray();
+			var all = Common.Advances.Where(a => !(a is FutureTech) && Game.Allows(a)).ToArray();
 
 			// Topological depth: longest prerequisite chain to this node.
 			var depth = all.ToDictionary(a => a.Id, _ => 0);

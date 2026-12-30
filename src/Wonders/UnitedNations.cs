@@ -36,6 +36,13 @@ namespace CivOne.Wonders
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;
 
+		private static readonly IAdvance _communism = new Communism();
+		public override IAdvance? RequiredTech
+		{
+			get => Game.OriginalTree ? _communism : base.RequiredTech;
+			protected set => base.RequiredTech = value;
+		}
+
 		public UnitedNations() : base(60)
 		{
 			Name = "United Nations";

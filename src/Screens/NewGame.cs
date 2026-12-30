@@ -17,6 +17,7 @@ using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
 using CivOne.IO;
+using CivOne.Original;
 using CivOne.Tasks;
 using CivOne.Units;
 using CivOne.UserInterface;
@@ -30,13 +31,15 @@ namespace CivOne.Screens
 		private string[] _menuItemsDifficulty = null!, _menuItemsCompetition = null!, _menuItemsTribes = null!;
 
 		private readonly int _maxCompetition;
-		private readonly Picture _background;
+		private Picture _background = null!;
 
 		private int OffsetX => ((Width - 320) / 2);
 		private int OffsetY => ((Height - 200) / 2);
 
 		private int _difficulty = -1, _competition = -1, _tribe = -1;
 		private string? _leaderName = null, _tribeName = null, _tribeNamePlural = null;
+		private bool _optionsChosen = false;
+		private int _option = 0;
 		private bool _done = false, _showIntroText = false, _gameCreated = false;
 		private int _borderStyle = -1;
 		
@@ -104,6 +107,38 @@ namespace CivOne.Screens
 			AddMenu(CreateMenu("Level of Competition...", SetCompetition, _menuItemsCompetition));
 		}
 		
+		// Aliens and technologies belong to this game; the graphics and the curses are settings
+		// for every game.
+		private void MenuOptions()
+		{
+			Menu menu = CreateMenu("Options...", SetOption,
+				$"Graphics: {(OriginalTheme.Active ? "Original 1991" : "Scifilization")}",
+				$"Aliens: {Settings.Aliens.YesNo()}",
+				$"New technologies: {Settings.NewAdvances.YesNo()}",
+				$"Cursed wonders: {Settings.CursedWonders.YesNo()}",
+				"Continue");
+			menu.Items[0].Enabled = Settings.OriginalFolder.Length > 0;
+			menu.ActiveItem = _option;
+			AddMenu(menu);
+		}
+
+		private void SetOption(object sender, MenuItemEventArgs<int> args)
+		{
+			_option = args.Value;
+			CloseMenus();
+			switch (args.Value)
+			{
+				case 0:
+					Settings.OriginalGraphics = !Settings.OriginalGraphics;
+					LoadBackground();
+					break;
+				case 1: Settings.Aliens = !Settings.Aliens; break;
+				case 2: Settings.NewAdvances = !Settings.NewAdvances; break;
+				case 3: Settings.CursedWonders = !Settings.CursedWonders; break;
+				default: _optionsChosen = true; break;
+			}
+		}
+
 		private void MenuTribe()
 		{
 			Menu menu = CreateMenu("Pick your tribe...", SetTribe, _menuItemsTribes);
@@ -281,6 +316,7 @@ namespace CivOne.Screens
 
 			if (_difficulty == -1) MenuDifficulty();
 			else if (_competition == -1) MenuCompetition();
+			else if (!_optionsChosen) MenuOptions();
 			else if (_tribe == -1) MenuTribe();
 			else if (_leaderName is null) InputLeaderName();
 			else if (!_done)
@@ -428,14 +464,20 @@ namespace CivOne.Screens
 			_showIntroText = false;
 		}
 		
+		private void LoadBackground()
+		{
+			_background = new Picture(Free.Instance.Difficulties, Common.GetPalette256);
+
+			Palette = _background.Palette;
+			this.AddLayer(_background);
+		}
+
 		public NewGame() : base(MouseCursor.Pointer)
 		{
 			OnResize += Resize;
 			
-			_background = new Picture(Free.Instance.Difficulties, Common.GetPalette256);
-			
-			Palette = _background.Palette;
-			this.AddLayer(_background);
+			LoadBackground();
+			_option = Settings.OriginalFolder.Length > 0 ? 0 : 1;
 			
 			if (Settings.Instance.DeityEnabled)
 				_menuItemsDifficulty = ["Chieftain (easiest)", "Warlord", "Prince", "King", "Emperor", "Deity (toughest)"];
