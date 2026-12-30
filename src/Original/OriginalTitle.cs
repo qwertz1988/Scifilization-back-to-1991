@@ -142,10 +142,17 @@ namespace CivOne.Original
 			int Common(int from, int to) => Enumerable.Range(Top + 15, 25).SelectMany(y => Enumerable.Range(from, to - from).Select(x => logo[x, y]))
 				.Where(p => p != 0 && IsEdge(logo.Colours[p])).GroupBy(p => p).OrderByDescending(g => g.Count()).Select(g => (int)g.Key).DefaultIfEmpty(-1).First();
 			int lit = Common(39, 46), shaded = Common(47, 55);
+			// The tones between an edge and the black, which soften the original's round letters.
+			int[] used = Enumerable.Range(Top * 320, Height * 320).Select(i => (int)logo[i % 320, i / 320]).Distinct()
+				.Where(p => p != 0 && IsEdge(logo.Colours[p]) && logo.Colours[p].R == logo.Colours[p].G).ToArray();
+			int Between(int edge, int tenths) => edge < 0 ? 0 : used
+				.OrderBy(p => Math.Abs(logo.Colours[p].R * 10 - logo.Colours[edge].R * tenths) + Math.Abs(logo.Colours[p].G * 10 - logo.Colours[edge].G * tenths)
+					+ Math.Abs(logo.Colours[p].B * 10 - logo.Colours[edge].B * tenths)).DefaultIfEmpty(edge).First();
+			int soft = Between(lit, 6), dim = Between(shaded, 6);
 			var glyph = new int[rows[0].Length, Height];
 			for (int y = 0; y < Height; y++)
 			for (int x = 0; x < rows[y].Length; x++)
-				glyph[x, y] = rows[y][x] switch { '#' => -1, 'o' => lit, 'x' => shaded, _ => 0 };
+				glyph[x, y] = rows[y][x] switch { '#' => -1, 'o' => lit, 'x' => shaded, 'm' => soft, 'd' => dim, _ => 0 };
 			return glyph;
 		}
 
