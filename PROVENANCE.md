@@ -56,6 +56,14 @@ in several jurisdictions and may vary with how much human authorship went into
 a given file. The GPL grant here is made on the same terms as the rest of the
 project; no stronger claim is intended.
 
+## Pictures of the original-graphics fork
+
+`resources/new_art.png`, `resources/scenes/` and `resources/people/` are drawn by the
+Python scripts in `tools/new_art/`. The event scenes and the five visitors
+(`skynet`, `the_*`) start from this project's own plates in `event_art` and
+`leader_art`; the 18 human leaders are painted from nothing, without a photograph.
+None contains pixels of the 1991 game.
+
 ## Map data
 
 `resources/earth_epic.bin` and `resources/earth_standard.bin` are terrain grids

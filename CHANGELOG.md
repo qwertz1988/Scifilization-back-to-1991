@@ -15,8 +15,11 @@ Changes of this fork (branch `original-graphics`) against
   together while the game runs; the S and the F are drawn for it (tools/new_art/title.py).
 - With those files, the intro and title, new game, Customize World, discoveries, newspaper,
   nuclear blast, conquest and defeat are the screens of 1991. The intro plays at each start
-  (any key skips it, `--skip-credits` turns it off). Event pictures that the original
-  did not have are shown as old photographs.
+  (any key skips it, `--skip-credits` turns it off).
+- With those files, 53 event pictures have the colours and grain of 1991, coloured from
+  Scifilization's own plates, with long captions on several lines. The 18 leaders the
+  original did not have are painted anew, each with a neutral, a smiling and an angry
+  face, and the five visitors are in colour (tools/new_art/pack_scenes.py).
 - Setup > Original Civ 1 files: choose the folder of your own copy of the 1991
   game (Shift+F1 on the title screen, or start with `--setup`). The files are read
   there and never copied.

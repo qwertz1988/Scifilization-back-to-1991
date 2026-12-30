@@ -30,9 +30,32 @@ namespace CivOne.Screens
 		// the task queue needs to tell them apart — see Show.DropAllWeLovePresidentDay.
 		internal string? ArtKey { get; }
 
-		// The 1991 picture of the same event.
-		private OriginalPicture? OriginalScene =>
-			OriginalTheme.Active && ArtKey == "spaceshiparrived" ? OriginalArt.Picture(OriginalFiles.Arrival) : null;
+		// Which picture it is; many callers give only its path.
+		private readonly string? _name;
+
+		// The 1991 picture of the same event, or ours in that style.
+		private OriginalPicture? OriginalScene => !OriginalTheme.Active ? null
+			: _name == "spaceshiparrived" ? OriginalArt.Picture(OriginalFiles.Arrival) : NewArt.Scene(_name);
+
+		// The caption in as many lines as the picture is wide enough for.
+		private void DrawCaption(int x, int y)
+		{
+			const int Space = 308;
+			int face = OriginalText.Width(5, Caption) <= Space ? 5 : 0, row = OriginalArt.Fonts![face].FontHeight + 1;
+			string line = "";
+			foreach (string word in Caption.Split(' '))
+			{
+				string longer = line.Length == 0 ? word : $"{line} {word}";
+				if (line.Length > 0 && OriginalText.Width(face, longer) > Space)
+				{
+					OriginalText.Shadowed(this, face, line, x, y);
+					y += row;
+					longer = word;
+				}
+				line = longer;
+			}
+			OriginalText.Shadowed(this, face, line, x, y);
+		}
 
 		private readonly byte[] _rawRgba = null!;
 		private readonly int _rawW, _rawH;
@@ -134,7 +157,7 @@ namespace CivOne.Screens
 				this.FillRectangle(0, 0, Width, Height, OriginalPalette.Slot(5));
 				using Bytemap picture = stage.Whole(scene);
 				this.AddLayer(picture, (Width - 320) / 2, (Height - 200) / 2);
-				OriginalText.Shadowed(this, 5, Caption, Width / 2, (Height - 200) / 2 + 6);
+				DrawCaption(Width / 2, (Height - 200) / 2 + 6);
 				return true;
 			}
 
@@ -172,6 +195,7 @@ namespace CivOne.Screens
 		{
 			Caption = caption;
 			ArtKey = artKey;
+			_name = artPath is null ? artKey : Path.GetFileNameWithoutExtension(artPath);
 			OnResize += (s, e) => _update = true;
 
 			using Palette pal = BuildPalette();

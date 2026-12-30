@@ -44,6 +44,41 @@ namespace CivOne.Original
 			return sheet;
 		}
 
+		// The events and the leaders have a file each (tools/new_art/pack_scenes.py).
+		private static readonly Dictionary<string, OriginalPicture?> _pictures = new();
+
+		public static OriginalPicture? Scene(string? name) => Whole("scenes", name);
+
+		// The faces of a leader side by side; the visitors have only one.
+		public static OriginalPicture? Person(string? name) => Whole("people", name);
+
+		private static OriginalPicture? Whole(string kind, string? name)
+		{
+			string key = $"CivOne.{kind}.{name}.png";
+			if (_pictures.TryGetValue(key, out OriginalPicture? known)) return known;
+			using Stream? file = typeof(NewArt).Assembly.GetManifestResourceStream(key);
+			if (file is null) return _pictures[key] = null;
+			using var bytes = new MemoryStream();
+			file.CopyTo(bytes);
+			byte[] rgba = PngFile.ReadRgba(bytes.ToArray(), out int width, out int height);
+			if (rgba is null) return _pictures[key] = null;
+			var colours = new List<Colour> { new Colour(0, 0, 0) };   // 0 is transparent
+			var indices = new Dictionary<int, byte>();
+			var pixels = new byte[width * height];
+			for (int i = 0; i < pixels.Length; i++)
+			{
+				if (rgba[i * 4 + 3] < 128) continue;
+				int rgb = rgba[i * 4] << 16 | rgba[i * 4 + 1] << 8 | rgba[i * 4 + 2];
+				if (!indices.TryGetValue(rgb, out byte index))
+				{
+					index = indices[rgb] = (byte)colours.Count;
+					colours.Add(new Colour(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]));
+				}
+				pixels[i] = index;
+			}
+			return _pictures[key] = new OriginalPicture(width, height, pixels, colours.ToArray());
+		}
+
 		public static bool Has(string kind, string name) => _sheet.Value?.Places.ContainsKey($"{kind} {name}") == true;
 
 		// With its own colours, for the Civilopedia. The name is that of the class.

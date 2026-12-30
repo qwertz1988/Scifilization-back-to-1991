@@ -20,7 +20,7 @@ namespace CivOne.Screens
 		private OriginalPicture? _picture;
 
 		private static OriginalPicture? Likeness(ILeader leader) =>
-			OriginalPeople.Sheet(leader) ?? OriginalPeople.Framed((leader as BaseLeader)?.ArtPath, false);
+			OriginalPeople.Sheet(leader) ?? OriginalPeople.Painted(leader) ?? OriginalPeople.Framed((leader as BaseLeader)?.ArtPath, false);
 
 		private static OriginalPicture? Small(ILeader leader) => OriginalPeople.Small(leader) ?? Likeness(leader)?.Shrink(27, 33);
 

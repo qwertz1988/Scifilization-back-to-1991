@@ -44,13 +44,14 @@ namespace CivOne.Leaders
 		{
 			try
 			{
-				string file = name.ToLower()
-					.Replace('.', '_').Replace(' ', '_') + ".png";
+				string file = ArtName(name) + ".png";
 				string path = Path.Combine(Settings.Instance.DataDirectory, "leader_art", file);
 				return File.Exists(path) ? path : null;
 			}
 			catch { return null; }
 		}
+
+		internal static string ArtName(string name) => name.ToLower().Replace('.', '_').Replace(' ', '_');
 
 		internal string? ArtPath => LeaderArtPath(Name);
 

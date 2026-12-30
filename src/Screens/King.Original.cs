@@ -28,7 +28,7 @@ namespace CivOne.Screens
 		{
 			ILeader leader = _enemy.Civilization.Leader;
 			_room = OriginalPeople.ThroneRoom(_enemy.Government, _enemy.HasAdvance<Invention>());
-			_picture = OriginalPeople.Sheet(leader)
+			_picture = OriginalPeople.Sheet(leader) ?? NewArt.Person(BaseLeader.ArtName(leader.Name))
 				?? OriginalPeople.Framed((leader as BaseLeader)?.ArtPath, _enemy.Civilization is Olvir or Federation or Skynet or TheOthers or TheThing);
 			using Palette palette = Common.DefaultPalette;
 			using (Palette theme = CassetteTheme.CreatePalette()) palette.MergePalette(theme, 1, 17);
@@ -79,7 +79,8 @@ namespace CivOne.Screens
 			using (Bytemap room = _stage.Whole(_room!)) this.AddLayer(room, SceneX, SceneY);
 			ILeader leader = _enemy.Civilization.Leader;
 			using (Bytemap portrait = OriginalPeople.Sheet(leader) is null
-				? _stage.Cut(_picture!, 0, 0, _picture!.Width, _picture.Height, 0)
+				? OriginalPeople.Painted(leader, _portraitState) is OriginalPicture painted ? _stage.Cut(painted, 0, 0, painted.Width, painted.Height, 0)
+				: _stage.Cut(_picture!, 0, 0, _picture!.Width, _picture.Height, 0)
 				: OriginalPeople.Portrait(_stage, leader, _portraitState))
 				this.AddLayer(portrait, SceneX + 90, SceneY + OriginalPeople.PortraitHeight - portrait.Height);
 

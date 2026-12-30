@@ -104,6 +104,8 @@ namespace CivOne.Tests
 				("japanese", () => new Japanese(), new Governments.Monarchy(), FaceState.Neutral),
 				("lakota", () => new Lakota(), new Governments.Republic(), FaceState.Neutral),
 				("chinese", () => new Chinese(), new Governments.Communism(), FaceState.Neutral),
+				("mali", () => new Malian(), new Governments.Monarchy(), FaceState.Smiling),
+				("russian", () => new Russian(), new Governments.Monarchy(), FaceState.Angry),
 				("olvir", () => new Olvir(), new Governments.Despotism(), FaceState.Neutral),
 			};
 			foreach (int width in new[] { 320, 576 })
@@ -333,6 +335,66 @@ namespace CivOne.Tests
 				for (uint i = 14; i < 60 && Common.Screens.Contains(blast); i++) blast.Update(i);
 				Assert.DoesNotContain(blast, Common.Screens);
 				CloseAll();
+			}
+		}
+
+		[OriginalFilesFact]
+		public void EveryEventHasAPictureInTheStyleOf1991()
+		{
+			string root = Sim.RepoRoot();
+			string folder = Path.Combine(root, "runtime", "sdl", "Resources", "defaults", "data", "event_art");
+			string[] ours = Directory.GetFiles(folder, "*.png").Select(f => Path.GetFileNameWithoutExtension(f)!).ToArray();
+			Assert.NotEmpty(ours);
+			// The city view and the arrival show these with the original's own pictures.
+			string[] original = { "cityfounded", "citycaptured", "cityconquered", "cityliberated", "civilunrest0", "welovethekingday", "spaceshiparrived" };
+			Assert.Empty(ours.Except(original).Where(n => NewArt.Scene(n) is null));
+			foreach (int width in new[] { 320, 576 })
+			{
+				Canvas(width, width == 320 ? 200 : 360);
+				foreach (string name in ours)
+				{
+					if (NewArt.Scene(name) is not OriginalPicture scene) continue;
+					Assert.Equal((320, 200), (scene.Width, scene.Height));
+					var screen = new EventArtScreen(Path.Combine(folder, name + ".png"), "The long night is over, and the whole city has gathered to hear what the old voice will say.");
+					Common.AddScreen(screen);
+					if (width == 576 || name is "Koan1" or "TheDoor" or "GreyGoo") Write($"event{width}_{name}");
+					Assert.True(screen.KeyDown(new KeyboardEventArgs(Key.Enter, KeyModifier.None)));
+					CloseAll();
+				}
+			}
+		}
+
+		[OriginalFilesFact]
+		public void EveryLeaderHasAPortraitWithThreeFaces()
+		{
+			Canvas(320, 200);
+			var leaders = typeof(BaseLeader).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(BaseLeader).IsAssignableFrom(t))
+				.Select(t => (ILeader)Activator.CreateInstance(t, true)!).ToArray();
+			Assert.True(leaders.Length >= 35);
+			var missing = leaders.Where(l => OriginalPeople.Sheet(l) is null && OriginalPeople.Painted(l) is null).Select(l => $"{l.GetType().Name}: {l.Name}").ToArray();
+			Assert.True(missing.Length == 0, string.Join(", ", missing));
+			foreach (ILeader leader in leaders.Where(l => OriginalPeople.Sheet(l) is null && NewArt.Person(BaseLeader.ArtName(l.Name))!.Width > 139))
+			{
+				OriginalPicture calm = OriginalPeople.Painted(leader)!, smile = OriginalPeople.Painted(leader, FaceState.Smiling)!, angry = OriginalPeople.Painted(leader, FaceState.Angry)!;
+				int Changed(OriginalPicture a, OriginalPicture b) => Enumerable.Range(0, 139 * 133).Count(i => a[i % 139, i / 139] != b[i % 139, i / 139]);
+				Assert.True(Changed(calm, smile) > 60 && Changed(calm, angry) > 60 && Changed(smile, angry) > 60, leader.Name);
+			}
+		}
+
+		[OriginalFilesFact]
+		public void TheAuthorsMayStandAboveTheTitle()
+		{
+			string[] lines = { "Michael Werneburg's", "Werneburg & Friends'", "Wouters, Werneburg & Friends'", "Friends'" };
+			for (int face = 0; face < OriginalArt.Fonts!.Length; face++)
+			for (int i = 0; i < lines.Length; i++)
+			{
+				OriginalPicture title = OriginalTitle.Scifilization(OriginalArt.Picture("LOGO.PIC"), lines[i], face)!;
+				if (face == 1 && i == 0) Assert.Contains(Enumerable.Range(0, 320), x => title[x, 73] != 0 || title[x, 72] != 0);
+				Assert.False(Enumerable.Range(0, 320).Any(x => title[x, 81] != 0));
+				if (Environment.GetEnvironmentVariable("CIVONE_RENDER") is not string folder) continue;
+				using var output = new BinaryWriter(File.Create(Path.Combine(folder, $"by{face}_{i}.ppm")));
+				output.Write(System.Text.Encoding.ASCII.GetBytes("P6 320 100 255\n"));
+				for (int p = 0; p < 32000; p++) { Colour c = title.Colours[title[p % 320, 50 + p / 320]]; output.Write(new[] { c.R, c.G, c.B }); }
 			}
 		}
 

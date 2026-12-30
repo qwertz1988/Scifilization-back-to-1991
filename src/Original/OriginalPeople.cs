@@ -30,6 +30,14 @@ namespace CivOne.Original
 		public static OriginalPicture? Sheet(ILeader leader) =>
 			Place(leader) is (int sheet, _, _) ? OriginalArt.Picture($"KING{sheet:00}.PIC") : null;
 
+		// Our own portrait of a leader the original did not have, with the face for the mood.
+		public static OriginalPicture? Painted(ILeader leader, FaceState face = FaceState.Neutral)
+		{
+			if (Place(leader) is not null || !OriginalTheme.Active || NewArt.Person(BaseLeader.ArtName(leader.Name)) is not OriginalPicture faces) return null;
+			int place = face == FaceState.Smiling ? 1 : face == FaceState.Angry ? 2 : 0;
+			return faces.Crop(faces.Width > PortraitWidth ? place * PortraitWidth : 0, 0, PortraitWidth, PortraitHeight);
+		}
+
 		// The portrait for the wall of the defeated.
 		public static OriginalPicture? Small(ILeader leader) => Place(leader) is (int sheet, _, _)
 			? OriginalArt.Picture("SLAM2.PIC")?.Crop(28 * (sheet % 7) + 1, 34 * (sheet / 7), 27, 33) : null;

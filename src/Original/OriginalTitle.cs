@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CivOne.Graphics;
+using CivOne.IO;
 
 namespace CivOne.Original
 {
@@ -22,7 +23,7 @@ namespace CivOne.Original
 			['A'] = (171, 198), ['T'] = (195, 224), ['O'] = (242, 269), ['N'] = (272, 299),
 		};
 
-		public static OriginalPicture? Scifilization(OriginalPicture? logo)
+		public static OriginalPicture? Scifilization(OriginalPicture? logo, string authors = "", int face = 1)
 		{
 			if (logo is null || logo.Width < 320 || logo.Height < Top + Height) return logo;
 
@@ -42,7 +43,22 @@ namespace CivOne.Original
 			}
 			foreach (int y in new[] { 74, 76, 77 })
 				for (int i = 0; i < width; i++) pixels[y * 320 + left + i] = Shade(logo, left + i, y, left, width);
+			if (authors.Length > 0 && OriginalArt.Fonts is OriginalFont[] fonts) Sign(logo, pixels, authors, fonts[face], left, width);
 			return new OriginalPicture(320, logo.Height, pixels, logo.Colours);
+		}
+
+		// The names stand in a gap of the rule, where the original has its author's.
+		private static void Sign(OriginalPicture logo, byte[] pixels, string authors, OriginalFont font, int left, int width)
+		{
+			using var line = new IO.Bytemap(320, font.FontHeight);
+			int x = 0;
+			foreach (char c in authors) { using IO.Bytemap letter = font.GetLetter(c, 1); line.AddLayer(letter, x, 0); x += letter.Width + 1; }
+			if (x > width - 12) return;   // no room
+			int start = (320 - x) / 2, top = 76 - font.FontHeight + 2;
+			for (int y = 74; y <= 77; y++) for (int i = Math.Max(0, start - 5); i < Math.Min(320, start + x + 4); i++) pixels[y * 320 + i] = 0;
+			for (int y = 0; y < font.FontHeight; y++)
+			for (int i = 0; i < Math.Min(x, 320 - Math.Max(0, start)); i++)
+				if (line[i, y] != 0) pixels[(top + y) * 320 + start + i] = Shade(logo, start + i, top + y, left, width);
 		}
 
 		// The original lets round and pointed letters stand out by a row above and below. Here

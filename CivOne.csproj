@@ -44,6 +44,8 @@
     <EmbeddedResource Include="runtime/sdl/Resources/defaults/data/palette.txt" LogicalName="CivOne.palette.txt" />
     <EmbeddedResource Include="resources/new_art.png" LogicalName="CivOne.new_art.png" />
     <EmbeddedResource Include="resources/new_art.txt" LogicalName="CivOne.new_art.txt" />
+    <EmbeddedResource Include="resources/scenes/*.png" LogicalName="CivOne.scenes.%(Filename).png" />
+    <EmbeddedResource Include="resources/people/*.png" LogicalName="CivOne.people.%(Filename).png" />
 	</ItemGroup>
 	<ItemGroup>
 		<Compile Remove="**" />
