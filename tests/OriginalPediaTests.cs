@@ -71,14 +71,9 @@ namespace CivOne.Tests
 				string[] unused = texts.Where(t => !used.Contains(t.Value) && !texts.ContainsKey(t.Key.TrimEnd('2') + "2" == t.Key ? t.Key.TrimEnd('2') : "")).Select(t => t.Key).ToArray();
 				Assert.Empty(unused.Except(gone));
 			}
-			// Every advance and unit with a story also has its picture; so do the buildings but these.
-			string[] plain = { "Palace", "SS Structural", "SS Component", "SS Module" };
-			foreach (ICivilopedia article in all.Where(a => a is IAdvance or IBuilding or IUnit && OriginalPedia.Story(a) is not null))
-			{
-				bool drawn = OriginalPedia.Picture(article) is { } p && p.Pixels.ToByteArray().Distinct().Count() > 3;
-				Assert.True(drawn == (OriginalPedia.Story(article) is not null && !plain.Contains(article.Name)), article.Name);
-			}
-			Assert.Equal(67, all.Count(a => a is IAdvance && OriginalPedia.Picture(a) is not null));
+			// Everything but the concepts has a picture: the original's or our own.
+			foreach (ICivilopedia article in all.Where(a => a is not IConcept))
+				Assert.True(OriginalPedia.Picture(article) is { } p && p.Pixels.ToByteArray().Distinct().Count() > 3, article.Name);
 			Assert.Null(OriginalPedia.Story(new HoverTank()));
 			Assert.NotNull(OriginalSprites.BuildingIcon(new MarketPlace()));
 		}

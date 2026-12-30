@@ -186,14 +186,19 @@ namespace CivOne.Graphics.Sprites
 
 		private static readonly ISprite[] _sprites =
 		{
-			new CachedSprite(GetSettlementCluster),   // 0
-			new CachedSprite(GetAquafarm),            // 1
-			new CachedSprite(GetCanopyArray),         // 2
-			new CachedSprite(GetRepairBay),           // 3
-			new CachedSprite(GetExchangeNode),        // 4
-			new CachedSprite(GetBiofilterWall),       // 5
+			new CachedSprite(() => Original.NewArt.Map("SettlementCluster") ?? GetSettlementCluster()),   // 0
+			new CachedSprite(() => Original.NewArt.Map("Aquafarm") ?? GetAquafarm()),            // 1
+			new CachedSprite(() => Original.NewArt.Map("CanopyArray") ?? GetCanopyArray()),         // 2
+			new CachedSprite(() => Original.NewArt.Map("RepairBay") ?? GetRepairBay()),           // 3
+			new CachedSprite(() => Original.NewArt.Map("ExchangeNode") ?? GetExchangeNode()),        // 4
+			new CachedSprite(() => Original.NewArt.Map("BiofilterWall") ?? GetBiofilterWall()),       // 5
 		};
 
 		internal static ISprite Get(OlvirImprovementType type) => _sprites[(int)type];
+
+		internal static void Reload()
+		{
+			foreach (ISprite sprite in _sprites) (sprite as ICached)?.Clear();
+		}
 	}
 }

@@ -13,8 +13,8 @@ Changes of this fork (branch `original-graphics`) against
 - With those files, the map is drawn in the original graphics: terrain, coasts,
   rivers, specials, roads, improvements, fog, the 28 original units, cities and
   the players' colours. Forested hills are the original hills with original trees
-  on top, and join up with bare hills. Other terrain, specials and units that
-  Scifilization added keep its art. Lakes look like sea, as in 1991. City squares
+  on top, and join up with bare hills. Salt flats are the original desert, bleached.
+  Lakes look like sea, as in 1991. City squares
   no longer show the three marks for wonders, capital and blocked growth.
 - With those files, city squares have the original numbers and names, and a rioting
   city shows the unhappy citizen. Starving, celebrating and cursed cities are not
@@ -27,6 +27,12 @@ Changes of this fork (branch `original-graphics`) against
   the production queue and a missing material under the shields, and growth,
   treasury, corruption, output, culture and the governor in a Data panel (a page of
   its own at 320x200). Sell a building with the red mark beside it.
+- With those files, everything that the 1991 game did not have is drawn in its style:
+  the added buildings and wonders (city screen and Civilopedia), inventions, units,
+  salt flats and forested hills in the Civilopedia, and on the map iron, copper, salt,
+  terraces, moisture farms, transport tubes and the Olvir's improvements. 17 of the
+  original wonders show their picture from the original sheets. The drawings are ours
+  (tools/new_art).
 - With those files, the Civilopedia has the white pages of 1991 with the original
   pictures of advances, units, buildings and terrain and the original stories. What a
   thing does follows in Scifilization's words, because its rules differ. A discovered

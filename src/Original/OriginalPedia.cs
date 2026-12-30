@@ -47,7 +47,10 @@ namespace CivOne.Original
 			public Colour[] Colours = null!;
 		}
 
-		public static Illustration? Picture(ICivilopedia article)
+		// The original's picture, or else our own.
+		public static Illustration? Picture(ICivilopedia article) => Active ? Original(article) ?? NewArt.Picture(article.GetType().Name) : null;
+
+		private static Illustration? Original(ICivilopedia article)
 		{
 			switch (article)
 			{
@@ -66,6 +69,14 @@ namespace CivOne.Original
 					picture.Pixels = ground.AddLayer(picture.Pixels);
 					return picture;
 				}
+				case IWonder wonder when _wonders.TryGetValue(wonder.GetType().Name, out var at):
+				{
+					// The frame around each picture is not part of it.
+					string sheet = at.second ? "WONDERS2.PIC" : "WONDERS.PIC";
+					Illustration? picture = Cut(sheet, at.x, at.y, at.width, at.height, 0);
+					picture?.Pixels.ColourReplace(at.second ? (byte)1 : (byte)2, 0);
+					return picture;
+				}
 				case ITile tile when _terrains.TryGetValue(tile.Type, out var at):
 					return Cut($"ICONPGT{at.sheet}.PIC", at.x, at.y, at.x > 200 ? 104 : 106, 86, PageWhite);
 				default:
@@ -82,7 +93,7 @@ namespace CivOne.Original
 			[UnitType.Musketeers] = ('A', 0, 0), [UnitType.Battleship] = ('A', 1, 0), [UnitType.Ironclad] = ('A', 0, 1),
 			[UnitType.Fighter] = ('A', 1, 1), [UnitType.Transport] = ('A', 0, 2), [UnitType.Bomber] = ('A', 1, 2),
 			[UnitType.Artillery] = ('B', 0, 0), [UnitType.Frigate] = ('B', 1, 0), [UnitType.Trireme] = ('B', 0, 1),
-			[UnitType.Sail] = ('B', 1, 1), [UnitType.Catapult] = ('B', 0, 2), [UnitType.Cannon] = ('B', 1, 2),
+			[UnitType.Sail] = ('B', 1, 1), [UnitType.SeaCaravan] = ('B', 1, 1), [UnitType.Catapult] = ('B', 0, 2), [UnitType.Cannon] = ('B', 1, 2),
 			[UnitType.MechInf] = ('C', 0, 0), [UnitType.Diplomat] = ('C', 1, 0), [UnitType.Cruiser] = ('C', 0, 1),
 			[UnitType.Cavalry] = ('C', 1, 1), [UnitType.Militia] = ('C', 0, 2), [UnitType.Submarine] = ('C', 1, 2),
 			[UnitType.Nuclear] = ('D', 0, 0), [UnitType.Carrier] = ('D', 1, 0), [UnitType.Armor] = ('D', 0, 1),
@@ -99,6 +110,20 @@ namespace CivOne.Original
 			["Factory"] = (3, 1, true), ["PowerPlant"] = (4, 1, false), ["Temple"] = (0, 2, true), ["CityWalls"] = (1, 2, false),
 			["University"] = (2, 2, false), ["MfgPlant"] = (3, 2, true), ["HydroPlant"] = (4, 2, false), ["MarketPlace"] = (0, 3, true),
 			["Aqueduct"] = (1, 3, false), ["MassTransit"] = (2, 3, false), ["SdiDefense"] = (3, 3, true), ["NuclearPlant"] = (4, 3, true),
+		};
+
+		// Of the Pyramids and the Great Wall the second sheet has only a corner.
+		private static readonly Dictionary<string, (bool second, int x, int y, int width, int height)> _wonders = new()
+		{
+			["CopernicusObservatory"] = (false, 126, 1, 57, 53), ["JSBachsCathedral"] = (false, 184, 1, 41, 69),
+			["ManhattanProject"] = (false, 226, 1, 26, 47), ["WomensSuffrage"] = (false, 253, 1, 22, 47),
+			["ShakespearesTheatre"] = (false, 276, 1, 43, 51), ["DarwinsVoyage"] = (false, 40, 69, 62, 47),
+			["UnitedNations"] = (false, 103, 79, 60, 59), ["GreatLibrary"] = (false, 164, 97, 64, 51),
+			["CureForCancer"] = (false, 240, 60, 27, 55), ["MagellansExpedition"] = (false, 268, 53, 51, 62),
+			["MichelangelosChapel"] = (false, 9, 117, 51, 56), ["IsaacNewtonsCollege"] = (false, 103, 139, 55, 60),
+			["HangingGardens"] = (false, 159, 149, 69, 50), ["Lighthouse"] = (false, 229, 116, 40, 83),
+			["ApolloProgram"] = (false, 270, 116, 49, 83), ["HooverDam"] = (true, 1, 14, 147, 20),
+			["Colossus"] = (true, 88, 97, 124, 39),
 		};
 
 		private static readonly Dictionary<Terrain, (int sheet, int x, int y)> _terrains = new()

@@ -215,8 +215,8 @@ namespace CivOne.Graphics.Sprites
 		// Same visual works on land and ocean — cyan reads against grass, sand, and dark blue water.
 		private static Bytemap GetTransportTube(Direction directions)
 		{
-			const byte LINE = 11;
-			const byte HUB  = 15;
+			byte LINE = OriginalPalette.Active ? OriginalPalette.Slot(11) : (byte)11;
+			byte HUB  = OriginalPalette.Active ? OriginalPalette.Slot(15) : (byte)15;
 
 			Bytemap output = new Bytemap(16, 16);
 
@@ -289,6 +289,7 @@ namespace CivOne.Graphics.Sprites
 		// they read as planted rather than quarried (the Mine is the quarry).
 		private static Bytemap GetTerrace()
 		{
+			if (NewArt.Map("Terrace") is Bytemap original) return original;
 			byte[]? over = Free.Improvement("terrace");
 			if (over is not null) return new Bytemap(16, 16).FromByteArray(over);
 
@@ -310,6 +311,7 @@ namespace CivOne.Graphics.Sprites
 		// for terrain, so water-from-air reads at a glance against desert ochre.
 		private static Bytemap GetMoistureFarm()
 		{
+			if (NewArt.Map("MoistureFarm") is Bytemap original) return original;
 			byte[]? over = Free.Improvement("moisture_farm");
 			if (over is not null) return new Bytemap(16, 16).FromByteArray(over);
 
@@ -435,8 +437,8 @@ namespace CivOne.Graphics.Sprites
 		public static readonly ISprite Oil = new CachedSprite(GetSpecial<Swamp>);
 		public static readonly ISprite TundraGame = new CachedSprite(GetSpecial<Tundra>);
 		public static readonly ISprite RiverGold = new CachedSprite(GetSpecial<River>);
-		public static readonly ISprite Copper = new CachedSprite(() => Free.Special("special_copper", Terrain.Hills));
-		public static readonly ISprite Salt = new CachedSprite(() => Free.Special("special_salt", Terrain.Desert));
+		public static readonly ISprite Copper = new CachedSprite(() => NewArt.Map("Copper") ?? Free.Special("special_copper", Terrain.Hills));
+		public static readonly ISprite Salt = new CachedSprite(() => NewArt.Map("Salt") ?? Free.Special("special_salt", Terrain.Desert));
 
 		public static Bytemap? LandCoastErosion(ITile tile)
 		{
@@ -559,6 +561,7 @@ namespace CivOne.Graphics.Sprites
 		public static void ReloadTileCaches()
 		{
 			_faunaSprites.Clear();
+			OlvirSprites.Reload();
 			foreach (object o in new object[]
 			{
 				// base fields under every tile
@@ -568,7 +571,7 @@ namespace CivOne.Graphics.Sprites
 				// rivers and lake shores
 				River, RiverOverlay, LakeShore,
 				// improvement overlays sourced from the tile files
-				Irrigation, Mine, Fortress, Hut, Road, RailRoad, Pollution, Fog, Generic.Fortify,
+				Irrigation, Mine, Fortress, Hut, Road, RailRoad, TransportTube, Pollution, Fog, Generic.Fortify,
 				// special-resource sprites
 				Seals, DesertOil, Game, Shield, Coal, WoodedCoal, Gems, Iron, Fish, Horses, Oil, TundraGame, RiverGold, Copper, Salt,
 			})

@@ -39,7 +39,7 @@ namespace CivOne.Original
 
 		// The terrains of 1991: not the salt flats, nor the forested hills, which are put together.
 		private static bool Known(Terrain type) => type >= Terrain.Desert && type <= Terrain.Grassland2;
-		public static bool Draws(Terrain type) => HasTerrain && (Known(type) || type == Terrain.ForestedHills);
+		public static bool Draws(Terrain type) => HasTerrain && (Known(type) || type == Terrain.ForestedHills || type == Terrain.SaltFlat);
 
 		public static Bytemap? LandBase() => HasTerrain ? Unit257(0, 64) : null;
 		public static Bytemap? OceanBase() => Cut(OriginalArt.Terrain, 0, 160);
@@ -49,9 +49,25 @@ namespace CivOne.Original
 		public static Bytemap? Land(Terrain type, Direction directions)
 		{
 			if (type == Terrain.ForestedHills) return ForestedHills(directions);
+			if (type == Terrain.SaltFlat) return SaltFlat(directions);
 			if (!Known(type)) return null;
 			if (type == Terrain.Grassland2) type = Terrain.Grassland1;
 			return Cut(OriginalArt.Terrain, ((int)directions & 15) * 16, (int)type * 16);
+		}
+
+		// The original desert, bleached, with the cracks of a dry lake.
+		private static Bytemap? SaltFlat(Direction directions)
+		{
+			if (Land(Terrain.Desert, directions) is not Bytemap output) return null;
+			for (int y = 0; y < 16; y++)
+			for (int x = 0; x < 16; x++)
+			{
+				int sand = output[x, y] - OriginalPalette.First;
+				if (sand <= 0) continue;
+				bool crack = (x + (y / 5 % 2) * 4) % 8 == 2 + y % 5 / 3 || y % 5 == 4 && x % 8 != 5;
+				output[x, y] = OriginalPalette.Slot((byte)(crack ? 21 : sand switch { 62 or 83 => 15, 84 => 17, 85 => 18, _ => 19 }));
+			}
+			return output;
 		}
 
 		// Three clumps cut from the forest: the whole forest would hide the hill.
@@ -137,7 +153,7 @@ namespace CivOne.Original
 				case Terrain.Grassland2:
 					return Cut(OriginalArt.Units, 152, 40, 8, SheetBackground) is Bytemap shield
 						? new Bytemap(16, 16).AddLayer(shield, 4, 4) : null;
-				case Terrain.Mountains: return null;                       // iron
+				case Terrain.Mountains: return NewArt.Map("Iron");
 				case Terrain.River: return SpecialOf(Terrain.Mountains);   // gold
 				case Terrain.Desert: return SpecialOf(Terrain.Swamp);      // oil
 				case Terrain.ForestedHills: return SpecialOf(Terrain.Hills);   // coal
@@ -355,10 +371,12 @@ namespace CivOne.Original
 			["UnitedNations"] = (7, 3), ["ApolloProgram"] = (7, 4), ["SETIProgram"] = (0, 5), ["CureForCancer"] = (1, 5),
 		};
 
-		// Null for the buildings and wonders the original did not have.
+		// Null for the buildings and wonders that neither the original nor we have drawn.
 		public static Bytemap? BuildingIcon(IProduction building)
 		{
-			if (!HasCityScreen || !_buildingPlaces.TryGetValue(building.GetType().Name, out var at)) return null;
+			if (!HasCityScreen) return null;
+			if (NewArt.Icon(building.GetType().Name) is Bytemap own) return own;
+			if (!_buildingPlaces.TryGetValue(building.GetType().Name, out var at)) return null;
 			Bytemap icon = OriginalArt.Picture(OriginalArt.Coast)!.Slice(160 + 19 * at.column, 50 + 10 * at.row, 20, 10).ColourReplace(0, 5);
 			return Recolour(icon.FillRectangle(0, 0, 1, 10, 0).FillRectangle(19, 0, 1, 10, 0));
 		}

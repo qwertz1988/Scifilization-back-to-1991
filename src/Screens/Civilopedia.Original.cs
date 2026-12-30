@@ -171,7 +171,7 @@ namespace CivOne.Screens
 			for (byte page = 1; page <= 2; page++)
 			{
 				string[] text = GetBlurb(page);
-				if (text.Length == 0) continue;
+				if (text.Length == 0 || page == 2 && text.SequenceEqual(GetBlurb(1))) continue;   // his inventions say it twice
 				if (rows.Count > 0) rows.Add(new Row());
 				foreach (string paragraph in Join(text)) rows.AddRange(paragraph.Length == 0 ? new[] { new Row() } : Wrap(paragraph, Black));
 			}

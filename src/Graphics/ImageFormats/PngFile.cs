@@ -77,6 +77,8 @@ namespace CivOne.Graphics.ImageFormats
 			catch { return null!; }
 		}
 
+		internal static byte[] ReadRgba(byte[] file, out int width, out int height) => Decode(file, out width, out height);
+
 		private static int ReadBE32(byte[] d, int i)
 			=> (d[i] << 24) | (d[i + 1] << 16) | (d[i + 2] << 8) | d[i + 3];
 
