@@ -12,8 +12,8 @@ namespace CivOne.Original
 	internal static class NewUnitArt
 	{
 		// Colour numbers of the original palette. 10 and 2 become the player's colours.
-		private const string Letters = ".KWgdbsRrBncTYGeL";
-		private static readonly byte[] Inks = { 10, 5, 15, 7, 8, 6, 45, 4, 12, 1, 9, 11, 3, 14, 39, 38, 42 };
+		private const string Letters = ".KWgdbsRrBncTYGeL1234567";   // digits: greys, light to dark
+		private static readonly byte[] Inks = { 10, 5, 15, 7, 8, 6, 45, 4, 12, 1, 9, 11, 3, 14, 39, 38, 42, 17, 19, 21, 23, 25, 27, 29 };
 		private const byte Light = 10, Dark = 2, White = 15;
 
 		// Aircraft stand on a disc, as the original ones do; the others in a box that fits them.
@@ -114,11 +114,13 @@ namespace CivOne.Original
 			[UnitType.CruiseMissile] = new[]
 			{
 				".............",
-				".WW..........",
-				"..WgKggggBgg.",
-				"YrWWgWWWWTWWg",
-				"..gdKddddBdd.",
-				".gg..........",
+				".34..........",
+				"..34.........",
+				"..222111112..",
+				"Y333377773332",
+				"..655555555..",
+				"..56..76.....",
+				".56..........",
 				".............",
 			},
 			[UnitType.FusionInf] = new[]

@@ -28,7 +28,7 @@ def load(path):
         else: px.append(out[k]); k += 1
     return px, pal
 
-INK = dict(zip('.KWgdbsRrBncTYGeL', (10, 5, 15, 7, 8, 6, 45, 4, 12, 1, 9, 11, 3, 14, 39, 38, 42)))
+INK = dict(zip('.KWgdbsRrBncTYGeL1234567', (10, 5, 15, 7, 8, 6, 45, 4, 12, 1, 9, 11, 3, 14, 39, 38, 42, 17, 19, 21, 23, 25, 27, 29)))
 
 def tile(rows, disc):
     """The drawing in its frame: 16x16 colour numbers, 0 is transparent."""
