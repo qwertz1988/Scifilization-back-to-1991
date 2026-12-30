@@ -1,9 +1,9 @@
 """python pack.py: draws everything into resources/new_art.png, with the places in new_art.txt."""
 import os
 from PIL import Image
-import buildings, wonders, inventions, units, terrains, icons, mapart
+import buildings, wonders, inventions, units, units_new, terrains, icons, mapart
 here = os.path.dirname(os.path.abspath(__file__)); out = os.path.join(here, '..', '..', 'resources')
-items = [(f'{kind} {n}', f().picture()) for kind, m in (('book', buildings), ('book', wonders), ('book', inventions), ('book', units), ('book', terrains), ('icon', icons), ('map', mapart)) for n, f in m.ALL.items()]
+items = [(f'{kind} {n}', f().picture()) for kind, m in (('book', buildings), ('book', wonders), ('book', inventions), ('book', units), ('book', units_new), ('book', terrains), ('icon', icons), ('map', mapart)) for n, f in m.ALL.items()]
 assert len({n for n, _ in items}) == len(items)
 items.sort(key=lambda i: (-i[1].height, i[0]))
 W, x, y, row, places = 512, 0, 0, 0, []

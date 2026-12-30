@@ -198,6 +198,14 @@ namespace CivOne.Units
 				attackStrength *= 2;
 			}
 			report?.Add("Easy level", before, attackStrength);
+			before = attackStrength;
+
+			// Ours, not of 1991: a helicopter hunts tanks, and fighters hunt helicopters.
+			if (this is AttackHelicopter && AttackHelicopter.Armoured(defendUnit)) attackStrength += attackStrength / 2;
+			report?.Add("Against tanks", before, attackStrength);
+			before = attackStrength;
+			if (this is Fighter or ReaperDrone && defendUnit is AttackHelicopter) attackStrength *= 2;
+			report?.Add("Against helicopter", before, attackStrength);
 
 			return attackStrength;
 		}
@@ -206,6 +214,16 @@ namespace CivOne.Units
 
 		private int Defence(IUnit defendUnit, IUnit attackUnit, BattleReport.Side? report)
 		{
+			// A Mobile SAM meets anything that flies on its own terms, wherever it stands.
+			if (attackUnit.Class == UnitClass.Air && defendUnit is MobileSam)
+			{
+				int against = MobileSam.AirDefense * 8;
+				report?.Add("Against aircraft", defendUnit.Defense, MobileSam.AirDefense);
+				if (defendUnit.Veteran) against += against / 2;
+				if (defendUnit.Veteran) report?.Add("Veteran", 2, 3);
+				return against;
+			}
+
 			// Air attack on a non-air defender strips the defender's bonuses. A SAM Battery
 			// blunts that — it does not cancel it.
 			//
@@ -216,7 +234,8 @@ namespace CivOne.Units
 			// still loses the terrain bonus, because a mountainside does not hide a city from
 			// the air. A fortified defender in a SAM city therefore stands at roughly three
 			// times a defender caught in the open, without making air attack pointless.
-			if (attackUnit.Class == UnitClass.Air && defendUnit.Class != UnitClass.Air)
+			// A helicopter comes in low and gets none of this.
+			if (attackUnit.Class == UnitClass.Air && defendUnit.Class != UnitClass.Air && attackUnit is not AttackHelicopter)
 			{
 				bool hasSam = defendUnit.Tile.City?.HasBuilding<Buildings.SamBattery>() == true;
 				int baseDefend = (int)defendUnit.Defense * 2;
@@ -293,6 +312,13 @@ namespace CivOne.Units
 			{
 				defendStrength += (defendStrength / 2);
 				report?.Add("Veteran", 2, 3);
+			}
+
+			// Ours, not of 1991: pikes against riders.
+			if (defendUnit is Pikemen && Pikemen.Mounted(attackUnit))
+			{
+				defendStrength += (defendStrength / 2);
+				report?.Add("Against riders", 2, 3);
 			}
 
 			return defendStrength;
@@ -637,6 +663,7 @@ namespace CivOne.Units
 						else
 						{
 							MovesLeft--;
+							if (this is AttackHelicopter helicopter) helicopter.AttacksMade++;
 						}
 					}
 					Movement = null;
@@ -658,7 +685,7 @@ namespace CivOne.Units
 						bool wallProtected = cc.HasBuilding<CityWalls>()
 							|| (!Game.WonderObsolete<Wonders.GreatWall>()
 							    && Game.GetPlayer(cc.Owner)?.HasWonder<Wonders.GreatWall>() == true);
-						if (!wallProtected)
+						if (!wallProtected && this is not MobileSam)   // it shot at a parked aircraft
 							cc.Size--;
 					}
 				};
@@ -761,6 +788,18 @@ namespace CivOne.Units
 			MovesLeft = 0;
 		}
 
+		// Why this unit may not attack that tile, in two lines, or null when it may.
+		protected virtual string[]? Refusal(ITile target) =>
+			Class != UnitClass.Air && target.City is null && target.Units.All(u => u.Class == UnitClass.Air && u is not AttackHelicopter)
+				? new[] { "Only aircraft can", "attack aircraft." } : null;
+
+		private bool Refuses(ITile target)
+		{
+			if (Refusal(target) is not string[] why) return false;
+			if (Human == Owner) GameTask.Enqueue(Message.Error("-- Civilization Note --", why));
+			return true;
+		}
+
 		public virtual bool MoveTo(int relX, int relY)
 		{
 			if (Movement is not null)
@@ -784,11 +823,8 @@ namespace CivOne.Units
 				// and the missiles where the retired Fighter stood. A Bomber that had struck sat
 				// at defence 1 beside its target and anything killed it: 19 of 21 Federation
 				// Bombers died that way (Oct 2026). In a city they are garrison like any other.
-				if (Class != UnitClass.Air && moveTarget.City is null && moveTarget.Units.All(u => u.Class == UnitClass.Air))
-				{
-					if (Human == Owner) GameTask.Enqueue(Message.Error("-- Civilization Note --", "Only aircraft can", "attack aircraft."));
-					return false;
-				}
+				// Two exceptions: a Mobile SAM, and a helicopter that has landed.
+				if (Refuses(moveTarget)) return false;
 				return Confront(relX, relY);
 			}
 			// Zone of control blocks a step between two tiles that both border an enemy unit
@@ -864,6 +900,7 @@ namespace CivOne.Units
 			}
 			if (moveTarget.City is not null && moveTarget.City.Owner != Owner)
 			{
+				if (this is MobileSam && Refuses(moveTarget)) return false;
 				return Confront(relX, relY);
 			}
 

@@ -24,8 +24,9 @@ namespace CivOne.Advances
 
 		private static readonly string[] _page2 =
 		{
-			"It retires KNIGHTS: the age of the",
-			"horse ends in a single advance.",
+			"It retires KNIGHTS and DRAGOONS:",
+			"the age of the horse ends in a",
+			"single advance.",
 			"",
 			"Armor attacks heavily and can hold",
 			"what it takes, which makes it the",

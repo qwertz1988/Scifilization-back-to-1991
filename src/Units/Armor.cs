@@ -30,13 +30,18 @@ namespace CivOne.Units
 			"Requires THE AUTOMOBILE.",
 			"Needs OIL: +50% shields without.",
 			"",
-			"Automobile also retires KNIGHTS.",
+			"Automobile also retires KNIGHTS and",
+			"DRAGOONS.",
 			"The change from horse to engine",
 			"happens in a single advance.",
 			"",
 			"Armor can strike, take a city and",
 			"hold it, which no earlier attacker",
 			"managed well.",
+			"",
+			"Beware the ATTACK HELICOPTER in",
+			"open country. Catch it on the",
+			"ground and Armor wins.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

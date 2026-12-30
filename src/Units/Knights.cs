@@ -14,7 +14,7 @@ namespace CivOne.Units
 {
 	internal class Knights : BaseUnitLand
 	{
-		public override UnitType? UpgradesTo => UnitType.Armor;
+		public override UnitType? UpgradesTo => UnitType.Dragoons;
 		private static readonly string[] _page1 =
 		{
 			"KNIGHTS are armoured horsemen who",
@@ -37,6 +37,7 @@ namespace CivOne.Units
 			"",
 			"GUNPOWDER blunts them; MUSKETEERS",
 			"behind walls will stop a charge.",
+			"PIKEMEN blunt it before that.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

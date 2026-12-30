@@ -37,7 +37,9 @@ namespace CivOne.Units
 			"moving between the cities that",
 			"need them.",
 			"",
-			"Nothing renders them obsolete.",
+			"Nothing renders them obsolete, but",
+			"the ATTACK HELICOPTER is half again",
+			"as strong against them.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

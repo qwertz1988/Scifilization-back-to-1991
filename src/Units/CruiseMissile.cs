@@ -48,7 +48,8 @@ namespace CivOne.Units
 			"consumes the missile — hit or",
 			"miss.",
 			"",
-			"SAM BATTERIES blunt it.",
+			"SAM BATTERIES and the MOBILE SAM",
+			"blunt it.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

@@ -40,7 +40,11 @@ namespace CivOne.Units
 			"There is no one aboard, so its",
 			"absence troubles no one at home.",
 			"",
-			"SAM BATTERIES blunt it.",
+			"Twice as strong against an ATTACK",
+			"HELICOPTER.",
+			"",
+			"SAM BATTERIES and the MOBILE SAM",
+			"blunt it.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

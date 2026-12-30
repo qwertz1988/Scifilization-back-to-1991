@@ -18,7 +18,8 @@ namespace CivOne.Advances
 			"ROCKETRY builds engines that carry",
 			"their own air and need none.",
 			"",
-			"Allows the SAM BATTERY and, with",
+			"Allows the SAM BATTERY, the MOBILE",
+			"SAM, the CRUISE MISSILE and, with",
 			"THE MANHATTAN PROJECT, the NUCLEAR",
 			"missile.",
 		};
@@ -29,6 +30,9 @@ namespace CivOne.Advances
 			"warhead across the world will",
 			"shortly carry colonists away from",
 			"it.",
+			"",
+			"The battery guards a city, the",
+			"MOBILE SAM an army on the march.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

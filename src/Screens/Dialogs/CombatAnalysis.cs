@@ -29,6 +29,14 @@ namespace CivOne.Screens.Dialogs
 		// The rules count in eighths, so the values and their strengths are read on one scale.
 		private static string Plain(int eighths) => (eighths / 8.0).ToString("0.0", CultureInfo.InvariantCulture);
 
+		// A name leaves room for the number at the end of its column: "Helicopter", if the whole does not fit.
+		internal static string Fit(string name)
+		{
+			int room = Column - 20 - 4 - Resources.GetTextSize(0, "99").Width;
+			while (name.Contains(' ') && Resources.GetTextSize(0, name).Width > room) name = name.Substring(name.IndexOf(' ') + 1);
+			return name;
+		}
+
 		private static int Centre(int canvas, int size) => Math.Max(1, (canvas - size) / 2);
 
 		public CombatAnalysis(BattleReport report)
@@ -48,7 +56,7 @@ namespace CivOne.Screens.Dialogs
 				DialogBox.FillRectangle(x - 2, top - 1, Column + 4, IconRow, won ? good : bad);
 				DialogBox.DrawText(role, 0, ink, x, 16);
 				DialogBox.AddLayer(side.Picture, x, top);
-				DialogBox.DrawText(side.Name, 0, white, x + 20, top + 5);
+				DialogBox.DrawText(Fit(side.Name), 0, white, x + 20, top + 5);
 				DialogBox.DrawText($"{side.Value}", 0, white, right, top + 5, TextAlign.Right);
 
 				int y = bonusTop;

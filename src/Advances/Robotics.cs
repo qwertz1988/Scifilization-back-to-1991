@@ -18,17 +18,20 @@ namespace CivOne.Advances
 			"ROBOTICS sets machines to build",
 			"machines.",
 			"",
-			"Allows ARTILLERY, the",
+			"Allows ARTILLERY, the ATTACK",
+			"HELICOPTER, the REAPER DRONE, the",
 			"MANUFACTURING PLANT and the SS",
 			"MODULE.",
 		};
 
 		private static readonly string[] _page2 =
 		{
-			"It retires the CANNON.",
+			"It retires the CANNON and the",
+			"FIGHTER.",
 			"",
 			"Artillery outguns every other land",
-			"unit and ignores CITY WALLS.",
+			"unit and ignores CITY WALLS. The",
+			"ATTACK HELICOPTER hunts tanks.",
 			"",
 			"The manufacturing plant doubles a",
 			"city's shields again — and",

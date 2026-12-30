@@ -35,7 +35,8 @@ namespace CivOne.Units
 			"not force.",
 			"",
 			"CHIVALRY replaces them with the",
-			"far heavier KNIGHTS.",
+			"far heavier KNIGHTS. PIKEMEN stand",
+			"half again as strong against them.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

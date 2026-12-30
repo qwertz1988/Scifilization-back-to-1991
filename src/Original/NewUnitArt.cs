@@ -17,7 +17,7 @@ namespace CivOne.Original
 		private const byte Light = 10, Dark = 2, White = 15;
 
 		// Aircraft stand on a disc, as the original ones do; the others in a box that fits them.
-		private static readonly HashSet<UnitType> OnDisc = new() { UnitType.Dirigible };
+		private static readonly HashSet<UnitType> OnDisc = new() { UnitType.Dirigible, UnitType.AttackHelicopter };
 
 		private static readonly Dictionary<UnitType, string[]> Drawings = new()
 		{
@@ -196,6 +196,83 @@ namespace CivOne.Original
 				".KKKKKKKKKKK.",
 				"...KRK.K.....",
 				"...KRK.......",
+				".............",
+			},
+			[UnitType.Pikemen] = new[]
+			{
+				"...........WW",
+				"..........WW.",
+				"...gg....b...",
+				"..gggg..b....",
+				"..dsKd.b.....",
+				"..sss.b......",
+				"..RRRsb......",
+				".RYYRb.......",
+				".RYYsR.......",
+				".RRbRR.......",
+				"..brrrr......",
+				".bKK.rKK.....",
+				"bbbKKbKKKbbbb",
+			},
+			[UnitType.Dragoons] = new[]
+			{
+				"...KKK.......",
+				"..KKKKK......",
+				"...ssK.......",
+				"..GGGsbKKKKKK",
+				".GGGGG...dg..",
+				"..GGG...dggg.",
+				"..WWW.gdggKgg",
+				".dgWWggggg..g",
+				"dggWgggggg...",
+				"d.gggggggg...",
+				"d.g.g..g.g...",
+				"..g.g..g..g..",
+				"bKKbKKbKKbKKb",
+			},
+			[UnitType.MachineGunners] = new[]
+			{
+				".............",
+				"..GGG........",
+				".GGGGG.......",
+				"..ssK........",
+				"..sss.KKK....",
+				".GGGsKKKKKKKK",
+				"GGGGGGsKK....",
+				"GGGGG.K.K....",
+				"GGGGGK...K...",
+				"bbbbbbbbbbbbb",
+			},
+			[UnitType.MobileSam] = new[]
+			{
+				"...........g.",
+				"WWWWWWWWR.gW.",
+				"gggggggg..gW.",
+				"WWWWWWWWR.gW.",
+				"gggggggg...g.",
+				"..dd.dd....d.",
+				"..GGGGGG...d.",
+				".GGLGGGGGGGG.",
+				"GGGGGGGGGGGGG",
+				"KKKKKKKKKKKKK",
+				"KdKdKdKdKdKdK",
+				".KKKKKKKKKKK.",
+				"bbbbbbbbbbbbb",
+			},
+			[UnitType.AttackHelicopter] = new[]
+			{
+				".............",
+				".............",
+				".KKKKKKKKKKK.",
+				"......K......",
+				".....GGG.....",
+				"....GcWcG....",
+				"....GcccG....",
+				".dKKGGGGGKKd.",
+				".Rd.GGGGG.dR.",
+				"....dGGGd....",
+				".....KKK.....",
+				"....K...K....",
 				".............",
 			},
 		};

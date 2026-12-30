@@ -76,5 +76,11 @@ namespace CivOne.Enums
 		// another civilization — the answer to a trade route cut by somebody else's network
 		// that does not require going to war over it.
 		Dirigible = 40,
+		// Five units of the original-graphics fork (Dec 2026).
+		Pikemen = 41,
+		Dragoons = 42,
+		MachineGunners = 43,
+		MobileSam = 44,
+		AttackHelicopter = 45,
 	}
 }

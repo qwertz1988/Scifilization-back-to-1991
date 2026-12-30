@@ -3910,6 +3910,44 @@ namespace CivOne
 		// missile with one turn of fuel ran dry on that empty square, or over the sea on the way
 		// (the user, Oct 2026). A missile is spent either way, so it may use its whole range;
 		// anything that has to come back may use half.
+		// A helicopter strikes what it is at least even with, and only from where it can stand
+		// afterwards: over land, or with the moves to get home. Otherwise it waits in the city
+		// of ours nearest the target.
+		private void FlyHelicopter(AttackHelicopter unit)
+		{
+			byte own = unit.Owner;
+			int To(int x, int y) => Common.DistanceToTile(unit.X, unit.Y, x, y);
+			int HomeFrom(int x, int y) => Player.Cities.Length == 0 ? 99 : Player.Cities.Min(c => Common.DistanceToTile(c.X, c.Y, x, y));
+			IUnit? mark = unit.AttacksMade >= AttackHelicopter.AttacksPerTurn ? null : Game.GetUnits()
+				.Where(u => u.Owner != own && (u.Owner == 0 || Player.IsAtWar(Game.GetPlayer(u.Owner)))
+				         && To(u.X, u.Y) <= unit.MovesLeft && u.Tile is not null && Player.Visible(u.X, u.Y)
+				         && (To(u.X, u.Y) + HomeFrom(u.X, u.Y) <= unit.MovesLeft || u.Tile.GetBorderTiles().All(t => t is null || !t.IsOcean))
+				         && unit.MayAttack(u.Tile) && unit.EvenOrBetter(u.Tile))
+				.OrderByDescending(u => AttackHelicopter.Armoured(u)).ThenBy(u => To(u.X, u.Y)).FirstOrDefault();
+			if (mark is not null) { unit.Goto = new Point(mark.X, mark.Y); return; }
+
+			City? stand = Player.Cities.Where(c => c.Tile is not null && To(c.X, c.Y) <= unit.MovesLeft)
+				.OrderBy(c => _attackTarget is null ? To(c.X, c.Y) : Common.DistanceToTile(c.X, c.Y, _attackTarget.X, _attackTarget.Y))
+				.ThenBy(c => To(c.X, c.Y)).FirstOrDefault();
+			if (stand is null && unit.Tile.IsOcean)
+				stand = Player.Cities.OrderBy(c => To(c.X, c.Y)).FirstOrDefault();
+			if (stand is null || To(stand.X, stand.Y) == 0) unit.SkipTurn();
+			else unit.Goto = new Point(stand.X, stand.Y);
+		}
+
+		// A Mobile SAM shoots at what has landed beside it, and otherwise keeps to a city.
+		private void MoveSam(IUnit unit)
+		{
+			ITile? parked = unit.Tile.GetBorderTiles().FirstOrDefault(t => t is not null && t.City is null && t.Units.Length > 0
+				&& t.Units.All(u => u.Class == UnitClass.Air && u.Owner != unit.Owner && (u.Owner == 0 || Player.IsAtWar(Game.GetPlayer(u.Owner)))));
+			if (parked is not null && !unit.Tile.IsOcean) { unit.Goto = new Point(parked.X, parked.Y); return; }
+			City? post = unit.Tile.City is not null ? null : Player.Cities
+				.Where(c => c.Tile is not null && c.Tile.ContinentId == unit.Tile.ContinentId)
+				.OrderBy(c => Common.DistanceToTile(unit.X, unit.Y, c.X, c.Y)).FirstOrDefault();
+			if (post is null) unit.SkipTurn();
+			else unit.Goto = new Point(post.X, post.Y);
+		}
+
 		private void FlyStrike(IUnit unit)
 		{
 			int fuel = (unit as BaseUnitAir)?.FuelLeft ?? unit.MovesLeft;
@@ -4365,6 +4403,8 @@ namespace CivOne
 			StrategyStance stance = GetStance();
 
 			if (unit is Dirigible) { FlyAirlift(unit); return; }
+			if (unit is AttackHelicopter gunship) { FlyHelicopter(gunship); return; }
+			if (unit is MobileSam) { MoveSam(unit); return; }
 			if (unit.Class == UnitClass.Air) { FlyStrike(unit); return; }
 
 			// Naval units
@@ -5038,8 +5078,10 @@ namespace CivOne
 		private IProduction BestDefender()
 		{
 			if (Player.HasAdvance<LaborUnion>())    return new MechInf();
+			if (Player.HasAdvance<Steel>())         return new MachineGunners();
 			if (Player.HasAdvance<Conscription>())  return new Riflemen();
 			if (Player.HasAdvance<Gunpowder>())     return new Musketeers();
+			if (Player.HasAdvance<Feudalism>())     return new Pikemen();
 			if (Player.HasAdvance<BronzeWorking>()) return new Phalanx();
 			return new Militia();
 		}
@@ -5056,6 +5098,14 @@ namespace CivOne
 			int have = Game.GetUnits().Count(u => u.Owner == id && u is Bomber)
 				+ OnOrder(p => p is Bomber);
 			return have < Math.Max(1, Player.Cities.Length / 4);
+		}
+
+		// One of these to so many cities, the ones on order included, as with the Bombers.
+		private bool Short<T>(IUnit unit, int citiesEach) where T : IUnit
+		{
+			if (!Player.ProductionAvailable(unit)) return false;
+			byte id = Game.PlayerNumber(Player);
+			return Game.GetUnits().Count(u => u.Owner == id && u is T) + OnOrder(p => p is T) < Math.Max(1, Player.Cities.Length / citiesEach);
 		}
 
 		// The Federation's last stand: down to its last cities it reaches for the bomb, without
@@ -5076,6 +5126,7 @@ namespace CivOne
 		{
 			if (Player.HasAdvance<Automobile>())       return new Armor();
 			if (Player.HasAdvance<Metallurgy>())       return new Cannon();
+			if (Player.HasAdvance<Gunpowder>())        return new Dragoons();
 			if (Player.HasAdvance<Chivalry>())         return new Knights();
 			if (Player.HasAdvance<TheWheel>())         return new Chariot();
 			if (Player.HasAdvance<HorsebackRiding>())  return new Cavalry();
@@ -5357,7 +5408,7 @@ namespace CivOne
 		// to build, because a garrison outranks a wonder and hides it.
 		// The per-city trim in AI.cs keeps this many foot defenders and disbands the rest.
 		internal const int GarrisonLimit = 4;
-		internal static bool FootDefender(IUnit u) => u is Militia || u is Phalanx || u is Musketeers || u is Riflemen || u is MechInf;
+		internal static bool FootDefender(IUnit u) => u is Militia || u is Phalanx || u is Musketeers || u is Riflemen || u is MechInf || u is Pikemen || u is MachineGunners;
 		private static bool GarrisonFull(City city) => city.Tile?.Units.Count(FootDefender) >= GarrisonLimit;
 
 		internal IProduction[] ProductionPlan(City city) => PlanProduction(city, GetStance()).ToArray();
@@ -6286,6 +6337,10 @@ namespace CivOne
 					if (Player.HasAdvance<Robotics>()) consider(new ReaperDrone());
 				}
 				if (SenateRaisesArmies && BombersShort()) consider(new Bomber());
+				if (SenateRaisesArmies && Short<AttackHelicopter>(new AttackHelicopter(), 5)) consider(new AttackHelicopter());
+				// Where no battery stands, and only when there is something to shoot at.
+				if (SomebodyIsFlying() && !city.HasBuilding<SamBattery>() && !city.Tile.Units.Any(u => u is MobileSam)
+				    && Short<MobileSam>(new MobileSam(), 4)) consider(new MobileSam());
 			}
 		}
 

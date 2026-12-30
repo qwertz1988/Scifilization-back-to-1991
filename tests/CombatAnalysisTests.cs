@@ -222,7 +222,7 @@ namespace CivOne.Tests
 			Save(Fight(Put(g.GetPlayer(0), UnitType.Knights, X), Put(us, UnitType.Settlers, X - 1)), name + "_barbarian");
 			// Every name must leave room for the number at the end of its column.
 			foreach (IUnit u in Reflect.GetUnits())
-				Assert.InRange(Resources.Instance.GetText(((ICivilopedia)u).Name, 0, 15).Width, 1, 126 - 20 - 4 - Resources.Instance.GetText("99", 0, 15).Width);
+				Assert.InRange(Resources.Instance.GetText(CombatAnalysis.Fit(((ICivilopedia)u).Name), 0, 15).Width, 1, 126 - 20 - 4 - Resources.Instance.GetText("99", 0, 15).Width);
 		}
 
 		[Theory]

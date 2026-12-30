@@ -14,7 +14,7 @@ namespace CivOne.Units
 {
 	internal class Phalanx : BaseUnitLand
 	{
-		public override UnitType? UpgradesTo => UnitType.Musketeers;
+		public override UnitType? UpgradesTo => UnitType.Pikemen;
 		private static readonly string[] _page1 =
 		{
 			"A PHALANX is a wall of shields and",
@@ -37,6 +37,9 @@ namespace CivOne.Units
 			"",
 			"They attack poorly; leave that to",
 			"Legions and Chariots.",
+			"",
+			"PIKEMEN follow them: as strong, and",
+			"better against riders.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

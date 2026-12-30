@@ -19,7 +19,8 @@ namespace CivOne.Advances
 			"tough, and ships may be built to",
 			"any size.",
 			"",
-			"Allows the BATTLESHIP.",
+			"Allows the BATTLESHIP and MACHINE",
+			"GUNNERS.",
 		};
 
 		private static readonly string[] _page2 =
@@ -27,6 +28,9 @@ namespace CivOne.Advances
 			"A battleship is a fleet in itself",
 			"and a burden on the treasury.",
 			"Build one, not four.",
+			"",
+			"On land MACHINE GUNNERS make every",
+			"attack expensive, until ARMOR.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

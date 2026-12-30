@@ -19,7 +19,7 @@ namespace CivOne.Tests
 		// A Monarchy with every advance, four cities on a grassland strip, at war with a rival
 		// whose city stands six tiles east of the last: only a city within 8 tiles of a
 		// hostile builds for the war (LocalStance), so the tests ask that one.
-		private static (Game g, Player p, City[] cities) AnAirPowerAtWar(Civilizations.ICivilization? civ = null)
+		internal static (Game g, Player p, City[] cities) AnAirPowerAtWar(Civilizations.ICivilization? civ = null)
 		{
 			Sim.NewGame(width: 80, height: 50);
 			Settings.Instance.Autopilot = false;

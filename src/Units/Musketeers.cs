@@ -32,7 +32,7 @@ namespace CivOne.Units
 			"Made obsolete by CONSCRIPTION.",
 			"",
 			"When Gunpowder is discovered, every",
-			"MILITIA and PHALANX you own is",
+			"MILITIA, PHALANX and PIKEMEN is",
 			"outclassed at once. Upgrade the",
 			"garrisons of your border cities",
 			"first.",

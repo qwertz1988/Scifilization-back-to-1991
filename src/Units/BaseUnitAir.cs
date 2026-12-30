@@ -24,8 +24,17 @@ namespace CivOne.Units
 
 		private bool AtBase => Map[X, Y].City is not null || Map[X, Y].Units.Any(u => u is Carrier) || Submarine.Holds(this);
 
+		// Whether it may stand where it is without a base, as a helicopter does on land.
+		protected virtual bool Lands => false;
+
 		private void HandleFuel()
 		{
+			// Down on the ground is refuelled, but not the end of the flight.
+			if (Lands)
+			{
+				FuelLeft = TotalFuel;
+				return;
+			}
 			if (AtBase)
 			{
 				MovesLeft = 0;
@@ -63,7 +72,7 @@ namespace CivOne.Units
 
 		public override void NewTurn()
 		{
-			if (AtBase)
+			if (AtBase || Lands)
 				FuelLeft = TotalFuel;
 
 			if (FuelLeft < Move)

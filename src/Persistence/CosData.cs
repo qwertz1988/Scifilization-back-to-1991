@@ -426,6 +426,8 @@ namespace CivOne.Persistence
 		public bool? RoadToRail { get; set; }   // true: the order lays rail
 		// Air unit fuel (null = full / not an air unit)
 		public int? FuelLeft { get; set; }
+		// Attacks an Attack Helicopter has made this turn (null = none)
+		public int? AttacksMade { get; set; }
 		// Turn this unit was salvaged off a foreign army (null = built, or already
 		// reverse-engineered). See BaseUnit.Salvage.
 		public int? CapturedOn { get; set; }

@@ -774,7 +774,7 @@ namespace CivOne
 				return;
 			}
 
-			if (unit is Militia || unit is Phalanx || unit is Musketeers || unit is Riflemen || unit is MechInf)
+			if (unit is Militia || unit is Phalanx || unit is Musketeers || unit is Riflemen || unit is MechInf || unit is Pikemen || unit is MachineGunners)
 			{
 				// Trim excess defenders in cities (per-city cap of 4). The planner reads the same
 				// limit (GarrisonFull) so as not to build what this would disband.
@@ -783,8 +783,10 @@ namespace CivOne
 					IUnit? disband = null;
 					if ((disband = unit.Tile.Units.FirstOrDefault(x => x != unit && x is Militia)) is not null) { Game.DecommissionUnit(disband); continue; }
 					if ((disband = unit.Tile.Units.FirstOrDefault(x => x != unit && x is Phalanx)) is not null) { Game.DecommissionUnit(disband); continue; }
+					if ((disband = unit.Tile.Units.FirstOrDefault(x => x != unit && x is Pikemen)) is not null) { Game.DecommissionUnit(disband); continue; }
 					if ((disband = unit.Tile.Units.FirstOrDefault(x => x != unit && x is Musketeers)) is not null) { Game.DecommissionUnit(disband); continue; }
 					if ((disband = unit.Tile.Units.FirstOrDefault(x => x != unit && x is Riflemen)) is not null) { Game.DecommissionUnit(disband); continue; }
+					if ((disband = unit.Tile.Units.FirstOrDefault(x => x != unit && x is MachineGunners)) is not null) { Game.DecommissionUnit(disband); continue; }
 					if ((disband = unit.Tile.Units.FirstOrDefault(x => x != unit && x is MechInf)) is not null) { Game.DecommissionUnit(disband); continue; }
 					break; // unit itself is the only remaining candidate — leave it alone
 				}

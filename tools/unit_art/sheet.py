@@ -1,5 +1,5 @@
 """Draws the unit options on the original map, for choosing. Usage:
-python tools/unit_art/sheet.py <Civ 1 folder> <output.png, OUTSIDE the repo> [options file]
+python tools/unit_art/sheet.py <Civ 1 folder> <output.png, OUTSIDE the repo> [options file] [columns]
 The picture shows original art next to ours, so it must never be committed."""
 import os, struct, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -83,10 +83,10 @@ def main():
             for x in range(w): im.putpixel((x, y), rgb(px[(64 + y % 16) * 320 + x % 16]))
         return im
     font = ImageFont.load_default(20)
-    cols = 4
+    cols = int(sys.argv[4]) if len(sys.argv) > 4 else 4
     rows = -(-len(units) // cols)
     out = Image.new('RGB', (1500, 60 + 210 * rows + 150), (240, 240, 240)); d = ImageDraw.Draw(out)
-    d.text((20, 18), 'Each option large, then smaller. Red = barbarians, the only owners of the monsters', (0, 0, 0), font)
+    d.text((20, 18), 'Each option large, then smaller.' + (' Red = barbarians, the only owners of the monsters' if any(n.endswith('barbarian') for n, _ in units) else ''), (0, 0, 0), font)
     for i, (n, t) in enumerate(units):
         x, y = 20 + i % cols * 370, 60 + i // cols * 210
         only_red = n.endswith('barbarian')

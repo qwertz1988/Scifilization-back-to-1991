@@ -1,0 +1,61 @@
+# Ninth round: Mobile SAM 5 of options8.txt and three more like it.
+
+@ Mobile SAM 5: as before
+...........R.
+.......WWWWWR
+...WWWWWggg..
+...ggg.....R.
+.......WWWWWR
+...WWWWWggg..
+...ggg.dd....
+...GGGGGGG...
+.GGLGGGGGGGG.
+KKKKKKKKKKKKK
+KdKdKdKdKdKdK
+.KKKKKKKKKKK.
+bbbbbbbbbbbbb
+
+@ Mobile SAM 7: two thick, steeper
+..........RR.
+........WWWR.
+......WWWgg..
+....WWWgg.RR.
+...WWgg.WWWR.
+...gg.WWWgg..
+....WWWgg....
+...WWgg......
+..GGGGGGGG...
+.GGLGGGGGGGG.
+KKKKKKKKKKKKK
+KdKdKdKdKdKdK
+bbbbbbbbbbbbb
+
+@ Mobile SAM 8: level, with radar
+...........g.
+WWWWWWWWR.gW.
+gggggggg..gW.
+WWWWWWWWR.gW.
+gggggggg...g.
+..dd.dd....d.
+..GGGGGG...d.
+.GGLGGGGGGGG.
+GGGGGGGGGGGGG
+KKKKKKKKKKKKK
+KdKdKdKdKdKdK
+.KKKKKKKKKKK.
+bbbbbbbbbbbbb
+
+@ Mobile SAM 9: one missile away
+..........WWR
+........WWWg.
+......YWgg...
+....YRY......
+......WWWWWR.
+..WWWWWggg...
+..gggdd......
+..GGGGGGG....
+.GGLGGGGGGGG.
+KKKKKKKKKKKKK
+KdKdKdKdKdKdK
+.KKKKKKKKKKK.
+bbbbbbbbbbbbb

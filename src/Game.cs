@@ -4038,6 +4038,11 @@ namespace CivOne
 				case UnitType.CruiseMissile: unit = new CruiseMissile(); break;
 				case UnitType.ReaperDrone: unit = new ReaperDrone(); break;
 				case UnitType.Dirigible: unit = new Dirigible(); break;
+				case UnitType.Pikemen: unit = new Pikemen(); break;
+				case UnitType.Dragoons: unit = new Dragoons(); break;
+				case UnitType.MachineGunners: unit = new MachineGunners(); break;
+				case UnitType.MobileSam: unit = new MobileSam(); break;
+				case UnitType.AttackHelicopter: unit = new AttackHelicopter(); break;
 				default: return null;
 			}
 			unit.X = x;
@@ -7408,9 +7413,14 @@ namespace CivOne
 		{
 			(UnitType.Militia,    UnitType.Musketeers, new Gunpowder()),
 			(UnitType.Phalanx,    UnitType.Musketeers, new Gunpowder()),
+			(UnitType.Pikemen,    UnitType.Musketeers, new Gunpowder()),
+			(UnitType.Phalanx,    UnitType.Pikemen,    new Feudalism()),
 			(UnitType.Legion,     UnitType.Musketeers, new Gunpowder()),
 			(UnitType.Musketeers, UnitType.Riflemen,   new Conscription()),
 			(UnitType.Riflemen,   UnitType.MechInf,    new LaborUnion()),
+			(UnitType.MachineGunners, UnitType.MechInf, new LaborUnion()),
+			(UnitType.Riflemen,   UnitType.MachineGunners, new Steel()),
+			(UnitType.Knights,    UnitType.Dragoons,   new Gunpowder()),
 			(UnitType.Chariot,    UnitType.Knights,    new Chivalry()),
 			(UnitType.Cavalry,    UnitType.Knights,    new Chivalry()),
 			(UnitType.Catapult,   UnitType.Cannon,     new Metallurgy()),
@@ -7424,6 +7434,7 @@ namespace CivOne
 		internal static readonly (UnitType from, UnitType to, IAdvance req)[] NanobotUpgradeChain =
 			UnitUpgradeChain.Concat(new (UnitType from, UnitType to, IAdvance req)[]
 			{
+				(UnitType.Dragoons,   UnitType.Armor,      new Automobile()),
 				(UnitType.Knights,    UnitType.Armor,      new Automobile()),
 				(UnitType.Frigate,    UnitType.Ironclad,   new SteamEngine()),
 				(UnitType.Ironclad,   UnitType.Cruiser,    new Combustion()),

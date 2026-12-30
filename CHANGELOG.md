@@ -7,6 +7,11 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Added
 
+- Five units, for the human and the computer players, with map icons, encyclopedia pages and pictures:
+  Pikemen (Feudalism; half again as strong against riders), Dragoons (Gunpowder), Machine Gunners
+  (Steel), the Mobile SAM (Rocketry; attacks aircraft only, strong against them, helpless against
+  ground units) and the Attack Helicopter (Robotics; lands on any ground, two attacks a turn, half
+  again as strong against tanks). Fighters and Reaper Drones are twice as strong against helicopters.
 - Combat Analysis, on by default (in-game options): after each of your battles a window
   shows both units with every bonus, the strengths, the chance, and the two numbers that were
   rolled. Any key closes it, then the explosion plays.

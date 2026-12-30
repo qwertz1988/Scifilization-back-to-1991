@@ -19,15 +19,18 @@ namespace CivOne.Advances
 			"projectile, and armour ceases to",
 			"matter.",
 			"",
-			"Allows MUSKETEERS.",
+			"Allows MUSKETEERS and DRAGOONS.",
 		};
 
 		private static readonly string[] _page2 =
 		{
-			"It retires the MILITIA and the",
-			"PHALANX at a stroke. Every",
-			"garrison you own becomes obsolete",
-			"on the turn you discover it.",
+			"It retires the MILITIA, PHALANX and",
+			"PIKEMEN at a stroke. Every garrison",
+			"you own becomes obsolete on the",
+			"turn you discover it.",
+			"",
+			"The rider lives on: DRAGOONS carry",
+			"the new weapon on horseback.",
 			"",
 			"It also blunts THE GREAT WALL.",
 		};

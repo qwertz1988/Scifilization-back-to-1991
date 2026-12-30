@@ -172,6 +172,7 @@ namespace CivOne
 					RoadToY            = roadToY,
 					RoadToRail         = roadToRail,
 					FuelLeft           = fuelLeft,
+					AttacksMade        = unit is AttackHelicopter { AttacksMade: > 0 } gunship ? gunship.AttacksMade : null,
 					CapturedOn         = unit.CapturedOn
 				});
 			}
@@ -1036,6 +1037,8 @@ namespace CivOne
 				}
 				if (unit is BaseUnitAir airU && ud.FuelLeft.HasValue)
 					airU.FuelLeft = ud.FuelLeft.Value;
+				if (unit is AttackHelicopter gunship && ud.AttacksMade.HasValue)
+					gunship.AttacksMade = ud.AttacksMade.Value;
 				unit.CapturedOn = ud.CapturedOn;
 				_units.Add(unit);
 			}

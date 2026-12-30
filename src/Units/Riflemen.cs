@@ -15,7 +15,7 @@ namespace CivOne.Units
 	[Default]
 	internal class Riflemen : BaseUnitLand
 	{
-		public override UnitType? UpgradesTo => UnitType.MechInf;
+		public override UnitType? UpgradesTo => UnitType.MachineGunners;
 		private static readonly string[] _page1 =
 		{
 			"RIFLEMEN are conscripted soldiers",
@@ -37,6 +37,9 @@ namespace CivOne.Units
 			"Behind CITY WALLS, fortified",
 			"Riflemen are very hard to shift",
 			"without ARTILLERY.",
+			"",
+			"STEEL brings MACHINE GUNNERS, who",
+			"hold still better.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

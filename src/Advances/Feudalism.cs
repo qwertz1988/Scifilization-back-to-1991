@@ -18,7 +18,8 @@ namespace CivOne.Advances
 			"FEUDALISM binds land to service",
 			"and service to land.",
 			"",
-			"Allows SUN TZU'S WAR ACADEMY.",
+			"Allows PIKEMEN and SUN TZU'S WAR",
+			"ACADEMY.",
 		};
 
 		private static readonly string[] _page2 =
@@ -26,6 +27,9 @@ namespace CivOne.Advances
 			"The lord holds the land, the",
 			"vassal holds the sword, and the",
 			"next advance puts armour on both.",
+			"",
+			"PIKEMEN are the answer to it: half",
+			"again as strong against riders.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;
