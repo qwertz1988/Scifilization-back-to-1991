@@ -115,6 +115,7 @@ namespace CivOne
 					yield break;
 				}
 				if (Runtime.Settings.Demo) yield return typeof(Demo);
+				if (Original.OriginalArt.MustAsk(AppContext.BaseDirectory)) yield return typeof(FirstStart);
 				if (Runtime.Settings.Setup) yield return typeof(Setup);
 				if (Resources.SplashRawImage is not null) yield return typeof(Splash);
 				yield return typeof(Credits);

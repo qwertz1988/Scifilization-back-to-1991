@@ -540,10 +540,13 @@ namespace CivOne.Screens
 			_menuBar.WorldSelected += MenuBarWorld;
 			_menuBar.CivilopediaSelected += MenuBarCivilopedia;
 
-			while (Game.CurrentPlayer != Game.HumanPlayer)
+			// A task that needs a screen (a message, a leader) cannot finish in here: then the
+			// window's own loop, which can show it, plays on until it is the human's turn.
+			for (int stuck = 0; Game.CurrentPlayer != Game.HumanPlayer && stuck < 1000; )
 			{
 				Game.Instance.Update();
-				while (GameTask.Update());
+				while (GameTask.Update()) stuck = 0;
+				if (GameTask.Any()) stuck++;
 			}
 			
 			if (!Common.AllowSaveGame)

@@ -32,6 +32,9 @@ Changes of this fork (branch `original-graphics`) against
   Scifilization's own plates, with long captions on several lines. The 18 leaders the
   original did not have are painted anew, each with a neutral, a smiling and an angry
   face, and the five visitors are in colour (tools/new_art/pack_scenes.py).
+- The files of the 1991 game are found by themselves in a folder beside the program (`Civ1` in the
+  download), also inside further folders. Without them the first start asks once.
+- tools/package_windows.ps1 builds a download for Windows that is only unpacked and started.
 - Setup > Original Civ 1 files: choose the folder of your own copy of the 1991
   game (Shift+F1 on the title screen, or start with `--setup`). The files are read
   there and never copied.
@@ -91,6 +94,8 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Fixed
 
+- The Combat Analysis window was cut off at window sizes above 320x200.
+- The map screen no longer waits forever when another player's turn leaves a message.
 - In a city or a fortress the unit that lost the battle dies. Before, it could be another one
   that had not fought.
 - The trade report crashed while you had no city.

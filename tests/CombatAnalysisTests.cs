@@ -225,6 +225,30 @@ namespace CivOne.Tests
 				Assert.InRange(Resources.Instance.GetText(((ICivilopedia)u).Name, 0, 15).Width, 1, 126 - 20 - 4 - Resources.Instance.GetText("99", 0, 15).Width);
 		}
 
+		[Theory]
+		[InlineData(320, 200)]
+		[InlineData(576, 360)]
+		[InlineData(960, 600)]
+		public void TheWholeWindowIsOnTheScreenAtEverySize(int width, int height)
+		{
+			(Game g, Player us, Player them) = Field(Terrain.Hills);
+			BattleReport report = Fight(Put(us, UnitType.Cannon, X), Put(them, UnitType.Musketeers, X + 1));
+			try
+			{
+				Canvas(width, height);
+				var screen = new CombatAnalysis(report);
+				screen.Update(0);
+				Bytemap all = screen.Bitmap;
+				var used = Enumerable.Range(0, all.Width * all.Height).Where(i => all[i % all.Width, i / all.Width] != 0).ToArray();
+				int left = used.Min(i => i % all.Width), right = used.Max(i => i % all.Width);
+				int top = used.First() / all.Width, bottom = used.Last() / all.Width;
+				Assert.InRange(right - left, 300, 318);
+				Assert.InRange(left - (width - 1 - right), -2, 2);
+				Assert.InRange(top - (height - 1 - bottom), -2, 2);
+			}
+			finally { Canvas(320, 200); }
+		}
+
 		private static void Save(BattleReport report, string name)
 		{
 			var screen = new CombatAnalysis(report);

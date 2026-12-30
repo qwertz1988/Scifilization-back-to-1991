@@ -34,10 +34,38 @@ namespace CivOne.Screens
 			
 			if (!HasMenu)
 			{
-				MainMenu();
+				StartMenu();
 			}
 			
 			return false;
+		}
+
+		protected virtual void StartMenu() => MainMenu();
+
+		// Asked once, at the first start without a copy of the 1991 game beside the program.
+		protected void AskForOriginal(string title) => CreateMenu(title,
+			MenuItem.Create("Yes, choose its folder").OnSelect((s, a) =>
+			{
+				string path = Runtime.BrowseFolder("Folder with your original Civilization (1991) files");
+				if (string.IsNullOrEmpty(path)) return;   // cancelled
+				if (UseOriginal(path)) { Destroy(); return; }
+				CloseMenus();
+				AskForOriginal("No Civ 1 files there. Try again?");
+			}),
+			MenuItem.Create("No, use Scifilization's own look").OnSelect((s, a) =>
+			{
+				Settings.OriginalAsked = true;
+				Destroy();
+			})
+		);
+
+		private bool UseOriginal(string path)
+		{
+			if (OriginalArt.Locate(path) is not string folder) return false;
+			Settings.OriginalFolder = folder;
+			Settings.OriginalGraphics = true;
+			SetColours();
+			return true;
 		}
 
 		private void BrowseForPlugins(object sender, MenuItemEventArgs<int> args)
@@ -148,8 +176,7 @@ namespace CivOne.Screens
 			string path = Runtime.BrowseFolder("Folder with your original Civilization (1991) files");
 			if (string.IsNullOrEmpty(path)) return;   // cancelled
 
-			Settings.OriginalFolder = path;
-			Settings.OriginalGraphics = true;
+			if (!UseOriginal(path)) Settings.OriginalFolder = path;   // the menu shows what is missing
 			SetColours();
 			CloseMenus();
 			OriginalMenu(OriginalArt.Files.Length);

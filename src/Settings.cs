@@ -48,6 +48,7 @@ namespace CivOne
 		private bool _music = true;
 		private bool _originalGraphics = true, _aliens = true, _newAdvances = true;
 		private string _originalFolder = "";
+		private bool _originalAsked;
 		private int _explosionSpeed = 1;
 		private bool _powerSaving = false;
 		private bool _autopilot = false;
@@ -75,8 +76,16 @@ namespace CivOne
 			{
 				_originalFolder = value ?? "";
 				SetSetting("OriginalFolder", _originalFolder);
+				OriginalAsked = true;
 				ReloadArt();
 			}
+		}
+
+		// Whether the player has been asked for that folder, or has answered in Setup.
+		internal bool OriginalAsked
+		{
+			get => _originalFolder.Length > 0 || _originalAsked;
+			set => SetSetting("OriginalAsked", (_originalAsked = value) ? "1" : "0");
 		}
 
 		// Off: Scifilization's own look, although the folder above is known.
@@ -601,6 +610,7 @@ namespace CivOne
 			_palace = GetSetting("Palace") != "0";   // on until it is switched off
 			_music = GetSetting("Music") != "0";
 			GetSetting("OriginalFolder", ref _originalFolder);
+			GetSetting("OriginalAsked", ref _originalAsked);
 			// On until switched off: the bool overload of GetSetting reads "never set" as off.
 			_originalGraphics = GetSetting("OriginalGraphics") != "0";
 			_aliens = GetSetting("Aliens") != "0";

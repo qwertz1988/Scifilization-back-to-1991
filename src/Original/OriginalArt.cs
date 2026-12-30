@@ -71,6 +71,42 @@ namespace CivOne.Original
 			}
 		}
 
+		// The folder that really holds the files: the given one, or one inside it. People choose the
+		// folder above it, and archives add one of their own. Null: no copy of the game there.
+		public static string? Locate(string? folder, int depth = 3)
+		{
+			var level = new List<string>();
+			if (!string.IsNullOrEmpty(folder)) level.Add(folder!);
+			for (int looked = 0; level.Count > 0 && depth >= 0; depth--)
+			{
+				var below = new List<string>();
+				foreach (string at in level)
+				{
+					if (++looked > 2000) return null;   // somebody chose a whole drive
+					try
+					{
+						var names = new HashSet<string>(Directory.GetFiles(at).Select(f => Path.GetFileName(f)), StringComparer.OrdinalIgnoreCase);
+						if (names.Contains(Units) && names.Contains(Terrain)) return at;
+						if (depth > 0) below.AddRange(Directory.GetDirectories(at));
+					}
+					catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
+				}
+				level = below;
+			}
+			return null;
+		}
+
+		// At the start: a copy of the game lying beside the program is used without a question.
+		// True when there is none and the player was never asked.
+		public static bool MustAsk(string programFolder)
+		{
+			Settings settings = Settings.Instance;
+			bool lost = settings.OriginalFolder.Length > 0 && !Directory.Exists(settings.OriginalFolder);
+			if (settings.OriginalAsked && !lost) return false;
+			if (Locate(programFolder, 2) is string found) settings.OriginalFolder = found;
+			return !settings.OriginalAsked;
+		}
+
 		// The files the game can use, for the Setup menu.
 		public static bool Usable(string name) => name == FontFile ? Fonts is not null : Picture(name) is not null;
 

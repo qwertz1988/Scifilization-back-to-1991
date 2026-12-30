@@ -12,6 +12,7 @@ using System.Linq;
 using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
+using CivOne.IO;
 
 namespace CivOne.Screens.Dialogs
 {
@@ -94,6 +95,10 @@ namespace CivOne.Screens.Dialogs
 			top -= 1;
 			width += 2;
 			height += 2;
+
+			// A dialog is 320x200 like the game of 1991. One placed for a larger window needs the room.
+			if (left + width > Bitmap.Width || top + height > Bitmap.Height)
+				Bitmap = new Bytemap(Math.Max(Bitmap.Width, Runtime.CanvasWidth), Math.Max(Bitmap.Height, Runtime.CanvasHeight));
 
 			DialogBox = new Picture(width, height)
 				.FillRectangle(0, 0, width, height, CassetteTheme.BG1)
