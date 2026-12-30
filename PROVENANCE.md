@@ -26,7 +26,7 @@ or other retail asset is tracked in this repository, and none is required to
 build or play.
 
 This fork can *read* some original files from a player's own copy of the game:
-`SP257.PIC`, `TER257.PIC`, `SP299.PIC` and `FONTS.CV`, from the folder chosen
+pictures (`.PIC`), texts (`.TXT`) and the font (`FONTS.CV`), from the folder chosen
 under Setup > Original Civ 1 files. The code is in `src/Original/`. The files
 are read where they are and never copied. A missing or damaged file falls back to
 the bundled or generated art (`src/Graphics/Free.cs`, `src/Graphics/Sprites/`),
