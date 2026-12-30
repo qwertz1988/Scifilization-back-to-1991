@@ -17,6 +17,7 @@ namespace CivOne.Original
 		private const int Gap = 1;
 
 		// In the place, and in the letters, of the original's author.
+		// The font has a flower for the dash.
 		private const string Author = "Back to 1991 - Werneburg's";
 		private const int AuthorFace = 4;
 
@@ -59,12 +60,6 @@ namespace CivOne.Original
 			int top = 80 - font.FontHeight;
 			foreach (char c in authors)
 			{
-				if (c == '-')   // an ornament in this font
-				{
-					for (int i = 0; i < 9; i++) line[x + i, 71 - top] = line[x + i, 72 - top] = 1;
-					x += 10;
-					continue;
-				}
 				using IO.Bytemap letter = font.GetLetter(c, 1);
 				int first = 0, last = letter.Width - 1;
 				if (char.IsDigit(c))   // all are as wide as the widest
