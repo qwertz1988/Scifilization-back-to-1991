@@ -290,8 +290,6 @@ namespace CivOne.Units
 			return AttackStrength(defender, planning: true) >= DefendStrength(defender, this);
 		}
 
-		private bool AttackOutcome(IUnit attackUnit, ITile defendTile) => AttackOutcome(attackUnit, Defender(defendTile));
-
 		// Test seam: one combat roll against this defender, with no movement or casualties.
 		internal bool TestAttackOutcome(IUnit defendUnit) => AttackOutcome(this, defendUnit);
 
@@ -567,11 +565,13 @@ namespace CivOne.Units
 				nukeShow.Done += (s, a) => Game.ApplyNuclearStrike(blastX, blastY, detonator);
 				GameTask.Enqueue(nukeShow);
 			}
-			else if (AttackOutcome(this, Map[X, Y][relX, relY]))
+			else if (Defender(moveTarget) is IUnit beaten && AttackOutcome(this, beaten))
 			{
 				Movement!.Done += (s, a) =>
 				{
-					IUnit unit = Map[X, Y][relX, relY].Units.FirstOrDefault();
+					// The one that fought, not the first of the tile: in a city or a fortress
+					// only that one dies.
+					IUnit? unit = Game.GetUnits().Contains(beaten) ? beaten : null;
 					// The attacker is credited: a Harvester killed here pays a bounty
 					// (Screens.DestroyUnit). Every other loss path passes no credit.
 					// ...unless we can use it. Salvage takes the unit intact instead of

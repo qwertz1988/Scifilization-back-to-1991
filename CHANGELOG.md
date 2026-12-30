@@ -79,4 +79,6 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Fixed
 
+- In a city or a fortress the unit that lost the battle dies. Before, it could be another one
+  that had not fought.
 - The trade report crashed while you had no city.
