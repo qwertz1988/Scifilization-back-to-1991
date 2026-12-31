@@ -45,7 +45,7 @@ namespace CivOne.Screens.Dialogs
 
 		public override bool KeyDown(KeyboardEventArgs args)
 		{
-			if (char.ToUpperInvariant(args.KeyChar) == 'N') Game.Instance.InstantAdvice = false;
+			if (char.ToUpperInvariant(args.KeyChar) == 'N') Game.Instance.KeepInstantAdvice(false);
 			return base.KeyDown(args);
 		}
 

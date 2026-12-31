@@ -37,7 +37,7 @@ namespace CivOne.Tests
 			Sim.ClearTasks();
 			OriginalTunes.Stop();
 			(Settings.Instance.Music, Settings.Instance.CombatAnalysis) = (true, true);
-			Settings.Instance.OriginalFolder = "";
+			(Settings.Instance.OriginalFolder, Settings.Instance.OriginalGraphics) = ("", true);
 			OriginalArt.Reload();
 		}
 
@@ -53,9 +53,13 @@ namespace CivOne.Tests
 			Assert.Equal(untilClosed, Heard is null);
 		}
 
-		[OriginalFilesFact]
-		public void EveryScreenHasItsTune()
+		// The graphics have no say in it.
+		[OriginalFilesTheory]
+		[InlineData(true)]
+		[InlineData(false)]
+		public void EveryScreenHasItsTune(bool of1991)
 		{
+			Settings.Instance.OriginalGraphics = of1991;
 			Sim.NewGame(width: 80, height: 50);
 			Game g = Game.Instance;
 			Player us = g.HumanPlayer, them = g.Players.First(p => p is not null && p != us && g.PlayerNumber(p) != 0);
@@ -71,7 +75,7 @@ namespace CivOne.Tests
 			Plays(34, new HallOfFameScreen());
 			Plays(35, new GameOver());
 			Plays(own, new Conquest());
-			Plays(own + 14, new Discovery(new Advances.Alphabet()));
+			if (of1991) Plays(own + 14, new Discovery(new Advances.Alphabet()));
 			Plays(44, new CityView(city, production: new Barracks()));
 			Plays(own + 14, new CityView(city, production: new Colossus()));
 			Plays(36, CityView.Disorder(city));
@@ -86,6 +90,54 @@ namespace CivOne.Tests
 			Settings.Instance.Music = false;
 			Common.AddScreen(new GameOver());
 			Assert.Null(Heard);
+		}
+
+		// Scifilization shows other screens for some of the moments.
+		[OriginalFilesFact]
+		public void ScifilizationsOwnScreensHaveTheTunesToo()
+		{
+			Settings.Instance.OriginalGraphics = false;
+			string repo = System.IO.Path.Combine(Sim.RepoRoot(), "runtime", "sdl", "Resources", "defaults", "data"), data = Settings.Instance.DataDirectory;
+			string[] art = { "improvement_art/barracks.png", "improvement_art/colossus.png", "event_art/citycaptured.png", "event_art/cityconquered.png", "event_art/cityliberated.png" };
+			string[] files = art.Select(a => System.IO.Path.Combine(new[] { data }.Concat(a.Split('/')).ToArray())).Where(f => !System.IO.File.Exists(f)).ToArray();
+			try
+			{
+				foreach (string file in files)
+				{
+					System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file)!);
+					System.IO.File.Copy(file.Replace(data, repo), file);
+				}
+				Sim.NewGame(width: 80, height: 50);
+				Game g = Game.Instance;
+				Player us = g.HumanPlayer;
+				g.Animations = true;
+				for (int y = 23; y <= 27; y++)
+				for (int x = 38; x <= 42; x++) Map.Instance.ChangeTileType(x, y, Terrain.Grassland1);
+				City city = g.AddCity(us, 0, 40, 25)!;
+				int own = OriginalMusic.LongTune(us.Civilization.Name) + 14, now = OriginalMusic.LongTune(g.CurrentPlayer.Civilization.Name) + 14;
+				us.CurrentResearch = us.AvailableResearch.First();
+				us.Science = us.ScienceCost;
+				foreach ((GameTask task, Type screen, int tune) in new (GameTask, Type, int)[]
+				{
+					(new ImprovementBuilt(city, new Barracks()), typeof(ImprovementArtScreen), 44),
+					(new ImprovementBuilt(city, new Colossus()), typeof(ImprovementArtScreen), own),
+					(new ProcessScience(us), typeof(Civilopedia), own),
+					(Show.CityEvent(city, "cityconquered", ""), typeof(EventArtScreen), now),
+					(Show.CityEvent(city, "cityliberated", ""), typeof(EventArtScreen), 34),
+					(Show.CaptureCity(city), typeof(EventArtScreen), now)
+				})
+				{
+					Sim.ClearTasks();
+					OriginalTunes.Stop();
+					if (task is not Show) task.Run();
+					IScreen shown = task is Show show ? show.Displayed : Common.TopScreen;
+					if (task is Show) Common.AddScreen(shown);
+					Assert.Equal((screen, tune), (shown.GetType(), OriginalTunes.Playing));
+					Assert.NotNull(Heard);
+					foreach (IScreen open in Common.Screens.ToArray()) Common.DestroyScreen(open);
+				}
+			}
+			finally { foreach (string file in files) System.IO.File.Delete(file); }
 		}
 
 		// The next screen is added before the old one closes; its tune goes on.

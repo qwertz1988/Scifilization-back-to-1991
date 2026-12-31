@@ -124,12 +124,13 @@ namespace CivOne.Original
 			CivOne.Graphics.Resources.Instance.ClearTextCache();
 		}
 
-		public static byte[]? Bytes(string name) => Read(name, file => file);
+		// The music and the sounds, which play with either graphics.
+		public static byte[]? Bytes(string name) => Read(name, file => file, inEitherLook: true);
 
-		private static T? Read<T>(string name, Func<byte[], T?> decode) where T : class
+		private static T? Read<T>(string name, Func<byte[], T?> decode, bool inEitherLook = false) where T : class
 		{
 			string folder = Settings.Instance.OriginalFolder;
-			if (folder.Length == 0 || !Settings.Instance.OriginalGraphics) return null;
+			if (folder.Length == 0 || !inEitherLook && !Settings.Instance.OriginalGraphics) return null;
 			try
 			{
 				// Copies from a CD or an archive differ in case, which matters outside Windows.

@@ -74,7 +74,7 @@ namespace CivOne.Screens
 		}
 
 		private Row Look(string text, string help, bool of1991) =>
-			new() { Text = text, Help = help + " Only the look and the sound: units, technologies, aliens and rules are asked next.", Mark = () => Show(of1991), Choose = () => _look = of1991, Picture = Sights };
+			new() { Text = text, Help = help + " Only the look: units, technologies, aliens and rules are asked next.", Mark = () => Show(of1991), Choose = () => _look = of1991, Picture = Sights };
 
 		private Row Answer(string text, string help, Action choose, Func<Bytemap[]> picture) =>
 			new() { Text = text, Help = help, Choose = choose, Picture = picture };
@@ -114,7 +114,7 @@ namespace CivOne.Screens
 					Rows = () => new[]
 					{
 						Look("Scifilization by Werneburg", "The graphics by Michael Werneburg.", false),
-						Look("Scifilization 1991", "The graphics, music and sounds of your copy of 1991.", true)
+						Look("Scifilization 1991", "The graphics of your copy of 1991.", true)
 					}
 				});
 			pages.AddRange(new Page[]
@@ -146,7 +146,7 @@ namespace CivOne.Screens
 					Answer = () => _newAdvances ? "everything" : "only 1991",
 					Rows = () => new[]
 					{
-						Answer("Only 1991", "The units, technologies, city improvements and wonders of 1991. With aliens, what their story needs is there too.", () => _newAdvances = false, Army1991),
+						Answer("Only 1991", "The units, technologies, city improvements and wonders of 1991, and its rules for growth, trade, upkeep and happiness. With aliens, what their story needs is there too.", () => _newAdvances = false, Army1991),
 						Answer("Everything", "Also the new ones, for example Pikemen, Dragoons, Machine Gunners and Attack Helicopters, the Harbour, Stonehenge and the technologies after first contact.", () => _newAdvances = true, ArmyNew)
 					}
 				},

@@ -436,6 +436,7 @@ namespace CivOne.Screens
 			OnResize += Resize;
 			Closed += (s, a) => Runtime.WindowTitle = Settings.WindowTitle;
 
+			Tune = OriginalTunes.Title;
 			_introText = OriginalArt.Lines(OriginalFiles.CreditTexts) ?? new string[25];
 			if (_introText.Length < 25) Array.Resize(ref _introText, 25);
 			_pictures = new Picture[3];
@@ -455,7 +456,6 @@ namespace CivOne.Screens
 					for (int i = 0; i < 3; i++) _pictures[i] = new Picture(stage.Whole(intro[i]!), palette);
 					(_introLeft, _logoSwipe, _cycleCounter, _noiseCounter, _introSkipped) = (320, 0, 0, NOISE_COUNT, false);
 					_original = true;
-					Tune = OriginalTunes.Title;
 				}
 			}
 			_noiseMap = new byte[320, 200];

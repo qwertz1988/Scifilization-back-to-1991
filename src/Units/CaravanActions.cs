@@ -29,6 +29,18 @@ namespace CivOne.Units
 
 			if (targetCity is null) return 0; // this should not happen
 
+			// In 1991 it was sold for the plain trade of both cities, and a railway or an airline
+			// where it arrived took a third off.
+			if (Game.OriginalTree && unit.Home is City home)
+			{
+				int worth = (Common.TradeDistance(home.X, home.Y, targetCity.X, targetCity.Y) + 10) * (home.BaseTrade + targetCity.BaseTrade) / 24;
+				if (home.Tile.ContinentId == targetCity.Tile.ContinentId) worth /= 2;
+				if (unit.Owner == targetCity.Owner) worth /= 2;
+				if (targetCity.Player.HasAdvance<RailRoad>()) worth -= worth / 3;
+				if (targetCity.Player.HasAdvance<Flight>()) worth -= worth / 3;
+				return worth;
+			}
+
 			// set default values if home city is NONE
 			int distance = Common.TradeDistance(-1, -1, targetCity.X, targetCity.Y);
 			int tradeHome = 12;
@@ -90,6 +102,7 @@ namespace CivOne.Units
 			// No (short) cast. Revenue is unbounded — the reported case was 10,000 — and the
 			// cast is what truncated the sum before Player.Gold's clamp could see it.
 			Game.Instance.GetPlayer(unit.Owner).Gold += revenue;
+			if (Game.OriginalTree) Game.Instance.GetPlayer(unit.Owner).Science += revenue;   // the goods taught as much as they earned
 			Game.Instance.DisbandUnit(unit);
 		}
 

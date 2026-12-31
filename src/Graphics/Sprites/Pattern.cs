@@ -23,5 +23,10 @@ namespace CivOne.Graphics.Sprites
 
 		public static readonly ISprite PanelGrey = new CachedSprite(PatternPanelGrey);
 		public static readonly ISprite PanelBlue = new CachedSprite(PatternPanelBlue);
+
+		public static void ClearCaches()
+		{
+			foreach (ISprite pattern in new[] { PanelGrey, PanelBlue }) (pattern as ICached)?.Clear();
+		}
 	}
 }

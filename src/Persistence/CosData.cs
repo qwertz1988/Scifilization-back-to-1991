@@ -216,6 +216,7 @@ namespace CivOne.Persistence
 		public bool Animations { get; set; }
 		public bool EnemyMoves { get; set; }
 		public bool CivilopediaText { get; set; }
+		// Circuses, Barricades and Aqueducts are only read past: older saves carry them.
 		public bool? Circuses { get; set; }
 		public bool? Barricades { get; set; }
 		public bool? WarUntilTreaty { get; set; }

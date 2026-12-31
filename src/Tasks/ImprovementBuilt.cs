@@ -106,7 +106,10 @@ namespace CivOne.Tasks
 				string? artPath = CityView.HasOriginal ? null : ImprovementArtScreen.FindArtPath(name);
 				if (artPath is not null)
 				{
-					cityView = new ImprovementArtScreen(artPath, name, _city.Name);
+					cityView = new ImprovementArtScreen(artPath, name, _city.Name)
+					{
+						Tune = _improvement is IWonder ? Original.OriginalTunes.Short(Game.GetPlayer(_city.Owner)) : Original.OriginalTunes.NewBuilding
+					};
 				}
 				else if (_improvement is IBuilding)
 				{

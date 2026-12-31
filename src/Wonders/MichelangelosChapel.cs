@@ -36,6 +36,13 @@ namespace CivOne.Wonders
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;
 
+		private static readonly IAdvance _outdatedIn1991 = new Communism();
+		public override IAdvance? ObsoleteTech
+		{
+			get => Game.OriginalTree ? _outdatedIn1991 : base.ObsoleteTech;
+			protected set => base.ObsoleteTech = value;
+		}
+
 		public MichelangelosChapel() : base(30)
 		{
 			Name = "Michelangelo's Chapel";

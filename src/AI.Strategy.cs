@@ -5517,9 +5517,12 @@ namespace CivOne
 				return !threatened.Value;
 			}
 
+			// 1991 wanted a Library before a University and a Factory before a Power Plant.
+			Type[]? onOffer = null;
 			void Consider(IProduction p)
 			{
 				if (!Allowed(p)) return;
+				if (Game.OriginalTree && p is IBuilding && !(onOffer ??= city.AvailableProduction.Select(x => x.GetType()).ToArray()).Contains(p.GetType())) return;
 				// Wonders are exempt — they carry no maintenance and are the one build
 				// worth going hungry for.
 				if (p is IBuilding b && p is not IWonder && !EarnsItsKeep(b, city)) return;
@@ -6526,7 +6529,7 @@ namespace CivOne
 			if (city.AvailableProduction.Any(a => a is Submarine) && MissileBoatWanted(city)) consider(new Submarine());
 			if (FleetWanted(city))
 			{
-				if (city.HasBuilding<Shipyard>())
+				if (city.LaunchesLargeShips)
 				{
 					IProduction? warship = new IProduction[] { new Battleship(), new Cruiser(), new Ironclad() }
 						.FirstOrDefault(w => city.AvailableProduction.Any(a => a.GetType() == w.GetType()));

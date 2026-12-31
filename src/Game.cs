@@ -203,7 +203,12 @@ namespace CivOne
 		internal bool CanWinBy(Victories way) => (Victories & way) != 0;
 
 		internal static bool OriginalTree => Started && !Instance.NewAdvances;
-		internal static bool Allows(IAdvance advance) => !OriginalTree || advance is not (BasePostContactAdvance or Globalism);
+		internal static bool Allows(IAdvance advance) => advance switch
+		{
+			BasePostContactAdvance => !Started || Instance.NewAdvances && Instance.Aliens,
+			Globalism => !OriginalTree,
+			_ => true
+		};
 
 		internal uint SETISignalTurn;
 
@@ -1621,9 +1626,14 @@ namespace CivOne
 		public bool InstantAdvice { get; set; }
 
 		public bool EnemyMoves { get; set; }
-		public bool Circuses { get; set; } = true;
-		// Barricades gates BOTH City Walls and the SAM Battery — see Player.BuildingAvailable.
-		public bool Barricades { get; set; } = true;
+
+		// What the player switches holds for the next games too, like the other options.
+		internal void KeepInstantAdvice(bool on) => Settings.InstantAdvice = (InstantAdvice = on) ? GameOption.On : GameOption.Off;
+		internal void KeepEndOfTurn(bool on) => Settings.EndOfTurn = (EndOfTurn = on) ? GameOption.On : GameOption.Off;
+		internal void KeepAnimations(bool on) => Settings.Animations = (Animations = on) ? GameOption.On : GameOption.Off;
+		internal void KeepEnemyMoves(bool on) => Settings.EnemyMoves = (EnemyMoves = on) ? GameOption.On : GameOption.Off;
+		internal void KeepCivilopediaText(bool on) => Settings.CivilopediaText = (CivilopediaText = on) ? GameOption.On : GameOption.Off;
+
 		// War with everybody until a treaty is signed, as in 1991 (Emissary.FirstContact). Set for
 		// every new game; games saved before Dec 30 2026 go on in the peace they began with.
 		// The turns until 2100, set by the width of the map when the game begins.
@@ -1634,8 +1644,6 @@ namespace CivOne
 			get => (Choices & Choices.WarUntilTreaty) != 0;
 			set => Choices = value ? Choices | Choices.WarUntilTreaty : Choices & ~Choices.WarUntilTreaty;
 		}
-		// Gates the Aqueduct and the Sewer System together: the size-cap plumbing chain.
-		public bool Aqueducts { get; set; } = true;
 
 		public void SetAdvanceOrigin(IAdvance advance, Player? player)
 		{

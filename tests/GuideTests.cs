@@ -84,6 +84,10 @@ namespace CivOne.Tests
 			note.KeyDown(new KeyboardEventArgs('n'));
 
 			Assert.False(Game.Instance.InstantAdvice);
+			Sim.NewGame();
+			bool next = Game.Instance.InstantAdvice;
+			Settings.Instance.InstantAdvice = GameOption.Default;
+			Assert.False(next, "the next game forgot it");
 		}
 
 		[Fact]

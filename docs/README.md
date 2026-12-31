@@ -32,8 +32,6 @@ Rule changes:
  + The Civilization Score chart does not cap annoyingly like the original.
  + I added the instant replay, but it came out a bit differently.
  + Roads and railways are much quicker to build.
- + Check box in options for Circuses (allows Colosseum)
- + Check box in options for Barricades (allows City Walls and SDI)
  + Added city improvement shipyard (allows transports, submarine, carrier, and battleship)
  + Overlays such as hills, swamps, and irrigation now load from a text file so you can redraw these to your liking.
  + Some wonders that historically happened on or near the sea can now only happen in a sea town (Colossus, Lighthouse, Magellan's Voyage, Darwin's Voyage)

@@ -48,6 +48,13 @@ namespace CivOne.Units
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;
 
+		private static readonly IAdvance _outdatedIn1991 = new Industrialization();
+		public override IAdvance? ObsoleteTech
+		{
+			get => Game.OriginalTree ? _outdatedIn1991 : base.ObsoleteTech;
+			protected set => base.ObsoleteTech = value;
+		}
+
 		public Frigate() : base(4, 2, 2, 3)
 		{
 			Type = UnitType.Frigate;

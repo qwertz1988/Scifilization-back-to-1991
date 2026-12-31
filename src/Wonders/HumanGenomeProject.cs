@@ -40,7 +40,32 @@ namespace CivOne.Wonders
 			"life all follow from it.",
 		};
 
-		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;
+		public override string[] GetPageText(byte pageNumber) => Game.OriginalTree ? pageNumber == 1 ? _seti1 : _seti2 : pageNumber == 1 ? _page1 : _page2;
+
+		// In a game of 1991 it is what it was then.
+		private static readonly IAdvance _computers = new Computers();
+		private static readonly string[] _seti1 =
+		{
+			"The SETI PROGRAM listens for signs",
+			"of life among the stars.",
+			"",
+			"Its computers serve every",
+			"laboratory in your empire, greatly",
+			"speeding your research.",
+		};
+		private static readonly string[] _seti2 = { "Requires COMPUTERS." };
+
+		public override IAdvance? RequiredTech
+		{
+			get => Game.OriginalTree ? _computers : base.RequiredTech;
+			protected set => base.RequiredTech = value;
+		}
+
+		public override string Name
+		{
+			get => Game.OriginalTree ? "SETI Program" : base.Name;
+			protected set => base.Name = value;
+		}
 
 		public HumanGenomeProject() : base(60)
 		{

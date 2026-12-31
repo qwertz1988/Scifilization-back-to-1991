@@ -113,6 +113,8 @@ namespace CivOne.Units
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;
 
+		protected override byte? MoveIn1991 => Game.OriginalTree ? (byte)1 : null;
+
 		public Caravan() : base(5, 0, 1, 2)
 		{
 			Type = UnitType.Caravan;

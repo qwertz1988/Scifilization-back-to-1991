@@ -183,7 +183,8 @@ namespace CivOne.Units
 			before = attackStrength;
 
 			// Step 8: If the attacking unit is a Barbarian unit and the defending unit is player-controlled, check the difficulty level. On Chieftain and Warlord levels, divide the attack strength by 2.
-			if (Owner == 0 && Human == defendUnit.Owner)
+			// In a game of 1991 that holds for every nation that attacks the player.
+			if ((Owner == 0 || Game.OriginalTree && Human != Owner) && Human == defendUnit.Owner)
 			{
 				if (Game.Difficulty < 2)
 				{
@@ -1106,7 +1107,7 @@ namespace CivOne.Units
 		public IWonder? RequiredWonder { get; protected set; }
 
 		private IAdvance? _obsoleteTech;
-		public IAdvance? ObsoleteTech
+		public virtual IAdvance? ObsoleteTech
 		{
 			get => Modifications.LastOrDefault(x => x.Obsolete.HasValue)?.Obsolete.Value.ToInstance() ?? _obsoleteTech;
 			protected set => _obsoleteTech = value;
@@ -1168,10 +1169,13 @@ namespace CivOne.Units
 			protected set => _defense = value;
 		}
 
+		// Where a game of 1991 differs.
+		protected virtual byte? MoveIn1991 => null;
+
 		private byte _move;
 		public byte Move
 		{
-			get => Modifications.LastOrDefault(x => x.Moves.HasValue)?.Moves.Value ?? _move;
+			get => Modifications.LastOrDefault(x => x.Moves.HasValue)?.Moves.Value ?? MoveIn1991 ?? _move;
 			protected set => _move = value;
 		}
 

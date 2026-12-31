@@ -148,10 +148,11 @@ namespace CivOne.Buildings
 		protected Building Type { get; set; }
 		
 		public IAdvance? RequiredTech { get; protected set; }
-		public short SellPrice { get; protected set; }
-		public short BuyPrice { get; private set; }
+		private short? _sellPrice;
+		public short SellPrice { get => _sellPrice ?? (short)(10 * Price); protected set => _sellPrice = value; }
+		public short BuyPrice => (short)(40 * Price);
 		public byte ProductionId => (byte)(255 - Type);
-		public byte Price { get; protected set; }
+		public virtual byte Price { get; protected set; }
 		public byte Maintenance { get; protected set; }
 		
 		protected void SetIcon(int col, int row, bool grassTile)
@@ -177,8 +178,6 @@ namespace CivOne.Buildings
 		{
 			Price = price;
 			Maintenance = maintenance;
-			BuyPrice = (short)(40 * price);
-			SellPrice = (short)(10 * price);
 		}
 	}
 }

@@ -481,6 +481,20 @@ namespace CivOne
 			}
 		}
 
+		// The computer players' price falls with the level, the player's rises. From the year 1 on
+		// it goes up for everybody while the leading nation is ahead of its time.
+		private short ScienceCost1991
+		{
+			get
+			{
+				int known = _advances.Count(), level = Game.Instance.Difficulty;
+				bool newEra = Common.NormalYear(Game.Instance.GameTurn) > 0;
+				int ahead = newEra ? Math.Min(6, Math.Max(0, Game.Instance.Players.Where(p => p is not null && p != 0).Max(p => p.Advances.Length) - Game.Instance.GameTurn / 9)) : 0;
+				int factor = IsHuman && !Settings.Instance.Autopilot ? Math.Max(2 * level + 6 + ahead, 11 - known) : 14 - level + ahead;
+				return (short)Math.Min(short.MaxValue, Math.Max(12, factor * (known + 1) * (newEra ? 2 : 1) * Math.Max(1, Map.WIDTH / 80)));
+			}
+		}
+
 		internal short ScienceCost
 		{
 			get
@@ -498,6 +512,7 @@ namespace CivOne
 				// Pottery, no Construction, and therefore no Granary or Aqueduct in any of
 				// its ten cities — an empire that could not grow because it could not
 				// research the buildings that let a city pass size 7.
+				if (Game.OriginalTree) return ScienceCost1991;
 				int diffFactor = (IsHuman && !Settings.Instance.Autopilot) ? Game.Instance.Difficulty + 3 : 3;
 				// Civ 1's price was set for its 80-wide map. A wider world is built for bigger
 				// empires (AI.CityTarget scales by the same width/80), and bigger empires make
@@ -972,7 +987,7 @@ namespace CivOne
 				{
 					// Fascism is for warmongers, and never for the human — autopilot and the
 					// Pyramids included. See Governments.Fascism.
-					if (government is Fascism && (IsHuman || !AI.IsWarMinded(Civilization.Leader))) continue;
+					if (government is Fascism && (Game.OriginalTree || IsHuman || !AI.IsWarMinded(Civilization.Leader))) continue;
 					if (Forswears(government)) continue;
 					if (!allGovernments && !HasAdvance(government.RequiredTech)) continue;
 					yield return government; 
@@ -1027,19 +1042,6 @@ namespace CivOne
 				    && !Cities.Any(c => c.HasBuilding<Buildings.BreedingShrine>()))
 					return false;
 			}
-
-			if (building is Colosseum && !Game.Instance.Circuses)
-				return false;
-			// Barricades covers the city's defensive works, not just its walls: the SAM
-			// Battery is the same choice one era later, and a player who has switched
-			// fortification off should not still be offered the air-defence half of it.
-			if ((building is CityWalls or SamBattery or SdiDefense) && !Game.Instance.Barricades)
-				return false;
-			// Aqueducts, and the Sewer System that continues it — the whole size-cap
-			// plumbing chain, off together or on together. Off, a city keeps the growth
-			// ceiling it starts with.
-			if ((building is Aqueduct || building is SewerSystem) && !Game.Instance.Aqueducts)
-				return false;
 
 			if (building is ISpaceShip)
 			{

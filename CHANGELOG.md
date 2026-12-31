@@ -24,6 +24,14 @@ Changes of this fork (branch `original-graphics`) against
   the technologies could be left out), and with or without the resources, the wooded hills, the new
   improvements, war until a treaty, and civil war. Without the resources the oases and the gold in the
   mountains are back.
+- "Only 1991" now brings the rules of 1991 along, not only its units and buildings; "Everything" keeps
+  Scifilization's. Cities grow to 10 without an Aqueduct, Despotism takes one off every yield above 2,
+  a Mfg. Plant replaces the Factory's bonus, three trade routes pay and only the sender, elected
+  cities in the mood grow every turn, units cost shields under every government but Despotism, a riot
+  topples a Democracy but burns nothing, and corruption, science, happiness and the Barracks' upkeep
+  count as then. Computer players get the head start of 1991: cheaper production and growth with each
+  level, no upkeep, no pollution; on the two easiest levels they attack the player at half strength.
+  Prices, moves, prerequisites and expiry dates follow 1991 as well, and the SETI Program is back.
 - "Graphics of 1991" in the in-game options changes the look in the middle of a game. The first start
   asks which graphics to use; afterwards the game starts the way it was left.
 - Without the aliens the race to space is that of 1991: the Apollo Program and the spaceship parts are
@@ -66,7 +74,7 @@ Changes of this fork (branch `original-graphics`) against
   discoveries, wonders, conquests and the palace, riots, celebrations, the endings, new
   buildings, battles won and lost, air raids and nuclear blasts. They come from the player's
   1991 sound driver (ASOUND.CVL), which the game runs in a small 8086 and AdLib emulation.
-  "Music and Sound" in the in-game options turns them off.
+  They play with either graphics; "Music and Sound" in the in-game options turns them off.
 - The in-game options stand in two columns, so the longer list still fits the small screen.
 - With those files, the city view is the one of 1991: houses that follow the age, all its
   buildings and wonders, the people, and the walks for a founding, a riot, a celebration
@@ -129,6 +137,11 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Changed
 
+- Instant Advice, End of Turn, Animations, Enemy Moves and Civipedia Text stay as last switched, for new
+  games and older saves too. Before, each saved game had its own.
+- Colosseum, City Walls, SAM Battery, SDI Defense, Aqueduct and Sewer System can no longer be forbidden:
+  the options Circuses, Barricades and Aqueducts are gone.
+- Setup no longer offers "AutoSave", which did nothing: the game always saves by itself.
 - Computer players no longer aim for a victory that the game leaves out.
 - Cursed wonders, the palace and the loss of shields when production changes belong to each game and
   have left the in-game options. Older saves keep what was set.
@@ -148,6 +161,13 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Fixed
 
+- After switching "Graphics of 1991" in the options, the menus of the menu bar kept the background of the
+  other look.
+- "Only 1991" could not build Transports, Submarines, Carriers, Cruisers or Battleships: they asked
+  for a Shipyard, which 1991 did not have.
+- Without aliens, the technologies and buildings only the visitors could teach no longer show up in
+  the Civilopedia as if they could be reached.
+- Setup, Game Options: "Enemy Moves" and "Civipedia Text" lead back to their own row.
 - Alien cities and their coastal farms are drawn in the style of 1991 too.
 - The Combat Analysis window was cut off at window sizes above 320x200.
 - The map screen no longer waits forever when another player's turn leaves a message.

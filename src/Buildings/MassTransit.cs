@@ -40,6 +40,12 @@ namespace CivOne.Buildings
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;
 
+		public override byte Price
+		{
+			get => Game.OriginalTree ? (byte)16 : base.Price;
+			protected set => base.Price = value;
+		}
+
 		public MassTransit() : base(24, 4)
 		{
 			Name = "Mass Transit";

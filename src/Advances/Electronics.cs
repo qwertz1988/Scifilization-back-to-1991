@@ -33,6 +33,8 @@ namespace CivOne.Advances
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;
 
+		protected override Advance[] Prerequisites => Game.OriginalTree ? [Advance.Engineering, Advance.Electricity] : base.Prerequisites;
+
 		public Electronics() : base(4, 2, 1, Advance.Electricity)
 		{
 			Name = "Electronics";

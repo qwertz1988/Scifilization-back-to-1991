@@ -38,8 +38,9 @@ namespace CivOne.Tests
 
 		public Platform CurrentPlatform => default;
 		public string StorageDirectory { get; }
-		public string GetSetting(string key) => null;
-		public void SetSetting(string key, string value) { }
+		public System.Collections.Generic.Dictionary<string, string> Profile;   // null: nothing is kept
+		public string GetSetting(string key) => Profile is not null && Profile.TryGetValue(key, out string value) ? value : null;
+		public void SetSetting(string key, string value) { if (Profile is not null) Profile[key] = value; }
 		public RuntimeSettings Settings { get; } = new RuntimeSettings();
 		public MouseCursor CurrentCursor { set { } }
 		public Bytemap[] Layers { get; set; }

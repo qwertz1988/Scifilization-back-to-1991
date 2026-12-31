@@ -57,7 +57,7 @@ namespace CivOne
 		private bool _arrowHelper = false;
 		private bool _customMapSize = false;
 		private CursorType _cursorType = CursorType.Default;
-		private GameOption _instantAdvice, _autoSave, _endOfTurn, _animations, _enemyMoves, _civilopediaText;
+		private GameOption _instantAdvice, _endOfTurn, _animations, _enemyMoves, _civilopediaText;
 		
 		internal string StorageDirectory => Runtime.StorageDirectory;
 		internal string CaptureDirectory => Path.Combine(StorageDirectory, "capture");
@@ -106,6 +106,7 @@ namespace CivOne
 			Common.ReloadPalette256();
 			MapTile.ReloadTileCaches();
 			Unit.ClearCaches();
+			Pattern.ClearCaches();
 		}
 
 		internal string WindowTitle
@@ -481,18 +482,6 @@ namespace CivOne
 			}
 		}
 
-		public GameOption AutoSave
-		{
-			get => _autoSave;
-			set
-			{
-				_autoSave = value;
-				string saveValue = ((int)_autoSave).ToString();
-				SetSetting("GameAutoSave", saveValue);
-				Common.ReloadSettings = true;
-			}
-		}
-
 		public GameOption EndOfTurn
 		{
 			get => _endOfTurn;
@@ -649,7 +638,6 @@ namespace CivOne
 			GetSetting("CustomMapSize", ref _customMapSize);
 			GetSetting<CursorType>("CursorType", ref _cursorType);
 			GetSetting<GameOption>("GameInstantAdvice", ref _instantAdvice);
-			GetSetting<GameOption>("GameAutoSave", ref _autoSave);
 			GetSetting<GameOption>("GameEndOfTurn", ref _endOfTurn);
 			GetSetting<GameOption>("GameAnimations", ref _animations);
 			GetSetting<GameOption>("GameEnemyMoves", ref _enemyMoves);

@@ -18,7 +18,12 @@ namespace CivOne.Governments
 		public byte Id { get; private set; }
 		public string NameAdjective { get; private set; }
 		public IAdvance? RequiredTech { get; private set; }
-		public int CorruptionMultiplier { get; protected set; }
+		private int _corruptionMultiplier;
+		public int CorruptionMultiplier
+		{
+			get => !Game.OriginalTree ? _corruptionMultiplier : this switch { Despotism => 10, Monarchy => 12, Communism => 14, Republic => 16, Democracy => 0, _ => 8 };
+			protected set => _corruptionMultiplier = value;
+		}
 
 		// ── government rules as data ─────────────────────────────────────────────
 		// These were `government is Communism` / `Player.RepublicDemocratic` style
@@ -57,7 +62,8 @@ namespace CivOne.Governments
 		// and City.NewTurn disbands the furthest unit every turn until it balances —
 		// so a civ with an army in the field loses that army for modernising. Civ 1
 		// grants Monarchy and Communism 3 free units each; that is restored here.
-		public int FreeUnitSupport { get; protected set; }
+		private int _freeUnitSupport;
+		public int FreeUnitSupport { get => Game.OriginalTree ? System.Math.Min(0, _freeUnitSupport) : _freeUnitSupport; protected set => _freeUnitSupport = value; }
 
 		// Garrisoned military units keep citizens content (max 3). The classic tool
 		// for holding a large authoritarian city together.
@@ -72,7 +78,8 @@ namespace CivOne.Governments
 		// (TradeBonus stays 0), and instead converts what commerce it has into
 		// research far more efficiently — a state that pours everything into
 		// science and pays for it in commerce.
-		public int ScienceBonus { get; protected set; }
+		private int _scienceBonus;
+		public int ScienceBonus { get => Game.OriginalTree ? 0 : _scienceBonus; protected set => _scienceBonus = value; }
 
 		// Sustained civil disorder topples the government into Anarchy (Republic,
 		// Democracy). The authoritarian governments simply endure the riot.

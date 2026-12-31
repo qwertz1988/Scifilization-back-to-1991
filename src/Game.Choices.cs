@@ -1,5 +1,6 @@
 // Scifilization, original-graphics fork. GPL-3.0-or-later, see LICENSE and NOTICE.
 
+using CivOne.Advances;
 using CivOne.Buildings;
 using CivOne.Civilizations;
 using CivOne.Enums;
@@ -18,9 +19,18 @@ namespace CivOne
 		// A game of 1991 builds what 1991 had. The visitors' story brings its own buildings along, and
 		// the visitors themselves, the Barbarians included, are not bound by the choice.
 		internal static bool Allows(IProduction production, ICivilization? builder = null) =>
-			!OriginalTree || IsOf1991(production)
+			!OriginalTree && !(Started && !Instance.Aliens && NeedsVisitors(production)) || OriginalTree && IsOf1991(production)
 			|| builder is not null && !BaseCivilization.IsNation(builder.Id)
 			|| Instance.Aliens && (production is Observatory or MissionControl or Starlab or IDomeComponent);
+
+		// What only those who met the visitors can learn or build. A game without them leaves it out.
+		private static bool NeedsVisitors(IProduction production) => production is IDomeComponent || production switch
+		{
+			IUnit unit => unit.RequiredTech,
+			IBuilding building => building.RequiredTech,
+			IWonder wonder => wonder.RequiredTech,
+			_ => null
+		} is BasePostContactAdvance;
 
 		// Without the visitors the race to space is that of 1991: Apollo and the parts are enough, the
 		// first ship to land wins, and it is lost when its capital falls. Their fuel is not needed.
@@ -34,7 +44,7 @@ namespace CivOne
 			IWonder wonder => wonder is Pyramids or HangingGardens or Colossus or Lighthouse or GreatLibrary or Oracle or GreatWall
 				or MagellansExpedition or MichelangelosChapel or CopernicusObservatory or ShakespearesTheatre or DarwinsVoyage
 				or IsaacNewtonsCollege or JSBachsCathedral or HooverDam or WomensSuffrage or ManhattanProject or UnitedNations
-				or ApolloProgram or CureForCancer,
+				or ApolloProgram or CureForCancer or HumanGenomeProject,   // that was the SETI Program
 			_ => true
 		};
 

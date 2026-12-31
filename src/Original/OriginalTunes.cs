@@ -57,7 +57,7 @@ namespace CivOne.Original
 		internal static int Event(string? key) => key switch
 		{
 			"famine" or "nuclearmeltdown" or "civilunrest0" or "civilunrest1" or "civilunrest2" or "governmentcollapses" => Alarm,
-			"welovethekingday" => Triumph,
+			"welovethekingday" or "cityliberated" => Triumph,
 			"nuclearbombdetonation" => NuclearBlast,
 			"spaceshiparrived" => Title,
 			_ => 0

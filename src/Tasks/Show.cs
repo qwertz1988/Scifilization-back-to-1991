@@ -207,7 +207,10 @@ namespace CivOne.Tasks
 			string? art = CivOne.Screens.EventArtScreen.FindPath("citycaptured");
 			return art is null
 				? new Show(CityView.Capture(city))
-				: new Show(new CivOne.Screens.EventArtScreen(art, caption ?? $"{city.Name} HAS FALLEN"));
+				: new Show(new CivOne.Screens.EventArtScreen(art, caption ?? $"{city.Name} HAS FALLEN")
+				{
+					Tune = caption is null ? Original.OriginalTunes.Short(Game.CurrentPlayer) : Original.OriginalTunes.Triumph
+				});
 		}
 
 		// Founding art, shown before the new city's first view when present.
@@ -220,7 +223,9 @@ namespace CivOne.Tasks
 		}
 
 		// The riot, the celebration and the conquest of 1991, or the event art.
-		public static Show CityEvent(City city, string key, string caption) => !CityView.HasOriginal ? EventArt(key, caption) : new Show(key switch
+		public static Show CityEvent(City city, string key, string caption) => !CityView.HasOriginal
+			? new Show(new EventArtScreen(EventArtScreen.FindPath(key)!, caption, key) { Tune = key == "cityconquered" ? Original.OriginalTunes.Short(Game.CurrentPlayer) : Original.OriginalTunes.Event(key) })
+			: new Show(key switch
 		{
 			"civilunrest0" => CityView.Disorder(city),
 			"welovethekingday" => CityView.WeLovePresidentDay(city),

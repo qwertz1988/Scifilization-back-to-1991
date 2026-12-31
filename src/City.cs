@@ -26,7 +26,7 @@ using LibraryBuilding = CivOne.Buildings.Library;
 
 namespace CivOne
 {
-	public class City : BaseInstance, ITurn
+	public partial class City : BaseInstance, ITurn
 	{
 		internal int NameId { get; set; }
 		// int, not byte: the Epic map is 320 wide, so X exceeds a byte's 0-255 range
@@ -241,7 +241,7 @@ namespace CivOne
 
 		internal void PruneWorthlessRoutes()
 		{
-			foreach (TradeRoute route in _tradeRoutes.Where(r => r.Value <= 0 && !SuspendedByWar(r.Partner)).ToArray())
+			foreach (TradeRoute route in _tradeRoutes.Where(r => r.Value <= 0 && (!Game.OriginalTree || r.Partner.Y == 255) && !SuspendedByWar(r.Partner)).ToArray())
 			{
 				route.Partner.RemoveTradeRoutesTo(this);
 				RemoveTradeRoutesTo(route.Partner);
@@ -415,7 +415,7 @@ namespace CivOne
 		}
 
 		private int FoodRaw => (int)(_cachedFoodRaw ??= ResourceTiles.Sum(t => FoodValue(t)));
-		internal int FoodIncome => (HasBuilding<Buildings.MassTransit>() ? (int)(FoodRaw * 1.2) : FoodRaw) - FoodCosts;
+		internal int FoodIncome => (!Game.OriginalTree && HasBuilding<Buildings.MassTransit>() ? (int)(FoodRaw * 1.2) : FoodRaw) - FoodCosts;
 
 		// The Ever-Normal Granary: a city whose store has run dry is fed from the fullest stores
 		// elsewhere in the empire, so it does not lose a citizen. Its PEOPLE only, never its
@@ -448,15 +448,15 @@ namespace CivOne
 		// path (City.cs:1436) already used `>=`, and a size-8 city with no aqueduct growing on
 		// past the cap is a bug in any reading. Reachable through a settler joining a size-7
 		// city, which adds more than one.
-		internal bool GrowthBlocked =>
+		internal bool GrowthBlocked => Game.OriginalTree ? Size >= 10 && !HasBuilding<Aqueduct>() :
 			   (Size >= 7  && !HasBuilding<Aqueduct>())
 			|| (Size >= 12 && NeedsSewer);
 		// Not in a game of 1991, where an Aqueduct was enough.
 		private bool NeedsSewer => !HasBuilding<SewerSystem>() && Game.Allows(new SewerSystem());
 		internal int FoodRequired => (Game.Started && Player.Civilization is Civilizations.Olvir)
 			? (int)(Size + 1) * 5
-			: (int)(Size + 1) * 10;
-		internal int FoodTotal => HasBuilding<Buildings.MassTransit>() ? (int)(FoodRaw * 1.2) : FoodRaw;
+			: (int)(Size + 1) * CostFactor;
+		internal int FoodTotal => !Game.OriginalTree && HasBuilding<Buildings.MassTransit>() ? (int)(FoodRaw * 1.2) : FoodRaw;
 
 		// ── Olvir improvement yield bonuses ────────────────────────────────────
 		// Alien technology operates outside normal government efficiency penalties.
@@ -507,6 +507,7 @@ namespace CivOne
 		{
 			// Grey goo is dead ground: nothing grows, nothing is mined, nothing moves.
 			if (Game.Instance.GooTiles.ContainsKey((tile.X, tile.Y))) return 0;
+			if (Game.OriginalTree) return Food1991(tile);
 			int output = tile.Food;
 			switch (tile.Type)
 			{
@@ -540,6 +541,7 @@ namespace CivOne
 		internal int ShieldValue(ITile tile)
 		{
 			if (Game.Instance.GooTiles.ContainsKey((tile.X, tile.Y))) return 0;
+			if (Game.OriginalTree) return Shields1991(tile);
 			int output = tile.Shield;
 			bool isCenter = (tile.X == X && tile.Y == Y);
 
@@ -576,6 +578,7 @@ namespace CivOne
 		{
 			get
 			{
+				if (Game.OriginalTree) return ShieldTotal1991;
 				int shields = ShieldRaw;
 				if (HasBuilding<Buildings.MassTransit>()) shields = (int)(shields * 1.2);
 				if (_buildings.Any(b => (b is Factory))) shields += (short)Math.Floor((double)shields * (_buildings.Any(b => (b is NuclearPlant || b is PowerPlant || b is HydroPlant)) || HooverDamActive ? 1.0 : 0.5));
@@ -587,6 +590,7 @@ namespace CivOne
 		internal int TradeValue(ITile tile)
 		{
 			if (Game.Instance.GooTiles.ContainsKey((tile.X, tile.Y))) return 0;
+			if (Game.OriginalTree) return Trade1991(tile);
 			int output = tile.Trade;
 
 			// City-center floor: the tile under the city always produces at least 1 trade
@@ -654,7 +658,7 @@ namespace CivOne
 		//
 		// Knock-on, deliberate: RouteBonus reads both cities' BaseTrade, so trade routes to
 		// large cities are worth more. That is the same effect one step removed.
-		private int SizeTradeBonus => Size / 5;
+		private int SizeTradeBonus => Game.OriginalTree ? 0 : Size / 5;
 
 		// The intended Starlab, as opposed to the free port. Two halves, always asked
 		// together: the owner must hold the wonder, and the station must have come out the
@@ -692,7 +696,7 @@ namespace CivOne
 		// Internal, not private: the Trade Advisor shows the two halves of TradeTotal
 		// separately, because they answer different questions. Home trade is tiles, roads and
 		// corruption — what the city is; route income is what its caravans reached.
-		internal int BaseTrade => (int)(_cachedBaseTrade ??= Math.Max(0, RawTrade - Corruption));
+		internal int BaseTrade => (int)(_cachedBaseTrade ??= Math.Max(0, RawTrade - (Game.OriginalTree ? Corruption1991(RawTrade) : Corruption)));
 
 		// Civ 1's rule: (distance + 10) x (trade of BOTH cities) / 24, halved for a partner on
 		// the same continent and halved again for a partner of the same civilization (here,
@@ -724,6 +728,7 @@ namespace CivOne
 		private int RouteBonus(City partner)
 		{
 			if (partner.Y == 255) return 0;
+			if (Game.OriginalTree) return SuspendedByWar(partner) ? 0 : Route1991(partner, RawTrade);
 			if (Owner != partner.Owner && Game.GetPlayer(Owner).TradeSuspended(Game.GetPlayer(partner.Owner))) return 0;
 			int distance = System.Math.Min(RouteDistanceCap, Common.TradeDistance(X, Y, partner.X, partner.Y));
 			float multiplier = 1.0f;
@@ -796,6 +801,7 @@ namespace CivOne
 		private int Diminished(TradeRoute r)
 		{
 			int value = RouteBonus(r.Partner);
+			if (Game.OriginalTree) return r.Initiated ? value : 0;
 			return value <= 0 ? 0 : value / SiblingRank(r.Partner, value);
 		}
 
@@ -835,9 +841,11 @@ namespace CivOne
 		// number, because a metropolis is the city that can actually carry the traffic.
 		internal const int CitizensPerPaidRoute = 4;
 
-		private int PaidRoutes => (Size + CitizensPerPaidRoute - 1) / CitizensPerPaidRoute;
+		private int PaidRoutes => Game.OriginalTree ? RoutesOf1991 : (Size + CitizensPerPaidRoute - 1) / CitizensPerPaidRoute;
 
-		internal int TradeRouteBonus => (int)(_cachedTradeRouteBonus ??= DiminishedRoutes(false)
+		internal int TradeRouteBonus => (int)(_cachedTradeRouteBonus ??= Game.OriginalTree
+			? Math.Max(0, GrossTrade1991 - Corruption - BaseTrade)   // what the routes leave after corruption
+			: DiminishedRoutes(false)
 			.OrderByDescending(v => v)
 			.Take(PaidRoutes)
 			.Sum());
@@ -1020,7 +1028,7 @@ namespace CivOne
 			get
 			{
 				if (_cachedCorruption.HasValue) return _cachedCorruption.Value;
-				int corruption = CorruptionBase;
+				int corruption = Game.OriginalTree ? Corruption1991(GrossTrade1991) : CorruptionBase;
 				// The Greys skim a fifth of the city's trade: they don't work here,
 				// but they do eat here (The Portal's cursed outcome, Game.GreyCities).
 				if (Game.Instance.GreyCities.Contains((X, Y)))
@@ -1088,6 +1096,7 @@ namespace CivOne
 			get
 			{
 				if (_cachedLuxuries.HasValue) return _cachedLuxuries.Value;
+				if (Game.OriginalTree) return (_cachedLuxuries = Market1991(TradeLuxuries, Citizen.Entertainer)).Value;
 				short luxuries = TradeLuxuries;
 				if (HasBuilding<MarketPlace>()) luxuries += (short)Math.Floor((double)luxuries * 0.5);
 				if (HasBuilding<Bank>()) luxuries += (short)Math.Floor((double)luxuries * 0.5);
@@ -1101,6 +1110,7 @@ namespace CivOne
 			get
 			{
 				if (_cachedTaxes.HasValue) return _cachedTaxes.Value;
+				if (Game.OriginalTree) return (_cachedTaxes = Player.Government is Governments.Anarchy ? (short)0 : Market1991(TradeTaxes, Citizen.Taxman)).Value;
 				short taxes = TradeTaxes;
 				if (HasBuilding<MarketPlace>()) taxes += (short)Math.Floor((double)taxes * 0.5);
 				if (HasBuilding<Bank>()) taxes += (short)Math.Floor((double)taxes * 0.5);
@@ -1114,6 +1124,7 @@ namespace CivOne
 			get
 			{
 				if (_cachedScience.HasValue) return _cachedScience.Value;
+				if (Game.OriginalTree) return (_cachedScience = Science1991()).Value;
 				short science = TradeScience;
 				bool newtonActive = !Game.WonderObsolete<IsaacNewtonsCollege>() && Player.HasWonder<IsaacNewtonsCollege>() && !Player.HasWonder<HumanGenomeProject>();
 				double libUniBonus = newtonActive ? (2.0 / 3.0) : 0.5;
@@ -1146,6 +1157,7 @@ namespace CivOne
 		{
 			get
 			{
+				if (Game.OriginalTree) return Maintenance1991();
 				bool adamSmith = Player.HasWonder<AdamSmithsTradingHouse>();
 				return (short)_buildings.Sum(b => (adamSmith && b.Maintenance == 1) ? 0 : b.Maintenance);
 			}
@@ -1442,6 +1454,9 @@ namespace CivOne
 
 		public Player Player => Game.Instance.GetPlayer(Owner);
 
+		// 1991 had no Shipyard, and every port built every ship.
+		internal bool LaunchesLargeShips => HasBuilding<Shipyard>() || Game.OriginalTree;
+
 		public IEnumerable<IProduction> AvailableProduction
 		{
 			get
@@ -1449,13 +1464,19 @@ namespace CivOne
 				foreach (IUnit unit in Reflect.GetUnits().Where(u => Player.ProductionAvailable(u)))
 				{
 					if (unit.Class == UnitClass.Water && !Map[X, Y].GetBorderTiles().Any(t => t.IsOcean)) continue;
+					if (unit is Nuclear && Game.OriginalTree && !Player.HasAdvance<NuclearFission>()) continue;
 					if (unit is Nuclear && !Game.WonderBuilt<ManhattanProject>() && Player.Civilization is not Civilizations.Federation) continue;
-					if ((unit is Transport || unit is Submarine || unit is Carrier || unit is Battleship || unit is Cruiser) && !HasBuilding<Shipyard>()) continue;
+					if ((unit is Transport || unit is Submarine || unit is Carrier || unit is Battleship || unit is Cruiser) && !LaunchesLargeShips) continue;
 					yield return unit;
 				}
 				bool coastal = Map[X, Y].GetBorderTiles().Any(t => t.IsOcean && !Map.Instance.IsFreshwaterAt(t.X, t.Y));
 				foreach (IBuilding building in Reflect.GetBuildings().Where(b => Player.ProductionAvailable(b) && !_buildings.Any(x => x.Id == b.Id)))
 				{
+					if (Game.OriginalTree)
+					{
+						if (Offers1991(building)) yield return building;
+						continue;
+					}
 					if (HasBuilding<Palace>() && building is Courthouse) continue;
 					if (building is Shipyard && !coastal) continue;
 					if (building is SeaPlatform && !coastal) continue;
@@ -1465,6 +1486,12 @@ namespace CivOne
 				}
 				foreach (IWonder wonder in Reflect.GetWonders().Where(b => Player.ProductionAvailable(b)))
 				{
+					// In 1991 no wonder asked for a coast or for libraries.
+					if (Game.OriginalTree)
+					{
+						yield return wonder;
+						continue;
+					}
 					if (!coastal && (wonder is Lighthouse || wonder is MagellansExpedition || wonder is DarwinsVoyage || wonder is Colossus || wonder is ZhengHeVoyage)) continue;
 					if (wonder is ZhengHeVoyage && !Map.AllTiles().Any(t => t.ContinentId != Tile.ContinentId && t.ContinentId > 0 && t.City is not null && t.City.Owner != 0)) continue;
 					if (wonder is Wonders.GreatLibrary && !HasBuilding<LibraryBuilding>()) continue;
@@ -1589,7 +1616,7 @@ namespace CivOne
 
 		internal int ProductionCost(IProduction production)
 		{
-			int cost = (int)production.Price * 10;
+			int cost = (int)production.Price * CostFactor;
 			if (MissingResource(production) != StrategicResource.None)
 				cost += cost / 2;
 			return cost;
@@ -1852,6 +1879,8 @@ namespace CivOne
 				else if (chapelOnContinent)
 					unhappyCount -= 4;
 			}
+
+			if (Game.OriginalTree) (happyCount, unhappyCount) = Mood1991(resourceCount - 1);
 
 			// The King in Yellow: two citizens have seen the play and cannot
 			// unsee it. Applied last — the mask outplays the bard; only a
@@ -2406,8 +2435,8 @@ namespace CivOne
 
 		private bool GeneratePollution()
 		{
-			if (SmokeStacks == 0) return false;
-			int cap = Math.Max(2, 256 - (Player.Advances.Length * (1 + Game.Difficulty) / 2));
+			if (SmokeStacks == 0 || Game.OriginalTree && RunByComputer) return false;   // in 1991 only the player's cities polluted
+			int cap = Math.Max(2, 256 - (Player.Advances.Length * ((Game.OriginalTree ? 0 : 1) + Game.Difficulty) / 2));
 			return (2 * SmokeStacks) > Common.Random.Next(cap);
 		}
 
@@ -2499,7 +2528,7 @@ namespace CivOne
 
 			if (inDisorder)
 			{
-				if (Common.Random.Next(20) == 1 && HasBuilding<Buildings.NuclearPlant>() && !Player.HasAdvance<Advances.FusionPower>())
+				if ((Game.OriginalTree ? !RunByComputer && Common.Random.Next(3) == 0 : Common.Random.Next(20) == 1) && HasBuilding<Buildings.NuclearPlant>() && !Player.HasAdvance<Advances.FusionPower>())
 					ExecuteMeltdown();
 
 				// Every city in disorder joins this turn's digest, which Player.NewTurn reports
@@ -2522,7 +2551,17 @@ namespace CivOne
 					// in disorder — the single noisiest notification in the game. The digest
 					// says the same thing once for the whole empire.
 
-					switch (DisorderTurns)
+					// In 1991 nothing burned, but no Democracy outlived the second turn of a riot.
+					if (Game.OriginalTree)
+					{
+						if (Player.Government is Governments.Democracy)
+						{
+							Player.Collapse();
+							if (Player == Human)
+								GameTask.Insert(Show.EventArt("governmentcollapses", "The government has COLLAPSED!"));
+						}
+					}
+					else switch (DisorderTurns)
 					{
 						case 1:
 							if (HasBuilding<Buildings.MarketPlace>())
@@ -2571,7 +2610,8 @@ namespace CivOne
 				}
 				DisorderTurns = 0;
 			}
- 			if (unhappyCit == 0 && happyCit >= contentCit && Size >= 3)
+			if (Game.OriginalTree) Celebrate1991(happyCit, unhappyCit, foodIncome);
+ 			else if (unhappyCit == 0 && happyCit >= contentCit && Size >= 3)
 			{
 				if (!WasWeLoveKing)
 				{
@@ -2629,12 +2669,19 @@ namespace CivOne
 			// noticed until the next one.
 			RefreshTileIfAppearanceChanged();
 
- 			Food += inDisorder ? 0 : foodIncome;
+ 			Food += inDisorder && !Game.OriginalTree ? 0 : foodIncome;
 			if (!inDisorder && foodIncome > 0 && HasBuilding<SurplusDepot>())
 				Player.Gold += foodIncome / 2;
 			if (Food < 0 && Player.HasWonder<EverNormalGranary>())
 				Food += DrawFromTheGranary(storeBefore: Food - foodIncome, foodIncome);
 
+			// In 1991 the city gave up its Settlers before it lost a citizen.
+			if (Food < 0 && Game.OriginalTree && Units.FirstOrDefault(u => u is Settlers) is IUnit unfed)
+			{
+				Food = 0;
+				if (Human == Owner) GameTask.Enqueue(Message.Newspaper(this, "Food storage exhausted", $"in {Name}!", "Settlers lost."));
+				Game.DisbandUnit(unfed);
+			}
 			if (Food < 0)
 			{
 				Food = 0;
@@ -2658,9 +2705,9 @@ namespace CivOne
 				}
 				if (Size == 0) return;
 			}
-			else if (Food > FoodRequired)
+			else if (Food > FoodRequired || Game.OriginalTree && Food == FoodRequired)
 			{
-				Food -= FoodRequired;
+				Food = Game.OriginalTree ? 0 : Food - FoodRequired;
 
 				// Growth caps: no advisor message — it re-fired every time the food store
 				// refilled, spamming the turn. The City Manager's food storage view and the
@@ -2713,12 +2760,12 @@ namespace CivOne
 				// while keeping none of the human's tools: an autoplayed Japan sat on one
 				// rioting city for 250 turns, production frozen, locked on a wonder it
 				// could never finish and therefore never re-planning.
-				if (!inDisorder || Player != Human || Settings.Instance.Autopilot)
+				if (!inDisorder || !Game.OriginalTree && (Player != Human || Settings.Instance.Autopilot))
 				{
 					int income = shieldIncome;
 					// Higher difficulties give AI cities a production bonus (classic Civ 1 "cheat").
 					// +25 % per difficulty step — double speed at Emperor.
-					if (Player != Human && Game.Difficulty > 0)
+					if (Player != Human && Game.Difficulty > 0 && !Game.OriginalTree)
 						income += income * Game.Difficulty / 4;
 					income = WarEconomy(income);
 

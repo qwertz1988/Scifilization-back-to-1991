@@ -37,7 +37,7 @@ namespace CivOne.Tests
 			typeof(BaseUnit).GetMethod("LoadUnitTiles", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null);
 		}
 
-		private static void Canvas(int width, int height)
+		internal static void Canvas(int width, int height)
 		{
 			var runtime = (TestRuntime)RuntimeHandler.Runtime;
 			runtime.CanvasWidth = width;
@@ -54,7 +54,7 @@ namespace CivOne.Tests
 			}
 		}
 
-		private static City ACity()
+		internal static City ACity()
 		{
 			Sim.NewGame(width: 80, height: 50);
 			// The game's own tiles for its new units, as the installed game has them.
@@ -115,6 +115,44 @@ namespace CivOne.Tests
 		[OriginalFilesFact]
 		public void TheyAlsoFitTheOriginalSize() => DrawAll(320, 200);
 
+		internal static Dictionary<string, Func<IScreen>> Dialogs() => new Dictionary<string, Func<IScreen>>
+		{
+			["message"] = () => new MessageBox("Cost to complete", "Temple: 120$ (#3)"),
+			["advisor"] = () => new AdvisorMessage(Advisor.Foreign, new[] { "The Romans have", "declared war on us!" }, false),
+			["revolution"] = () => new Revolution(),
+			["government"] = () => new ChooseGovernment(),
+			["rate"] = () => SetRate.Taxes,
+			["quit"] = () => new ConfirmQuit(),
+			["buy"] = () => new ConfirmBuy("Temple", 120, 250),
+			["sell"] = () => new ConfirmSell(new Temple()),
+			["options"] = () => new GameOptions(),
+			["search"] = () => new Search(),
+			["name"] = () => new CityName(0, "Rome"),
+			["cities"] = () => new CityStatus(),
+			["trade"] = () => new TradeReport(),
+			["world"] = () => new WorldMap(),
+			["save"] = () => new SaveGame(),
+			["score"] = () => new CivilizationScore(),
+			["military"] = () => new MilitaryStatus(),
+			["battles"] = () => new MilitaryLosses(),
+			["spies"] = () => new IntelligenceReport(),
+			["mood"] = () => new AttitudeSurvey(),
+			["science"] = () => new ScienceReport(),
+			["demographics"] = () => new Demographics(),
+			["top"] = () => new TopCities(),
+			["wonders"] = () => new WorldWonders(),
+			["nature"] = () => new EnvironmentalAdvisor(),
+			["research"] = () => new ChooseTech(),
+			["emissary"] = () => new EmissaryDialog(Game.Instance.Players.Last(), null),
+			["treaty"] = () => new BreakTreaty(Game.Instance.Players.Last()),
+			["popup"] = () => new PopupMessage(4, "Civil disorder", new[] { "Riots in Rome", "The mayor flees" }),
+			["king"] = () => new King(Game.Instance.Players.First(p => p != Game.Instance.HumanPlayer && !(p.Civilization is CivOne.Civilizations.Barbarian))),
+			["setup"] = () => new Setup(),
+			["pedia"] = () => new Civilopedia(new Temple()),
+			["sdi"] = () => new Civilopedia(new SdiDefense()),
+			["civilwar"] = () => new Civilopedia(new CivOne.Concepts.CivilWar()),
+		};
+
 		private static void DrawAll(int width, int height)
 		{
 			Canvas(width, height);
@@ -130,43 +168,7 @@ namespace CivOne.Tests
 				map.KeyDown(new KeyboardEventArgs(Key.Escape));
 			}
 
-			var dialogs = new Dictionary<string, Func<IScreen>>
-			{
-				["message"] = () => new MessageBox("Cost to complete", "Temple: 120$ (#3)"),
-				["advisor"] = () => new AdvisorMessage(Advisor.Foreign, new[] { "The Romans have", "declared war on us!" }, false),
-				["revolution"] = () => new Revolution(),
-				["government"] = () => new ChooseGovernment(),
-				["rate"] = () => SetRate.Taxes,
-				["quit"] = () => new ConfirmQuit(),
-				["buy"] = () => new ConfirmBuy("Temple", 120, 250),
-				["sell"] = () => new ConfirmSell(new Temple()),
-				["options"] = () => new GameOptions(),
-				["search"] = () => new Search(),
-				["name"] = () => new CityName(0, "Rome"),
-				["cities"] = () => new CityStatus(),
-				["trade"] = () => new TradeReport(),
-				["world"] = () => new WorldMap(),
-				["save"] = () => new SaveGame(),
-				["score"] = () => new CivilizationScore(),
-				["military"] = () => new MilitaryStatus(),
-				["battles"] = () => new MilitaryLosses(),
-				["spies"] = () => new IntelligenceReport(),
-				["mood"] = () => new AttitudeSurvey(),
-				["science"] = () => new ScienceReport(),
-				["demographics"] = () => new Demographics(),
-				["top"] = () => new TopCities(),
-				["wonders"] = () => new WorldWonders(),
-				["nature"] = () => new EnvironmentalAdvisor(),
-				["research"] = () => new ChooseTech(),
-				["emissary"] = () => new EmissaryDialog(Game.Instance.Players.Last(), null),
-				["treaty"] = () => new BreakTreaty(Game.Instance.Players.Last()),
-				["popup"] = () => new PopupMessage(4, "Civil disorder", new[] { "Riots in Rome", "The mayor flees" }),
-				["king"] = () => new King(Game.Instance.Players.First(p => p != Game.Instance.HumanPlayer && !(p.Civilization is CivOne.Civilizations.Barbarian))),
-				["setup"] = () => new Setup(),
-				["pedia"] = () => new Civilopedia(new Temple()),
-				["sdi"] = () => new Civilopedia(new SdiDefense()),
-				["civilwar"] = () => new Civilopedia(new CivOne.Concepts.CivilWar()),
-			};
+			var dialogs = Dialogs();
 			string[] grey = { "message", "advisor", "revolution", "government", "rate", "quit", "buy", "sell", "options", "search", "name", "popup", "research", "emissary", "treaty" };
 			foreach (var (name, open) in dialogs)
 			{

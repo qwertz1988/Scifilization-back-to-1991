@@ -76,6 +76,7 @@ namespace CivOne.Tasks
 				Common.AddScreen(discovery);
 				return;
 			}
+			civilopedia.Tune = Original.OriginalTunes.Short(_player);
 			Common.AddScreen(civilopedia);
 		}
 

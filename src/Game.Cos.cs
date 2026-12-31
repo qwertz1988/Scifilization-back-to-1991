@@ -323,10 +323,7 @@ namespace CivOne
 						EndOfTurn      = EndOfTurn,
 						Animations     = Animations,
 						EnemyMoves     = EnemyMoves,
-						CivilopediaText = CivilopediaText,
-						Circuses       = Circuses,
-				Barricades     = Barricades,
-					Aqueducts      = Aqueducts
+						CivilopediaText = CivilopediaText
 					},
 					// Legacy mirror, so an older build can still read this save.
 					SpaceshipLaunch      = _players.Select(x => x?.Progress.SpaceshipLaunchTurn  ?? 0).ToArray(),
@@ -1178,12 +1175,7 @@ namespace CivOne
 			Animations     = (Settings.Animations     != GameOption.Off) && (Settings.Animations     != GameOption.Default || opt.Animations);
 			EnemyMoves     = (Settings.EnemyMoves     != GameOption.Off) && (Settings.EnemyMoves     != GameOption.Default || opt.EnemyMoves);
 			CivilopediaText= (Settings.CivilopediaText!= GameOption.Off) && (Settings.CivilopediaText!= GameOption.Default || opt.CivilopediaText);
-			Circuses       = opt.Circuses   ?? true;
-			Barricades     = opt.Barricades ?? true;
 			if (g.Choices is null) WarUntilTreaty = opt.WarUntilTreaty ?? false;
-			// Defaults TRUE for a save written before the option existed: an old game had
-			// aqueducts, and loading it must not retire the buildings it already holds.
-			Aqueducts      = opt.Aqueducts  ?? true;
 
 			// Active unit
 			for (int i = 0; i < _units.Count; i++)

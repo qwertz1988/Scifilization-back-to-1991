@@ -124,6 +124,13 @@ namespace CivOne.Tests
 			// here so the arc can still be exercised on purpose.
 			bool cursed = (Environment.GetEnvironmentVariable("CIVONE_HARNESS_CURSED") ?? "0") != "0";
 
+			Sim.EnsureRuntime();
+			// The answers of a new game: 0 leaves out what 1991 did not have, the visitors, and the flags
+			// of Enums.Choices that are not named.
+			if (Environment.GetEnvironmentVariable("CIVONE_HARNESS_EVERYTHING") == "0") Settings.Instance.NewAdvances = false;
+			if (Environment.GetEnvironmentVariable("CIVONE_HARNESS_ALIENS") == "0") Settings.Instance.Aliens = false;
+			if (int.TryParse(Environment.GetEnvironmentVariable("CIVONE_HARNESS_CHOICES"), out int flags)) Settings.Instance.Choices = (Enums.Choices)flags;
+
 			Sim.KeepStorage = true;   // its log is read from the storage path it prints below
 			Sim.NewGame(width: w, height: h, competition: civs, difficulty: diff, seed: seed, map: map,
 			            varyHuman: true);

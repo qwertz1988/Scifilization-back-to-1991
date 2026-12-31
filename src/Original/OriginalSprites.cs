@@ -450,8 +450,9 @@ namespace CivOne.Original
 		public static Bytemap? BuildingIcon(IProduction building)
 		{
 			if (!HasCityScreen) return null;
-			if (NewArt.Icon(building.GetType().Name) is Bytemap own) return own;
-			if (!_buildingPlaces.TryGetValue(building.GetType().Name, out var at)) return null;
+			string name = building is Wonders.HumanGenomeProject && Game.OriginalTree ? "SETIProgram" : building.GetType().Name;
+			if (NewArt.Icon(name) is Bytemap own) return own;
+			if (!_buildingPlaces.TryGetValue(name, out var at)) return null;
 			Bytemap icon = OriginalArt.Picture(OriginalArt.Coast)!.Slice(160 + 19 * at.column, 50 + 10 * at.row, 20, 10).ColourReplace(0, 5);
 			return Recolour(icon.FillRectangle(0, 0, 1, 10, 0).FillRectangle(19, 0, 1, 10, 0));
 		}
