@@ -5,7 +5,8 @@ and `tools/unit_art/`.
 
 ## Never
 
-- Add a file of the 1991 game, a picture cut from one, or a screenshot that shows its art.
+- Add a file of the 1991 game or a picture cut from one. The only exception are the small screenshots
+  of the README in `docs/images/`, which show how the game looks.
 - Trace or recolour its art. Look at it, then draw your own.
 - Paint over a photograph, or use a photograph of a real person for a leader.
 - Name an original file outside `src/Original/`. A test (`NoDosAssetsTests`) checks this.
@@ -41,6 +42,8 @@ and `tools/unit_art/`.
 
 - Full colour with the grain of 1991, not amber.
 - No writing inside the picture. The game writes the caption.
+- A leader has three faces side by side: neutral, smiling, angry. Only the face changes. Draw them on
+  flat magenta and cut them out with `tools/new_art/take_leader.py`.
 
 ## Text and title
 

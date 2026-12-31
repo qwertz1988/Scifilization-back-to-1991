@@ -1,6 +1,6 @@
 # History: from Civilization to this fork
 
-Draft for the GitHub page. Dates and names come from the git histories, `AUTHORS`,
+Dates and names come from the git histories, `AUTHORS`,
 `NOTICE` and the other projects' own READMEs.
 
 | When | Project | Who | Licence |
@@ -10,7 +10,7 @@ Draft for the GitHub page. Dates and names come from the git histories, `AUTHORS
 | 2019-2022 | [fire-eggs/CivOne](https://github.com/fire-eggs/CivOne), a fork of CivOne | Kevin Routley | CC0 1.0 |
 | 2025- | [CivOneX](https://github.com/ChrisWiGit/CivOne), which continues the fire-eggs fork | Christian Wimmer (ChrisWiGit) | CC0 1.0, new files MIT |
 | 2026- | [Scifilization](https://github.com/mwerneburg/Scifilization), a fork of CivOne with a science-fiction story, a stronger computer player, new units, buildings, wonders and its own amber art. It also took work from ChrisWiGit's fork | Michael Werneburg | GPL-3.0-or-later |
-| December 2026- | This fork: Scifilization with the look of 1991 | qwertz1988 | GPL-3.0-or-later |
+| December 2026- | This fork, "Scifilization - back to 1991": Scifilization with the look of 1991 | qwertz1988 | GPL-3.0-or-later |
 
 ```
 Civilization (1991)
