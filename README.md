@@ -9,6 +9,8 @@ while it runs, and shows everything the old game never had in the same style.
 *1956 CE in a game the computer played: alien cities on the sea, joined by transport tubes. The land and most
 units come from the player's own 1991 files; the tubes, the sea cities and the farms are drawn for this fork.*
 
+**[Download for Windows (beta 1, zip)](https://github.com/qwertz1988/Scifilization-back-to-1991/releases/download/beta1/Scifilization-back-to-1991-beta1-windows-x64.zip)** · [All releases](https://github.com/qwertz1988/Scifilization-back-to-1991/releases) · [How to install](#install)
+
 > [!WARNING]
 > **This is a beta and can contain many bugs.** Save often, and please report what goes wrong.
 
@@ -55,7 +57,7 @@ things can be left out one by one, down to a game close to the original.
 
 **Windows, no other program needed:**
 
-1. Download the zip from the **Releases** page and unpack it.
+1. [Download the zip](https://github.com/qwertz1988/Scifilization-back-to-1991/releases/download/beta1/Scifilization-back-to-1991-beta1-windows-x64.zip) and unpack it. Older and newer versions are on the [Releases page](https://github.com/qwertz1988/Scifilization-back-to-1991/releases).
 2. Copy the files of your own Civilization (DOS, 1991) into the folder `Civ1`. No copy? Skip this step.
 3. Double-click `Scifilization.exe`.
 
