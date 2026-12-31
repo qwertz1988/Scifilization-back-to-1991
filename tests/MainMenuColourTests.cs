@@ -45,7 +45,7 @@ namespace CivOne.Tests
 			MethodInfo update = typeof(Credits).GetMethod("HasUpdate", BindingFlags.NonPublic | BindingFlags.Instance)!;
 			for (uint t = 0; t < 3; t++) update.Invoke(credits, new object[] { t });
 
-			int mx = (credits.Bitmap.Width - 120) / 2, my = credits.Bitmap.Height - 59;
+			int mx = (credits.Bitmap.Width - 120) / 2, my = credits.Bitmap.Height - Credits.MenuBox;
 			byte beside = credits.Bitmap[mx + 1, my + 24];   // inside the panel, left of the menu text
 
 			Assert.True(Luma(credits.Palette[beside]) <= 60, $"panel slot {beside}, luma {Luma(credits.Palette[beside]):0}");

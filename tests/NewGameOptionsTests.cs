@@ -24,6 +24,7 @@ namespace CivOne.Tests
 		{
 			foreach (IScreen screen in Common.Screens.ToArray()) Common.DestroyScreen(screen);
 			Settings.Instance.Aliens = Settings.Instance.NewAdvances = Settings.Instance.OriginalGraphics = true;
+			Settings.Instance.Victories = Victories.All;
 			Settings.Instance.OriginalFolder = "";
 			Settings.Instance.Autopilot = false;
 		}
@@ -166,13 +167,23 @@ namespace CivOne.Tests
 			Settings.Instance.CursedWonders = false;
 			Choose(3);
 			Assert.Equal((false, false, false), (Settings.Instance.OriginalGraphics, Settings.Instance.Aliens, Settings.Instance.NewAdvances));
-			Assert.Equal(new[] { "Graphics: Scifilization", "Aliens: No", "New technologies: No", "Cursed wonders: Yes", "Continue" }, Next().Items.Select(i => i.Text));
+			Assert.Equal(new[] { "Graphics: Scifilization", "Aliens: No", "New technologies: No", "Cursed wonders: Yes", "Ways to win: all", "Continue" }, Next().Items.Select(i => i.Text));
 			Render(screen, Next(), "options_his");
 			Choose(0);
 			Assert.True(OriginalTheme.Active);
 			Choose(3);
 			Assert.False(Settings.Instance.CursedWonders);
 			Choose(4);
+			Assert.Equal("Ways to win...", Next().Title);
+			Assert.Equal(new[] { "Conquest: Always", "Colony in space: Yes", "The Dome: Yes", "World economy: Yes", "Culture: Yes", "Score in 2100: Yes", "Back" }, Next().Items.Select(i => i.Text));
+			Assert.False(Next().Items[0].Enabled);
+			Choose(4);
+			Assert.Equal("Culture: No", Next().Items[4].Text);
+			Assert.Equal(Victories.All & ~Victories.Culture, Settings.Instance.Victories);
+			Render(screen, Next(), "victories_1991");
+			Choose(6);
+			Assert.Equal("Ways to win: 5 of 6", Next().Items[4].Text);
+			Choose(5);
 			Assert.Equal("Pick your tribe...", Next().Title);
 		}
 

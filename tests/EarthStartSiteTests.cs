@@ -33,7 +33,8 @@ namespace CivOne.Tests
 		[Fact]
 		public void AMovedStartStandsOnFeedableGround()
 		{
-			Sim.NewGame(map: "earth-epic", competition: 16);
+			Sim.NewGame(map: "earth-epic", competition: 15,
+				human: Common.Civilizations.First(c => c is Civilizations.Persian));
 			Game g = Game.Instance;
 			IUnit per = g.GetUnits().OfType<Settlers>().First(s => g.GetPlayer(s.Owner).Civilization is Civilizations.Persian);
 			ITile t = Map.Instance[per.X, per.Y];

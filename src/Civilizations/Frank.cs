@@ -12,7 +12,6 @@ using CivOne.Leaders;
 
 namespace CivOne.Civilizations
 {
-	// Charlemagne's Franks stand in for the Germans and the French, who shared a player slot and a homeland; west-European civilisation descends from the same court.
 	internal class Frank : BaseCivilization<Charlemagne>
 	{
 		public Frank() : base(Civilization.Franks, "Frank", "Franks")

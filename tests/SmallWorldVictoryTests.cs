@@ -71,6 +71,21 @@ namespace CivOne.Tests
 			Assert.Equal(1u, method == "CheckPaxMercatoria" ? progress.EconStreak : progress.CultureStreak);
 		}
 
+		// The same world, with this way to win left out of the game.
+		[Theory]
+		[InlineData("CheckCulturalAscendancy", Victories.Culture)]
+		[InlineData("CheckPaxMercatoria", Victories.Economy)]
+		public void ALeftOutVictoryNeverStartsItsClock(string method, object way)
+		{
+			(Game g, Player human) = AWorldOf(competition: 3, alive: 2);
+			g.Victories = Victories.All & ~(Victories)way;
+
+			Check(g, method);
+
+			var progress = g.Progress(g.PlayerNumber(human));
+			Assert.Equal((0u, 0u), (progress.EconStreak, progress.CultureStreak));
+		}
+
 		// The control: a world that began larger still wants three standing.
 		[Theory]
 		[InlineData("CheckCulturalAscendancy")]

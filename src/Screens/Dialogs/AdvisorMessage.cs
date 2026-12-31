@@ -18,6 +18,9 @@ namespace CivOne.Screens.Dialogs
 	{
 		private readonly Picture[] _textLines;
 
+		// The words themselves, for the tests: the lines above are pictures.
+		internal readonly string[] _message;
+
 		private static Picture[] TextBitmaps(string[] message)
 		{
 			Picture[] output = new Picture[message.Length];
@@ -81,6 +84,7 @@ namespace CivOne.Screens.Dialogs
 				DialogBox.AddLayer(badge, BadgeMargin, BadgeMargin);
 
 			int x = TextLeft(advisor);
+			_message = message;
 			_textLines = TextBitmaps(message);
 			DialogBox.DrawText($"{advisorNames[(int)advisor]}:", 0, 15, x, 4);
 			DialogBox.FillRectangle(x, 11, Resources.GetText($"{advisorNames[(int)advisor]}:", 0, 15).Width + 1, 1, 11);

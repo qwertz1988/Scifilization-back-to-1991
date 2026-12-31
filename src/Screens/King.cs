@@ -386,7 +386,12 @@ namespace CivOne.Screens
 			// Culture admiration: nations defer to a civilization whose accumulated
 			// culture dwarfs their own.
 			if (Human.Culture >= 100 && Human.Culture >= _enemy.Culture * 2) chance += 10;
-			return Common.Random.Next(100) < Math.Max(0, Math.Min(100, chance));
+			// The strong are heard, the weak are not.
+			if (FarWeaker) chance += 10;
+			else if (FarStronger) chance -= 10;
+			bool agreed = Common.Random.Next(100) < Math.Max(0, Math.Min(100, chance));
+			if (!agreed) TurnedDown();
+			return agreed;
 		}
 
 		private int TributeAmount() =>
@@ -579,20 +584,9 @@ namespace CivOne.Screens
 				{
 					CloseMenus();
 					int duration = CityGiftDuration(captured);
-					byte newOwner = (byte)Game.PlayerNumber(_enemy);
-					// Units homed here but posted elsewhere lose their home (fight on
-					// unsupported). The garrison standing in the city changes flags WITH
-					// it — otherwise the gift arrives undefended (your units stay yours,
-					// stranded in a foreign city) and the first raider razes it.
-					foreach (var unit in captured.Units.ToArray())
-						unit.SetHome(null);
-					foreach (var unit in captured.Tile.Units.ToArray())
-					{
-						unit.Owner = newOwner;
-						unit.SetHome(null);
-					}
-					captured.Owner = newOwner;
-					captured.ResetResourceTiles();
+					// The garrison changes flags WITH the city — otherwise the gift arrives undefended
+					// and the first raider razes it.
+					HandOver(captured, _enemy);
 					_enemy.AddAttitudeBonus(Human, duration);
 					// Strengthening somebody's enemy is a thing done TO them. Everyone at war
 					// with the recipient takes it personally, which is what stops a city gift
@@ -728,7 +722,7 @@ namespace CivOne.Screens
 		private void DeclareWarOnThem(object sender, EventArgs args)
 		{
 			CloseMenus();
-			Human.DeclareWar(_enemy);
+			Human.BreakTreaty(_enemy);
 			Destroy();
 		}
 
@@ -796,24 +790,8 @@ namespace CivOne.Screens
 				Indent         = PAD
 			};
 
-			if (atWar)
-			{
-				menu.Items.Add("Propose peace").OnSelect(SeekPeace);
-				menu.Items.Add("Demand tribute for peace").OnSelect(DemandTributeForPeace);
-				menu.Items.Add("Farewell").OnSelect(Farewell);
-			}
-			else
-			{
-				menu.Items.Add("Seek exchange of knowledge").OnSelect(SeekKnowledge);
-				menu.Items.Add("Trade maps").OnSelect(TradeMaps);
-				menu.Items.Add("Offer a city").OnSelect(OfferCity);
-				menu.Items.Add("Offer technology").OnSelect(OfferTechnology);
-				menu.Items.Add(Human.HasDefensePact(_enemy) ? "Renew defense pact" : "Propose defense pact").OnSelect(ProposePact);
-				menu.Items.Add("Demand tribute").OnSelect(SeekTribute);
-				if (!(Human.Government is Gov.Democracy))
-					menu.Items.Add("Declare war!").OnSelect(DeclareWarOnThem);
-				menu.Items.Add("Farewell").OnSelect(Farewell);
-			}
+			foreach ((string text, Action act) in atWar ? WarChoices() : MainChoices())
+				menu.Items.Add(text).OnSelect((s, e) => { CloseMenus(); act(); });
 
 			return menu;
 		}
@@ -832,6 +810,10 @@ namespace CivOne.Screens
 				_menuAdded = true;
 				if (_aiInitiated && _demands is { Count: > 0 })
 					ShowMenu(BuildDemandsMenu());
+				else if (_aiInitiated)
+					OpenTalk();
+				else if (Human.RefusedTurns(_enemy) > 0)
+					StillRefusing();
 				else
 					ShowMenu(BuildMenu(Human.IsAtWar(_enemy)));
 			}

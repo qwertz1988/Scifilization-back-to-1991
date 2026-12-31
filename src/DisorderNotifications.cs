@@ -41,7 +41,7 @@ namespace CivOne
 		// hundreds of cities in an autoplayed game, and the point is to be readable.
 		public const int MaxNamed = 6;
 
-		// "York, Bath, Leeds and 12 more" — the lines a Newspaper can print as-is.
+		// "York, Bath, Leeds and 12 more" — two names a line, to fit beside the Domestic Advisor.
 		public static string[] Summary()
 		{
 			int n = _cities.Count;
@@ -49,9 +49,9 @@ namespace CivOne
 
 			var lines = new List<string> { n == 1 ? "Civil disorder in:" : $"Civil disorder in {n} cities:" };
 			int named = n <= MaxNamed ? n : MaxNamed;
-			for (int i = 0; i < named; i += 3)
+			for (int i = 0; i < named; i += 2)
 			{
-				int take = System.Math.Min(3, named - i);
+				int take = System.Math.Min(2, named - i);
 				lines.Add(string.Join(", ", _cities.GetRange(i, take)) + (i + take < named ? "," : ""));
 			}
 			if (n > named) lines.Add($"...and {n - named} more.");

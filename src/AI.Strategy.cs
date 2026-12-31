@@ -859,7 +859,7 @@ namespace CivOne
 			return false;
 		}
 
-		private int MilitaryScore(Player player)
+		internal int MilitaryScore(Player player)
 		{
 			byte num = Game.PlayerNumber(player);
 			return Game.GetUnits()
@@ -1990,7 +1990,7 @@ namespace CivOne
 				{
 					if (Common.Random.Next(100) >= 40) return;
 					var plea = new List<AIDemand> { new AIDemand(AIDemandKind.BegForAid, city: dying, amount: 50, duration: 40) };
-					GameTask.Enqueue(Show.MeetKing(Player, aiInitiated: true, demands: plea));
+					Emissary.Send(Player, plea);
 					return;
 				}
 			}
@@ -2005,7 +2005,7 @@ namespace CivOne
 			if (Common.Random.Next(100) >= chance) return;
 
 			List<AIDemand> demands = GenerateDemands(human);
-			GameTask.Enqueue(Show.MeetKing(Player, aiInitiated: true, demands: demands));
+			Emissary.Send(Player, demands);
 		}
 
 		// ── background map trading ────────────────────────────────────────────────
@@ -3992,6 +3992,7 @@ namespace CivOne
 				             ? (_attackTarget is not null && u.X == _attackTarget.X && u.Y == _attackTarget.Y) || SeaLockedEnemy(u.Tile)
 				               || (Player.Civilization is Federation && u.Tile.City is not null)   // the last stand takes any city
 				             : u.Tile.City?.HasBuilding<SamBattery>() != true)   // a SAM cannot stop a warhead
+				         && !(unit is Nuclear && SdiDefense.Over(u.X, u.Y, own) is not null)   // it would be shot down
 				         && Common.DistanceToTile(unit.X, unit.Y, u.X, u.Y) <= fuel
 				         && (expendable || (Common.DistanceToTile(unit.X, unit.Y, u.X, u.Y) <= unit.MovesLeft
 				                            && Common.DistanceToTile(unit.X, unit.Y, u.X, u.Y) + HomeFrom(u) <= fuel)))
@@ -5819,6 +5820,9 @@ namespace CivOne
 			// against nothing.
 			if (Player.HasAdvance<Rocketry>() && !city.HasBuilding<SamBattery>()
 			    && SomebodyIsFlying())                                                        Consider(new SamBattery());
+			// Only once somebody can have the bomb, and not beside a Fusion Core.
+			if (Player.HasAdvance<SuperConductor>() && !city.HasBuilding<SdiDefense>() && !Player.HasWonder<FusionCore>()
+			    && Game.WonderBuilt<ManhattanProject>())                                      Consider(new SdiDefense());
 			if (Player.HasAdvance<Construction>()      && !city.HasBuilding<Colosseum>())     Consider(new Colosseum());
 			if (Player.HasAdvance<Religion>()          && !city.HasBuilding<Cathedral>())     Consider(new Cathedral());
 			if (Player.HasAdvance<Medicine>()          && !city.HasBuilding<Hospital>())    Consider(new Hospital());

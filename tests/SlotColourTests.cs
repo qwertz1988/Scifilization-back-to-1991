@@ -22,9 +22,8 @@ namespace CivOne.Tests
 			}
 		}
 
-		// The first twenty keep the colours they always had.
 		[Fact]
-		public void SlotTwentyWrapsToSlotZero()
+		public void TheSlotAfterTheLastWrapsToSlotZero()
 		{
 			Assert.Equal(Common.ColourLight[0], Common.ColourLight[Common.ColourLight.Length]);
 		}

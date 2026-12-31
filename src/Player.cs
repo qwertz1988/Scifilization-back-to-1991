@@ -47,6 +47,12 @@ namespace CivOne
 		// above rather than encoded as a very large negative, because a sentinel in an int
 		// that gets decremented every turn is a trap waiting for whoever reads it next.
 		private readonly HashSet<byte> _implacable = new();
+		// Whom this civ has met, and with whom it is at war only because no treaty was ever signed
+		// (Game.WarUntilTreaty): nobody declared that war.
+		private readonly HashSet<byte> _met = new(), _noTreaty = new();
+		private readonly Dictionary<byte, int> _embargo      = new(); // no trade with that civ for N turns
+		private readonly Dictionary<byte, int> _refusedBy    = new(); // turns until that rival hears another request
+		private readonly Dictionary<byte, int> _talkPause    = new(); // turns until that rival may send another emissary
 		private readonly Dictionary<byte, int> _defensePact  = new(); // mutual defense pact for N turns (kept symmetric)
 		// Tribute relationships. _tributeTo: I pay N gold/turn to this player (my protector).
 		// _tributeFrom: this player pays me N gold/turn (I'm their protector). The two maps
@@ -668,22 +674,53 @@ namespace CivOne
 		internal IEnumerable<byte> ImplacableEntries => _implacable;
 		internal void SetImplacable(byte playerNumber) => _implacable.Add(playerNumber);
 		internal IEnumerable<KeyValuePair<byte, int>> DefensePactEntries  => _defensePact;
+		internal IEnumerable<KeyValuePair<byte, int>> TalkPauseEntries    => _talkPause;
 
-		// Everything this civ holds about a player SLOT. A buddy respawn hands a dead civ's
-		// slot to a newcomer, and these are keyed by slot, so without this the Russians
-		// arrived owing the Romans' tribute and hated for the Romans' crimes.
-		internal void ForgetSlot(byte k)
+		internal IEnumerable<KeyValuePair<byte, int>> EmbargoEntries => _embargo;
+		internal IEnumerable<KeyValuePair<byte, int>> RefusedEntries => _refusedBy;
+		internal int RefusedTurns(Player other) => _refusedBy.TryGetValue((byte)Game.PlayerNumber(other), out int turns) ? turns : 0;
+		internal void SetRefused(byte playerNumber, int turns) => _refusedBy[playerNumber] = turns;
+		internal IEnumerable<byte> MetEntries => _met;
+		internal IEnumerable<byte> NoTreatyEntries => _noTreaty;
+		internal bool HasMet(Player other) => _met.Contains((byte)Game.PlayerNumber(other));
+		internal void SetMet(byte playerNumber) => _met.Add(playerNumber);
+		internal bool WithoutTreaty(Player other) => _noTreaty.Contains((byte)Game.PlayerNumber(other));
+		internal void SetWithoutTreaty(byte playerNumber) => _noTreaty.Add(playerNumber);
+
+		internal void MeetAtWar(Player other)
 		{
-			_embassies.Remove(k);
-			_warWith.Remove(k);
-			WarTurnsWith.Remove(k);
-			_peaceTreaty.Remove(k);
-			_attitudeBonus.Remove(k);
-			_implacable.Remove(k);
-			_defensePact.Remove(k);
-			_tributeTo.Remove(k);
-			_tributeFrom.Remove(k);
-			Progress.StartedWarsWith.Remove(k);
+			byte theirs = (byte)Game.PlayerNumber(other), ours = (byte)Game.PlayerNumber(this);
+			_met.Add(theirs);
+			other._met.Add(ours);
+			_warWith.Add(theirs);
+			other._warWith.Add(ours);
+			_noTreaty.Add(theirs);
+			other._noTreaty.Add(ours);
+		}
+
+		internal void SetEmbargo(Player other, int turns) => SetEmbargo((byte)Game.PlayerNumber(other), turns);
+		internal void SetEmbargo(byte playerNumber, int turns) => _embargo[playerNumber] = turns;
+		// Routes between the two pay nothing, and are kept for the day it ends.
+		internal bool TradeSuspended(Player other) => IsAtWar(other)
+			|| _embargo.ContainsKey((byte)Game.PlayerNumber(other)) || other._embargo.ContainsKey((byte)Game.PlayerNumber(this));
+
+		internal bool HasTalkPause(Player other) => _talkPause.ContainsKey((byte)Game.PlayerNumber(other));
+		internal void SetTalkPause(Player other, int turns) => SetTalkPause((byte)Game.PlayerNumber(other), turns);
+		internal void SetTalkPause(byte playerNumber, int turns) => _talkPause[playerNumber] = turns;
+
+		internal int PeaceTreatyTurns(Player other) => _peaceTreaty.TryGetValue((byte)Game.PlayerNumber(other), out int t) ? t : 0;
+
+		// War on a treaty partner: the treaty, the pact and any tribute end, and they remember it.
+		internal void BreakTreaty(Player other)
+		{
+			byte theirs = (byte)Game.PlayerNumber(other), ours = (byte)Game.PlayerNumber(this);
+			if (PaysTributeTo(other)) DissolveTribute(other);
+			if (other.PaysTributeTo(this)) other.DissolveTribute(this);
+			bool broken = _peaceTreaty.Remove(theirs) | _defensePact.Remove(theirs);
+			other._peaceTreaty.Remove(ours);
+			other._defensePact.Remove(ours);
+			if (broken) other.AddGrudge(this, 50);
+			DeclareWar(other);
 		}
 
 		// ── tribute ─────────────────────────────────────────────────────────────────
@@ -759,7 +796,11 @@ namespace CivOne
 			// Olvir refugees seek coexistence and never initiate war
 			if (Civilization is Civilizations.Olvir) return;
 
-			if (_warWith.Contains(enemyNumber)) return;
+			// A blow struck where there never was a treaty makes a declared war of it.
+			bool undeclared = _noTreaty.Remove(enemyNumber) | enemy._noTreaty.Remove(ownNumber);
+			_met.Add(enemyNumber);
+			enemy._met.Add(ownNumber);
+			if (_warWith.Contains(enemyNumber) && !undeclared) return;
 			if (_peaceTreaty.TryGetValue(enemyNumber, out int pt) && pt > 0) return;
 
 			_warWith.Add(enemyNumber);
@@ -863,6 +904,8 @@ namespace CivOne
 			byte ownNumber = Game.PlayerNumber(this);
 			_warWith.Remove(enemyNumber);
 			enemy._warWith.Remove(ownNumber);
+			_noTreaty.Remove(enemyNumber);
+			enemy._noTreaty.Remove(ownNumber);
 			WarTurnsWith.Remove(enemyNumber);
 			enemy.WarTurnsWith.Remove(ownNumber);
 
@@ -989,7 +1032,7 @@ namespace CivOne
 			// Barricades covers the city's defensive works, not just its walls: the SAM
 			// Battery is the same choice one era later, and a player who has switched
 			// fortification off should not still be offered the air-defence half of it.
-			if ((building is CityWalls || building is SamBattery) && !Game.Instance.Barricades)
+			if ((building is CityWalls or SamBattery or SdiDefense) && !Game.Instance.Barricades)
 				return false;
 			// Aqueducts, and the Sewer System that continues it — the whole size-cap
 			// plumbing chain, off together or on together. Off, a city keeps the growth
@@ -1389,7 +1432,7 @@ namespace CivOne
 			// disorder digest is complete by now. One report for the empire, not one per city.
 			if (IsHuman && DisorderNotifications.Cities.Count > 0)
 			{
-				GameTask.Enqueue(Message.Newspaper(null, DisorderNotifications.Summary()));
+				GameTask.Enqueue(Message.Advisor(Advisor.Domestic, true, DisorderNotifications.Summary()));
 				DisorderNotifications.Clear();
 			}
 
@@ -1437,6 +1480,12 @@ namespace CivOne
 			}
 			foreach (byte k in _defensePact.Keys.ToArray())
 				if (--_defensePact[k] <= 0) _defensePact.Remove(k);
+			foreach (byte k in _talkPause.Keys.ToArray())
+				if (--_talkPause[k] <= 0) _talkPause.Remove(k);
+			foreach (byte k in _refusedBy.Keys.ToArray())
+				if (--_refusedBy[k] <= 0) _refusedBy.Remove(k);
+			foreach (byte k in _embargo.Keys.ToArray())
+				if (--_embargo[k] <= 0) _embargo.Remove(k);
 
 			// Tribute settlement. For each protector this player owes, transfer gold (if
 			// solvent) and re-up the peace-treaty + attitude-bonus timers so the pact stays
@@ -1491,7 +1540,7 @@ namespace CivOne
 					if (!_treasuryWarned)
 					{
 						_treasuryWarned = true;
-						GameTask.Enqueue(Message.Newspaper(null!, "Treasury running low.",
+						GameTask.Enqueue(Message.Advisor(Advisor.Domestic, true, "Treasury running low.",
 							$"{Gold} gold against {upkeep} upkeep.",
 							"Buildings will be sold to cover it."));
 						Guide.Note(GuideNote.Treasury);

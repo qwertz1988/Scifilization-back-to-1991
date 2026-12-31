@@ -38,8 +38,8 @@ namespace CivOne.Screens
 
 		private int _difficulty = -1, _competition = -1, _tribe = -1;
 		private string? _leaderName = null, _tribeName = null, _tribeNamePlural = null;
-		private bool _optionsChosen = false;
-		private int _option = 0;
+		private bool _optionsChosen = false, _choosingVictories = false;
+		private int _option = 0, _victory = 1;
 		private bool _done = false, _showIntroText = false, _gameCreated = false;
 		private int _borderStyle = -1;
 		
@@ -113,15 +113,46 @@ namespace CivOne.Screens
 		// for every game.
 		private void MenuOptions()
 		{
+			if (_choosingVictories) { MenuVictories(); return; }
+			int ways = VictoryNames.Count(v => Settings.Victories.HasFlag(v.Way));
 			Menu menu = CreateMenu("Options...", SetOption,
 				$"Graphics: {(OriginalTheme.Active ? "Original 1991" : "Scifilization")}",
 				$"Aliens: {Settings.Aliens.YesNo()}",
 				$"New technologies: {Settings.NewAdvances.YesNo()}",
 				$"Cursed wonders: {Settings.CursedWonders.YesNo()}",
+				$"Ways to win: {(ways == VictoryNames.Length ? "all" : $"{ways + 1} of {VictoryNames.Length + 1}")}",
 				"Continue");
 			menu.Items[0].Enabled = Settings.OriginalFolder.Length > 0;
 			menu.ActiveItem = _option;
 			AddMenu(menu);
+		}
+
+		private static readonly (Victories Way, string Name)[] VictoryNames =
+		{
+			(Victories.Diaspora, "Colony in space"),
+			(Victories.Dome, "The Dome"),
+			(Victories.Economy, "World economy"),
+			(Victories.Culture, "Culture"),
+			(Victories.Score, "Score in 2100")
+		};
+
+		private void MenuVictories()
+		{
+			Menu menu = CreateMenu("Ways to win...", SetVictory,
+				new[] { "Conquest: Always" }
+					.Concat(VictoryNames.Select(v => $"{v.Name}: {Settings.Victories.HasFlag(v.Way).YesNo()}"))
+					.Append("Back").ToArray());
+			menu.Items[0].Enabled = false;
+			menu.ActiveItem = _victory;
+			AddMenu(menu);
+		}
+
+		private void SetVictory(object sender, MenuItemEventArgs<int> args)
+		{
+			_victory = args.Value;
+			CloseMenus();
+			if (args.Value >= 1 && args.Value <= VictoryNames.Length) Settings.Victories ^= VictoryNames[args.Value - 1].Way;
+			else if (args.Value > VictoryNames.Length) (_choosingVictories, _victory) = (false, 1);
 		}
 
 		private void SetOption(object sender, MenuItemEventArgs<int> args)
@@ -137,6 +168,7 @@ namespace CivOne.Screens
 				case 1: Settings.Aliens = !Settings.Aliens; break;
 				case 2: Settings.NewAdvances = !Settings.NewAdvances; break;
 				case 3: Settings.CursedWonders = !Settings.CursedWonders; break;
+				case 4: _choosingVictories = true; break;
 				default: _optionsChosen = true; break;
 			}
 		}
@@ -345,6 +377,7 @@ namespace CivOne.Screens
 					_gameCreated = true;
 					ICivilization civ = _tribesAvailable[_tribe];
 					Game.CreateGame(_difficulty, _competition, civ, _leaderName, _tribeName, _tribeNamePlural);
+					Game.Instance.WarUntilTreaty = true;
 				}
 
 				if (_borderStyle < 0) _borderStyle = Common.Random.Next(2);
@@ -517,7 +550,8 @@ namespace CivOne.Screens
 				_menuItemsDifficulty = ["Chieftain (easiest)", "Warlord", "Prince", "King", "Emperor", "Deity (toughest)"];
 			else
 				_menuItemsDifficulty = ["Chieftain (easiest)", "Warlord", "Prince", "King", "Emperor (toughest)"];
-			_maxCompetition = Math.Min(17, Math.Max(3, Map.WIDTH * Map.HEIGHT / 571));
+			// Up to fourteen rivals (the user, Dec 2026), on the standard map too.
+			_maxCompetition = Math.Min(15, Math.Max(3, Map.WIDTH * Map.HEIGHT / 266));
 		_menuItemsCompetition = Enumerable.Range(3, _maxCompetition - 2).Reverse().Select(i => $"{i} Civilizations").ToArray();
 		}
 	}

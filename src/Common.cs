@@ -58,32 +58,20 @@ namespace CivOne
 		// Slots 0–7: original civs (0=Barbarians). Slots 8–15: reserved for narrative factions (Olvir=8, Others=9).
 		// Slots 16–19: extra capacity for max-competition games (NewGame caps at 17 civs; with barbarians + Olvir that's 19 slots).
 		//
-		// City banners are drawn QUARTERED (Icons.City) using ColourLight as the primary and
-		// BannerSecondary as the accent, so the per-slot *pair* is the identity — every pair
-		// below is unique even where a primary colour repeats (only ~9 bright palette colours
-		// exist for 20 slots). All primaries are now bright/visible (palette indices 7..17), so
-		// no civ shows as a near-black sliver on the minimap or in reports the way the old
-		// table did (e.g. slot 3/16 were both near-black; slot 0 and 9 were identical 16/4).
-		// ColourDark is left as the original dark shades — the Intelligence Report uses it as a
-		// button background with ColourLight text on top, which needs the dark contrast.
-		//
-		// The slot count is NOT capped at 20. Game.AddPlayer appends the outsiders and any civ
-		// that returns later, and a game at 1915 CE had 21 slots, the Arabs in slot 20: the
-		// first Arab city on the minimap indexed ColourLight[20] and crashed the game. So the
-		// tables wrap, and every existing `ColourLight[owner]` stays legal at any slot.
-		public static readonly SlotColours ColourLight     = new(OriginalPalette.Light, 16, 11, 13, 14, 17, 15, 16, 11, 13, 14, 17, 15, 16, 11, 13, 14, 17, 15, 12,  7);
-		// Slot 0 (Barbarians) is deliberately red/red: it's a fixed, single slot with no other
-		// civ to disambiguate it from, so it stays solid red (classic Civ) rather than red/white.
-		public static readonly SlotColours BannerSecondary = new(OriginalPalette.Dark, 16, 17, 14, 13, 16, 11, 17, 15, 16, 15, 13, 14, 13, 14, 17, 16, 15, 16, 17, 16);
-		public static readonly SlotColours ColourDark      = new(OriginalPalette.Dark,  4,  7,  2,  1, 10,  3,  4,  8,  5,  4,  3,  4,  4,  3,  5,  3,  1, 10,  3,  4);
+		// One colour a player, the same with and without the original art (OriginalPalette.Players):
+		// a fill and a darker second one. Twenty-four, so that no two civilizations alive share one:
+		// fifteen at the start, the outsiders, and what civil wars add. The slot count is not
+		// capped, so the tables still wrap.
+		public static readonly SlotColours ColourLight     = new(OriginalPalette.LightSlot);
+		public static readonly SlotColours BannerSecondary = new(OriginalPalette.DarkSlot);
+		public static readonly SlotColours ColourDark      = new(OriginalPalette.DarkSlot);
 
 		public sealed class SlotColours
 		{
-			private readonly byte[] _colours;
-			private readonly Func<int, byte> _original;   // with the original art, its players' colours
-			public SlotColours(Func<int, byte> original, params byte[] colours) => (_original, _colours) = (original, colours);
-			public byte this[int slot] => OriginalPalette.Active ? OriginalPalette.Slot(_original(slot)) : _colours[slot % _colours.Length];
-			public int Length => _colours.Length;
+			private readonly Func<int, byte> _colour;
+			public SlotColours(Func<int, byte> colour) => _colour = colour;
+			public byte this[int slot] => _colour(slot);
+			public int Length => OriginalPalette.Players;
 		}
 
 		// A surface too small for the quartered banner (the political map, the score traces)

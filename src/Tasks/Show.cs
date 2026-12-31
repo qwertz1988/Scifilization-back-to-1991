@@ -261,6 +261,8 @@ namespace CivOne.Tasks
 
 		public static Show SelectAdvanceAfterCityCapture(Player player, IList<IAdvance> advances) => new Show(new SelectAdvanceAfterCityCapture(player, advances));
 
+		internal static Show Emissary(Player them, List<AIDemand>? demands) => new Show(new EmissaryDialog(them, demands));
+
 		public static Show MeetKing(Player player, bool aiInitiated = false, List<AIDemand>? demands = null) => new Show(new King(player, aiInitiated, demands));
 
 		public static Show Screen<T>() where T : IScreen, new() => new Show(new T());

@@ -237,7 +237,7 @@ namespace CivOne
 		// the war was supposed to merely interrupt, and peace could never restore them.
 		private bool SuspendedByWar(City partner)
 			=> partner.Y != 255 && Owner != partner.Owner
-			&& Game.GetPlayer(Owner).IsAtWar(Game.GetPlayer(partner.Owner));
+			&& Game.GetPlayer(Owner).TradeSuspended(Game.GetPlayer(partner.Owner));
 
 		internal void PruneWorthlessRoutes()
 		{
@@ -720,7 +720,7 @@ namespace CivOne
 		private int RouteBonus(City partner)
 		{
 			if (partner.Y == 255) return 0;
-			if (Owner != partner.Owner && Game.GetPlayer(Owner).IsAtWar(Game.GetPlayer(partner.Owner))) return 0;
+			if (Owner != partner.Owner && Game.GetPlayer(Owner).TradeSuspended(Game.GetPlayer(partner.Owner))) return 0;
 			int distance = System.Math.Min(RouteDistanceCap, Common.TradeDistance(X, Y, partner.X, partner.Y));
 			float multiplier = 1.0f;
 			if (Y != 255 && Tile.ContinentId == partner.Tile.ContinentId) multiplier *= 0.5f;
@@ -3366,15 +3366,14 @@ namespace CivOne
 			//
 			// Civ 1 sells a building instead of forgiving the debt, and so do we. Highest
 			// upkeep first, so the fewest buildings go; TotalMaintenance falls as they do, so
-			// this converges. A city with nothing left to sell still gets its debt written
-			// off — disbanding units for arrears is the other half of the Civ 1 rule and is
-			// not implemented here.
+			// this converges: a city with nothing left to sell owes nothing. Units cost shields,
+			// and go when the city cannot support them (NewTurn above).
 			while (Player.Gold < TotalMaintenance && _buildings.Count > 0)
 			{
 				IBuilding sold = _buildings.OrderByDescending(b => b.Maintenance).First();
 				SellBuilding(sold);
 				if (Player == Human)
-					GameTask.Enqueue(Message.Newspaper(this,
+					GameTask.Enqueue(Message.Advisor(Advisor.Domestic, true,
 					    $"{Name} cannot pay its bills.", $"{sold.Name} sold to cover the debt."));
 			}
 

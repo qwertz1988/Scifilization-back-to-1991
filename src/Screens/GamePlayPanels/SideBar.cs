@@ -411,7 +411,7 @@ namespace CivOne.Screens.GamePlayPanels
 						Common.YearString((ushort)space.ArrivalTurn),
 						space.Holder == Human ? CassetteTheme.OK : CassetteTheme.PHOS));
 				}
-				else
+				else if (Game.CanWinBy(Victories.Diaspora))
 				{
 					entries.Add(("SPACE", space.Holder.TribeNamePlural.ToUpper(),
 						$"{space.Streak}/{Game.DiasporaStreakTarget}",

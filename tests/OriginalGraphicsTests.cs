@@ -268,43 +268,34 @@ namespace CivOne.Tests
 		}
 
 		[OriginalFilesFact]
-		public void TheExplosionShowsAllEightPicturesAtTheChosenSpeed()
+		public void TheExplosionShowsAllEightPicturesInAboutASecond()
 		{
-			int speed = Settings.Instance.ExplosionSpeed;
-			try
+			Scene();
+			var screen = new GamePlay();
+			Common.AddScreen(screen);
+			screen.CenterOnPoint(30, 18);
+			IUnit victim = Game.Instance.CreateUnit(UnitType.Militia, 31, 19, 2)!;
+			for (uint t = 1; t <= 4; t++) screen.Update(t);
+			var boom = new DestroyUnit(victim, false);
+			Common.AddScreen(boom);
+			var seen = new System.Collections.Generic.List<byte[]>();
+			uint tick = 100;
+			while (Game.Instance.GetUnits().Contains(victim) && tick < 200)
 			{
-				foreach (int setting in new[] { 0, 1, 3 })
+				boom.Update(tick++);
+				if (!Game.Instance.GetUnits().Contains(victim)) break;
+				seen.Add(boom.Bitmap.ToByteArray());
+				if (tick % 2 == 1)
 				{
-					Settings.Instance.ExplosionSpeed = setting;
-					Scene();
-					var screen = new GamePlay();
-					Common.AddScreen(screen);
-					screen.CenterOnPoint(30, 18);
-					IUnit victim = Game.Instance.CreateUnit(UnitType.Militia, 31, 19, 2)!;
-					for (uint t = 1; t <= 4; t++) screen.Update(t);
-					var boom = new DestroyUnit(victim, false);
-					Common.AddScreen(boom);
-					var seen = new System.Collections.Generic.List<byte[]>();
-					uint tick = 100;
-					while (Game.Instance.GetUnits().Contains(victim) && tick < 200)
-					{
-						boom.Update(tick++);
-						if (!Game.Instance.GetUnits().Contains(victim)) break;
-						seen.Add(boom.Bitmap.ToByteArray());
-						if (setting == 1 && tick % 2 == 1)
-						{
-							using Bytemap both = Bytemap.Copy(screen.Bitmap);
-							both.AddLayer(boom.Bitmap);
-							Write($"boom{seen.Count / 2}", both, screen.Palette);
-						}
-					}
-					Assert.Equal(8 * Settings.Instance.ExplosionUpdates, seen.Count);
-					Assert.Equal(8, seen.Select(Convert.ToBase64String).Distinct().Count());
-					Common.DestroyScreen(boom);
-					Common.DestroyScreen(screen);
+					using Bytemap both = Bytemap.Copy(screen.Bitmap);
+					both.AddLayer(boom.Bitmap);
+					Write($"boom{seen.Count / 2}", both, screen.Palette);
 				}
 			}
-			finally { Settings.Instance.ExplosionSpeed = speed; }
+			Assert.Equal(16, seen.Count);   // at 15 updates a second
+			Assert.Equal(8, seen.Select(Convert.ToBase64String).Distinct().Count());
+			Common.DestroyScreen(boom);
+			Common.DestroyScreen(screen);
 		}
 
 		[OriginalFilesFact]

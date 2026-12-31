@@ -40,6 +40,8 @@ namespace CivOne.Concepts
 			"end for good once anyone learns",
 			"COMBUSTION. No new raid appears",
 			"while 30 barbarian units are about.",
+			"The DIPLOMAT leads them: catch him",
+			"alone for a ransom of 100 gold.",
 			"",
 			"Barbarians take cities. Against",
 			"your units they fight at a quarter",

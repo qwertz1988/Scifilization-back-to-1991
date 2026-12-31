@@ -14,6 +14,7 @@ using CivOne.Graphics;
 using CivOne.Graphics.Sprites;
 using CivOne.IO;
 using CivOne.Original;
+using CivOne.Tasks;
 using CivOne.Units;
 
 namespace CivOne.Screens
@@ -30,12 +31,13 @@ namespace CivOne.Screens
 	{
 		private const int NOISE_COUNT = 8;
 		internal const int FrameCount = 8;
+		// At 15 updates a second the eight pictures last about a second.
+		internal const int UpdatesPerFrame = 2;
 
 		private readonly Random _rng = new Random();   // the screen's own dice; see ScreenDiceTests
 		private readonly IUnit _unit;
 		private readonly bool _stack;
 		private readonly Player? _credit;
-		private readonly int _updatesPerFrame = Settings.ExplosionUpdates;
 		private uint? _firstTick;
 
 		internal DestroyUnit(IUnit unit, bool stack, Player? credit = null)
@@ -62,7 +64,7 @@ namespace CivOne.Screens
 			bool onScreen = xx < Common.GamePlay.TilesX && yy >= 0 && yy < Common.GamePlay.TilesY;
 
 			_firstTick ??= gameTick;
-			int frame = (int)(gameTick - _firstTick.Value) / _updatesPerFrame;
+			int frame = (int)(gameTick - _firstTick.Value) / UpdatesPerFrame;
 			this.Clear(0);
 			if (frame >= FrameCount)
 			{
@@ -104,6 +106,7 @@ namespace CivOne.Screens
 		// not pay. Awarded here rather than at the call site because this is where the set
 		// that actually dies is decided: `stack` can turn one kill into six.
 		private const int HarvesterBounty = 100;
+		internal const int LeaderRansom = 100;
 
 		private static void Kill(IUnit unit, bool stack, Player? credit = null)
 		{
@@ -114,6 +117,13 @@ namespace CivOne.Screens
 			{
 				int bounty = units.Count(u => u is Units.Harvester) * HarvesterBounty;
 				if (bounty > 0) credit.AwardMilestone(bounty);
+				// A barbarian leader caught alone buys his freedom, as in 1991.
+				if (units.All(u => u.Owner == 0 && u is Units.Diplomat))
+				{
+					credit.Gold += LeaderRansom;
+					if (credit == Human && !Settings.Instance.Autopilot)
+						GameTask.Enqueue(Message.General("Barbarian leader captured!", $"{LeaderRansom}{IconGlyphs.Gold} ransom paid."));
+				}
 			}
 			foreach (IUnit u in units)
 				Game.DisbandUnit(u, credit is null ? nameof(Kill) : $"killed_by:{credit.Civilization.NamePlural}");

@@ -37,10 +37,7 @@ namespace CivOne.Tests
 			Player ai = g.Players.First(p => p is not null && g.PlayerNumber(p) != 0 && p != g.HumanPlayer);
 			byte num = g.PlayerNumber(ai);
 
-			// City FIRST, then clear the units. Taking a civ down to no cities destroys it, and
-			// before 0 AD a destroyed civ's slot is refilled by the buddy-respawn rule with a
-			// NEW Player object and a fresh set of starting units — which handed this fixture a
-			// phantom settler and left `ai` pointing at a player no longer in the game.
+			// City FIRST, then clear the units: a civ without either is destroyed.
 			ai.Explore(40, 25, range: 8);
 			g.AddCity(ai, 0, 40, 25)!.Size = 3;
 			foreach (IUnit u in g.GetUnits().Where(u => u.Owner == num).ToArray())

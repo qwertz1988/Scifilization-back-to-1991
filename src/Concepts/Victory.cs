@@ -28,7 +28,8 @@ namespace CivOne.Concepts
 	{
 		private static readonly string[] _page1 =
 		{
-			"CIVILIZATION can be won six ways:",
+			"CIVILIZATION can be won six ways.",
+			"A new game may leave some out:",
 			"",
 			"CONQUEST — be the last civ",
 			"standing.",

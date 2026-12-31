@@ -47,9 +47,9 @@ namespace CivOne
 		private bool _palace = true;
 		private bool _music = true;
 		private bool _originalGraphics = true, _aliens = true, _newAdvances = true;
+		private Victories _victories = Victories.All;
 		private string _originalFolder = "";
 		private bool _originalAsked;
-		private int _explosionSpeed = 1;
 		private bool _powerSaving = false;
 		private bool _autopilot = false;
 		private bool _watchMode = false;
@@ -106,20 +106,6 @@ namespace CivOne
 			Common.ReloadPalette256();
 			MapTile.ReloadTileCaches();
 			Unit.ClearCaches();
-		}
-
-		// Screen updates (15 a second) for each of the 8 pictures of an explosion.
-		private static readonly (string Name, int Updates)[] _explosionSpeeds = { ("Fast", 1), ("Normal", 2), ("Slow", 3), ("Very Slow", 5) };
-		internal string ExplosionSpeedName => _explosionSpeeds[_explosionSpeed].Name;
-		internal int ExplosionUpdates => _explosionSpeeds[_explosionSpeed].Updates;
-		internal int ExplosionSpeed
-		{
-			get => _explosionSpeed;
-			set
-			{
-				_explosionSpeed = value % _explosionSpeeds.Length;
-				SetSetting("ExplosionSpeed", _explosionSpeed.ToString());
-			}
 		}
 
 		internal string WindowTitle
@@ -297,6 +283,18 @@ namespace CivOne
 			{
 				_newAdvances = value;
 				SetSetting("NewAdvances", _newAdvances ? "1" : "0");
+				Common.ReloadSettings = true;
+			}
+		}
+
+		// See Aliens. Game.Victories keeps it for that game.
+		internal Victories Victories
+		{
+			get => _victories;
+			set
+			{
+				_victories = value & Victories.All;
+				SetSetting("Victories", ((int)_victories).ToString());
 				Common.ReloadSettings = true;
 			}
 		}
@@ -615,7 +613,7 @@ namespace CivOne
 			_originalGraphics = GetSetting("OriginalGraphics") != "0";
 			_aliens = GetSetting("Aliens") != "0";
 			_newAdvances = GetSetting("NewAdvances") != "0";
-			GetSetting("ExplosionSpeed", ref _explosionSpeed, 0, _explosionSpeeds.Length - 1);
+			_victories = int.TryParse(GetSetting("Victories"), out int victories) ? (Victories)victories & Victories.All : Victories.All;
 			GetSetting("PowerSaving", ref _powerSaving);
 			// Autopilot intentionally NOT loaded from the profile — always starts off.
 			GetSetting("DeityEnabled", ref _deityEnabled);

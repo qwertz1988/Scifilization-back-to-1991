@@ -57,6 +57,7 @@ namespace CivOne.Persistence
 		// Absent in saves from before the choice existed, which had both.
 		public bool? Aliens { get; set; }
 		public bool? NewAdvances { get; set; }
+		public int? Victories { get; set; }   // the flags of Enums.Victories
 		// Times earned, seven levels, seven styles, three gardens. Absent before there was a palace.
 		public int[]? Palace { get; set; }
 		public uint SETISignalTurn { get; set; }
@@ -214,6 +215,7 @@ namespace CivOne.Persistence
 		public bool CivilopediaText { get; set; }
 		public bool? Circuses { get; set; }
 		public bool? Barricades { get; set; }
+		public bool? WarUntilTreaty { get; set; }
 		public bool? Aqueducts { get; set; }
 	}
 
@@ -319,6 +321,13 @@ namespace CivOne.Persistence
 		// Mutual-defense-pact countdowns: same shape. Kept symmetric between the
 		// two signatories. Absent or empty on saves predating defense pacts.
 		public List<CosCountdown> DefensePact { get; set; } = null!;
+		// Turns until a rival may send the next emissary. Absent on saves before Dec 30 2026.
+		public List<CosCountdown>? TalkPause { get; set; }
+		public List<CosCountdown>? Embargo { get; set; }
+		public List<CosCountdown>? Refused { get; set; }
+		// Players met, and those at war with us only for want of a treaty.
+		public List<int>? Met { get; set; }
+		public List<int>? NoTreaty { get; set; }
 		// The AI's colony register (AI.Strategy): overseas sites its ships have surveyed, as
 		// { x, y, score, surveyedTurn }. Absent on saves before Dec 2026 and for civs with none.
 		public List<int[]>? ColonySites { get; set; }

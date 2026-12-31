@@ -341,7 +341,7 @@ namespace CivOne.Screens.Reports
 					(qualifies && myRank == 1) ? CassetteTheme.OK : CassetteTheme.INK_LOW,
 					GraphRight - 4, BannerRow(1), TextAlign.Right);
 
-				this.DrawText(open ? "- - -  FIRST RANK" : "SEALED UNTIL ELECTRONICS", 0,
+				this.DrawText(!Game.CanWinBy(Victories.Culture) ? "NOT A VICTORY IN THIS GAME" : open ? "- - -  FIRST RANK" : "SEALED UNTIL ELECTRONICS", 0,
 					open ? CassetteTheme.ALERT : CassetteTheme.INK_LOW,
 					GraphRight - 4, BannerRow(2), TextAlign.Right);
 				// No separate rival row here any more — the top line above already names the
@@ -572,7 +572,7 @@ namespace CivOne.Screens.Reports
 			if (_page == Page.Output)
 			{
 				uint econStreak = Game.Progress(Game.PlayerNumber(Human)).EconStreak;
-				string streak = $"PAX MERCATORIA STREAK {econStreak}/{Game.EconomicHoldFor(Human)}";
+				string streak = Game.CanWinBy(Victories.Economy) ? $"PAX MERCATORIA STREAK {econStreak}/{Game.EconomicHoldFor(Human)}" : "NOT A VICTORY IN THIS GAME";
 				byte col = econStreak > 0 ? CassetteTheme.OK : CassetteTheme.INK_LOW;
 				this.DrawText(streak, 0, col, GraphRight - 4, BannerRow(0), TextAlign.Right);
 				// Named when a rival leads: the line is then the bar THEY must clear.

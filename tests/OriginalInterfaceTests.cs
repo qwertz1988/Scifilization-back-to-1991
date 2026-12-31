@@ -158,12 +158,16 @@ namespace CivOne.Tests
 				["wonders"] = () => new WorldWonders(),
 				["nature"] = () => new EnvironmentalAdvisor(),
 				["research"] = () => new ChooseTech(),
+				["emissary"] = () => new EmissaryDialog(Game.Instance.Players.Last(), null),
+				["treaty"] = () => new BreakTreaty(Game.Instance.Players.Last()),
 				["popup"] = () => new PopupMessage(4, "Civil disorder", new[] { "Riots in Rome", "The mayor flees" }),
 				["king"] = () => new King(Game.Instance.Players.First(p => p != Game.Instance.HumanPlayer && !(p.Civilization is CivOne.Civilizations.Barbarian))),
 				["setup"] = () => new Setup(),
 				["pedia"] = () => new Civilopedia(new Temple()),
+				["sdi"] = () => new Civilopedia(new SdiDefense()),
+				["civilwar"] = () => new Civilopedia(new CivOne.Concepts.CivilWar()),
 			};
-			string[] grey = { "message", "advisor", "revolution", "government", "rate", "quit", "buy", "sell", "options", "search", "name", "popup" };
+			string[] grey = { "message", "advisor", "revolution", "government", "rate", "quit", "buy", "sell", "options", "search", "name", "popup", "research", "emissary", "treaty" };
 			foreach (var (name, open) in dialogs)
 			{
 				IScreen screen = open();
@@ -182,12 +186,68 @@ namespace CivOne.Tests
 			Write("production");
 		}
 
+		// A city and two units of every player colour.
+		[OriginalFilesFact]
+		public void EveryColourOnTheMap()
+		{
+			Canvas(576, 360);
+			ACity();
+			Sim.NewGame(width: 80, height: 50, competition: 23);
+			Game g = Game.Instance;
+			for (int x = 0; x < 80; x++)
+			for (int y = 1; y < 49; y++) Map.Instance.ChangeTileType(x, y, x < 40 ? Terrain.Grassland1 : Terrain.Plains);
+			foreach (IUnit u in g.GetUnits()) g.DisbandUnit(u);
+			g.HumanPlayer.Explore(40, 25, range: 40);
+			for (byte p = 0; p < 24; p++)
+			{
+				(int x, int y) = (26 + 4 * (p % 7), 17 + 4 * (p / 7));
+				if (p > 0) g.AddCity(g.GetPlayer(p), 0, x, y)!.Size = 4;
+				g.CreateUnit(UnitType.Legion, x + 1, y, p);
+				g.CreateUnit(UnitType.Armor, x + 1, y + 1, p);
+			}
+			Sim.ClearTasks();
+			var map = new GamePlay();
+			Common.AddScreen(map);
+			map.CenterOnPoint(38, 24);
+			Write("colours");
+		}
+
+		[OriginalFilesTheory]
+		[InlineData(320, 200)]
+		[InlineData(576, 360)]
+		public void FifteenCivilizationsAndEveryTribeFitTheirMenus(int w, int h)
+		{
+			Canvas(w, h);
+			Sim.NewGame(width: 80, height: 50);
+			var screen = new NewGame();
+			Common.AddScreen(screen);
+			Write("difficulty");
+			string Texts() => string.Join("|", Common.Screens.OfType<CivOne.Screens.Menu>().Last().Items.Select(i => i.Text));
+			void Choose(string method, int value)
+			{
+				typeof(NewGame).GetMethod(method, Any)!.Invoke(screen, new object[] { screen, new CivOne.Events.MenuItemEventArgs<int>(value) });
+			}
+			Choose("SetDifficulty", 0);
+			Write("competition");
+			Assert.Contains("15 ", Texts());
+			Choose("SetCompetition", 0);
+			Choose("SetOption", 5);   // Continue
+			Write("tribes");
+			foreach (string tribe in new[] { "American", "French", "German", "Incan", "Frank", "Haida" }) Assert.Contains(tribe, Texts());
+			CivOne.Screens.Menu menu = Common.Screens.OfType<CivOne.Screens.Menu>().Last();
+			Assert.Equal(28, menu.Items.Count);
+			foreach (IScreen s in Common.Screens.ToArray()) Common.DestroyScreen(s);
+		}
+
 		[OriginalFilesFact]
 		public void TheStartScreensAreDrawnToo()
 		{
 			foreach ((int w, int h) in new[] { (320, 200), (576, 360) })
 			{
 				Canvas(w, h);
+				Common.AddScreen(new CreditsPage());
+				Write("credits");
+				Common.DestroyScreen(Common.TopScreen);
 				Common.AddScreen(new CustomizeWorld());
 				Write("customize");
 				Common.DestroyScreen(Common.TopScreen);

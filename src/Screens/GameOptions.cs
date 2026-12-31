@@ -150,7 +150,6 @@ namespace CivOne.Screens
 				(() => "Instant Advice",    () => Game.InstantAdvice,   () => { Game.InstantAdvice   = !Game.InstantAdvice;   }),
 				(() => "End of Turn",       () => Game.EndOfTurn,       () => { Game.EndOfTurn       = !Game.EndOfTurn;       }),
 				(() => "Animations",        () => Game.Animations,      () => { Game.Animations      = !Game.Animations;      }),
-				(() => $"Explosions: {Settings.ExplosionSpeedName}", () => true, () => Settings.ExplosionSpeed++),
 				(() => "Combat Analysis",   () => Settings.CombatAnalysis, () => { Settings.CombatAnalysis = !Settings.CombatAnalysis; }),
 				(() => "Palace",            () => Settings.Palace, () => { Settings.Palace = !Settings.Palace; }),
 				(() => "Music and Sound",   () => Settings.Music, () => { Settings.Music = !Settings.Music; if (!Settings.Music) Original.OriginalTunes.Stop(); }),

@@ -120,33 +120,5 @@ namespace CivOne.Tests
 
 			Assert.True(us.IsAtWar(them), "the second war inherited the first war's clock");
 		}
-
-		// A buddy respawn hands the slot to a newcomer, who owes nothing for its predecessor's war.
-		[Fact]
-		public void ANewcomerInTheSlotStartsAFreshClock()
-		{
-			(Player us, Player them, Player _) = ThreeCivs();
-			us.DeclareWar(them);
-			us.WarTurnsWith[Game.Instance.PlayerNumber(them)] = 100;
-
-			us.ForgetSlot(Game.Instance.PlayerNumber(them));
-
-			Assert.Empty(us.WarTurnsWith);
-		}
-
-		// Nor the blame: a civ that wiped out the slot's last holder still counted as having
-		// started a war with the newcomer, so the newcomer declaring war broke its trade streak.
-		[Fact]
-		public void ANewcomerInTheSlotInheritsNoWarStart()
-		{
-			(Player us, Player them, Player _) = ThreeCivs();
-			byte us_ = Game.Instance.PlayerNumber(us), them_ = Game.Instance.PlayerNumber(them);
-			us.DeclareWar(them);
-			Assert.True(Game.Instance.StartedWarWith(us_, them_), "fixture: the declaration was not recorded");
-
-			us.ForgetSlot(them_);
-
-			Assert.False(Game.Instance.StartedWarWith(us_, them_));
-		}
 	}
 }

@@ -7,11 +7,32 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Added
 
+- Emissaries as in 1991: when units of two civilizations stand side by side, the rival asks for an
+  audience, which you may refuse. The leaders receive in the layout of 1991.
+- Diplomacy: exchange embassies, buy or sell an advance, give gold, have them join your war, withdraw
+  their troops or make peace with another, and sign a treaty of 20, 50 or 100 turns. A treaty now
+  binds the player too: an attack on a partner asks first and is remembered.
+- More diplomacy: buy, sell or swap a city, tribute every turn in either direction, an alliance against
+  the strongest civilization, a trade embargo, and threats: gold, an advance or a city, or it is war.
+  A rival who turns down a request hears no other for 8 turns.
+- Rules of 1991: civilizations that meet are at war until they sign a treaty (new games only; the
+  computer players mostly sign at once), an empire with four or more other cities splits in a civil
+  war when its capital falls, a barbarian leader caught alone pays 100 gold, and the SDI Defense
+  (Superconductor) shoots down nuclear weapons over one city and the squares beside it.
+- "Ways to win" in the options of a new game: the colony in space, the Dome, the world economy, culture
+  and the score in 2100 can each be left out. Conquest always counts. The choice is saved with the game.
+- The Germans, French, Americans and Inca are back beside the nations that had replaced them. Up to
+  14 rivals on every map size, each with a nation and a colour of its own.
+- "Credits" in the start menu: the people behind this game, from 1991 over CivOne, CivOneX and
+  Scifilization to this fork.
+- The Science Advisor asks which advance to research, in a window over the map as in 1991. The Domestic Advisor reports disorder, an emptying treasury
+  and buildings sold for debt, instead of the newspaper.
 - Five units, for the human and the computer players, with map icons, encyclopedia pages and pictures:
   Pikemen (Feudalism; half again as strong against riders), Dragoons (Gunpowder), Machine Gunners
   (Steel), the Mobile SAM (Rocketry; attacks aircraft only, strong against them, helpless against
   ground units) and the Attack Helicopter (Robotics; lands on any ground, two attacks a turn, half
   again as strong against tanks). Fighters and Reaper Drones are twice as strong against helicopters.
+  Their map icons exist in both looks, 1991 and Scifilization.
 - Combat Analysis, on by default (in-game options): after each of your battles a window
   shows both units with every bonus, the strengths, the chance, and the two numbers that were
   rolled. Any key closes it, then the explosion plays.
@@ -77,9 +98,7 @@ Changes of this fork (branch `original-graphics`) against
 - With those files, all units that Scifilization added have new drawings in the style
   of 1991 (src/Original/NewUnitArt.cs); the Sea Caravan has the original Sail. The
   versions they were chosen from are in tools/unit_art.
-- With those files, a destroyed unit shows the original explosion.
-- "Explosions" in the in-game options sets how long an explosion lasts: Fast,
-  Normal, Slow or Very Slow. Unit moves are not affected.
+- With those files, a destroyed unit shows the original explosion, which lasts about a second.
 - Submarines carry up to 16 nuclear missiles, and nothing else. The missiles
   rest aboard at the end of a turn. In port, put them on sentry to take them along.
   Computer players at war use one for nuclear missiles that cannot reach the enemy from
@@ -94,6 +113,9 @@ Changes of this fork (branch `original-graphics`) against
   original's: the spaceship is shown part by part in its dock, reports have their coloured pages,
   messages from space appear among the stars, transport tubes are glass pipes, and the game starts
   with its own title at once.
+- A destroyed civilization is gone for good. Before 1 AD another one used to appear in its place,
+  in the same colour.
+- The Senate signs any peace under Republic too, not only under Democracy.
 - Saves, settings and art are kept in `%LOCALAPPDATA%\MyScifilization`, so this
   fork and the official game no longer share the folder `CivOne`. Copy old saves
   from `CivOne\saves` to `MyScifilization\saves` to go on with them.

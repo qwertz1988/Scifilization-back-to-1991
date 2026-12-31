@@ -2,11 +2,8 @@
 //
 // Roster surgery, Aug 2026: the Germans and French — who already shared player slot 3 and a
 // homeland — merge into Charlemagne's Franks; the Americans and Inca retire; the Haida,
-// Guarani and Maori join. Net roster size is unchanged, because all four newcomers reuse the
-// freed enum VALUES (3, 5, 10, 23) rather than extending the range. That matters: the slot
-// formula maps original ids 1-14 onto slots 1-7 in buddy pairs and extended ids 17-26 onto
-// exclusive slots 8-17, so a civ added at a new id would land in someone else's buddy slot and
-// its pre-0AD respawn would clobber whoever really owns it.
+// Guarani and Maori join on the freed ids (3, 5, 10, 23). In Dec 2026 the four came back
+// besides them, on ids 31-34 (RulesOf1991Tests).
 //
 // The three newcomers were chosen for the places that finish games empty: Haida Gwaii, the
 // Parana, and Aotearoa.
@@ -31,18 +28,6 @@ namespace CivOne.Tests
 				Assert.True(Civ(n) is not null, $"{n} is not in the roster");
 		}
 
-		[Fact]
-		public void TheRetiredCivilisationsAreGone()
-		{
-			Sim.NewGame(width: 80, height: 50);
-			foreach (string n in new[] { "German", "French", "American", "Incan" })
-				Assert.True(Civ(n) is null, $"{n} is still in the roster");
-		}
-
-		// The whole reason for reusing freed enum values. A civ at a fresh id would fall
-		// through BaseCivilization's slot formula into the modulo branch and share a buddy
-		// slot with an original civ — and Game.PlayerDestroyed writes to that slot on a
-		// pre-0AD respawn.
 		[Theory]
 		[InlineData("Frank",   3)]
 		[InlineData("Haida",   5)]

@@ -59,5 +59,11 @@ namespace CivOne.Enums
 		// Earth non-compliant. Lands only when a Dome-holding Earth refuses the ultimatum.
 		// Joins mid-game via AddPlayer, never selected at game setup.
 		Federation = 30,
+		// The nations of 1991 that had made way for others, and the Inca. Appended: the ids
+		// are written into saves.
+		Americans = 31,
+		French = 32,
+		Germans = 33,
+		Inca = 34,
 	}
 }

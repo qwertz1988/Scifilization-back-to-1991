@@ -38,26 +38,26 @@ namespace CivOne.Screens
 
 		private int LineHeight => Resources.GetFontHeight(FONT_ID);
 
-		// Room for the menu below the scene, or it lies over the scene's lower part.
-		private bool Below => Height >= SceneHeight + 100;
+		// The words and the answers stand in one box over the carpet, as in 1991; long lists grow
+		// upwards. Without answers the words stand on the carpet itself.
+		private int _boxWidth = 250;
 		private int SceneX => (Width - SceneWidth) / 2;
-		private int SceneY => Below ? 4 : 0;
-		private int PanelWidth => Below ? Math.Min(Width - 16, 440) : SceneWidth;
-		private int PanelX => (Width - PanelWidth) / 2;
-		private int PanelY => Below ? SceneY + SceneHeight + 4 : SceneHeight - PanelHeight;
-		private int WordsInPanel => Below ? 0 : _speechLines.Length;
-		private int PanelHeight => 2 * Edge + 3 + (1 + WordsInPanel + _rows) * LineHeight;
-
-		private int RowsBelow => (Below ? Height - PanelY - 4 : 160) / LineHeight - 3 - WordsInPanel;
+		private int SceneY => Math.Max(0, (Height - SceneHeight) / 2);
+		private int BoxX => (Width - _boxWidth) / 2;
+		private int BoxHeight => 2 * Edge + 3 + (_speechLines.Length + _rows) * LineHeight;
+		private int BoxY => SceneY + SceneHeight - 2 - BoxHeight;
+		private int RowsBelow => (SceneHeight - 16) / LineHeight - _speechLines.Length;
 
 		private void ShowMenu(Menu menu)
 		{
 			_rows = menu.Items.Count;
 			if (_stage is not null)
 			{
-				menu.X = PanelX + Edge;
-				menu.Y = PanelY + PanelHeight - Edge - _rows * LineHeight;
-				menu.MenuWidth = PanelWidth - 2 * Edge;
+				_boxWidth = Math.Min(SceneWidth - 4, Math.Max(250, menu.Items.Select(i => i.Text).Concat(_speechLines)
+					.Max(t => Resources.GetTextSize(FONT_ID, t ?? "").Width) + 24));
+				menu.X = BoxX + Edge;
+				menu.Y = BoxY + BoxHeight - Edge - _rows * LineHeight;
+				menu.MenuWidth = _boxWidth - 2 * Edge;
 				menu.OnGreyPanel = true;
 				DrawScene();
 			}
@@ -84,25 +84,28 @@ namespace CivOne.Screens
 				: OriginalPeople.Portrait(_stage, leader, _portraitState))
 				this.AddLayer(portrait, SceneX + 90, SceneY + OriginalPeople.PortraitHeight - portrait.Height);
 
-			if (Below || _rows == 0)
+			// Whom we are speaking to, where the window has room outside the scene.
+			if (SceneY >= LineHeight + 4)
+			{
+				bool atWar = Human.IsAtWar(_enemy);
+				string state = atWar ? "at war" : Human.HasDefensePact(_enemy) ? "allied"
+					: Human.HasPeaceTreaty(_enemy) ? $"treaty for {Human.PeaceTreatyTurns(_enemy)} turns" : "peace";
+				this.DrawText($"{_enemy.LeaderName} of the {_enemy.TribeNamePlural}: {state}", FONT_ID,
+					OriginalPalette.Slot((byte)(atWar ? 12 : 15)), Width / 2, SceneY - LineHeight - 3, TextAlign.Center);
+			}
+
+			if (_rows == 0)
 			{
 				int step = Math.Min(LineHeight + 1, 54 / Math.Max(1, _speechLines.Length));
 				for (int i = 0; i < _speechLines.Length; i++) Words(_speechLines[i], SceneX + 38, SceneY + 141 + i * step, 246);
-				if (_rows == 0) return true;
+				return true;
 			}
 
-			bool atWar = Human.IsAtWar(_enemy);
-			this.FillRectangle(PanelX, PanelY, PanelWidth, PanelHeight, CassetteTheme.BG1);
-			OriginalTheme.ToGreyPanel(Bitmap, PanelX, PanelY, PanelWidth, PanelHeight);
-			this.DrawRectangle(PanelX, PanelY, PanelWidth, PanelHeight, OriginalPalette.Slot(5))
-				.DrawRectangle3D(PanelX + 1, PanelY + 1, PanelWidth - 2, PanelHeight - 2, OriginalPalette.Slot(15), OriginalPalette.Slot(8));
-
-			string mood = leader.Aggression == AggressionLevel.Aggressive ? "hostile" : leader.Aggression == AggressionLevel.Friendly ? "cordial" : "neutral";
-			string state = atWar ? "At war" : Human.HasDefensePact(_enemy) ? "Allied" : "Peace";
-			int y = PanelY + Edge + 1;
-			Words($"{_enemy.LeaderName} of the {_enemy.TribeNamePlural}", PanelX + 8, y, PanelWidth / 2);
-			this.DrawText($"{state}, {mood}. {_enemy.Government.Name}", FONT_ID, OriginalPalette.Slot((byte)(atWar ? 4 : 2)), PanelX + PanelWidth - 8, y, TextAlign.Right);
-			for (int i = 0; i < WordsInPanel; i++) Words(_speechLines[i], PanelX + 8, y + (i + 1) * LineHeight, PanelWidth - 16);
+			this.FillRectangle(BoxX, BoxY, _boxWidth, BoxHeight, CassetteTheme.BG1);
+			OriginalTheme.ToGreyPanel(Bitmap, BoxX, BoxY, _boxWidth, BoxHeight);
+			this.DrawRectangle(BoxX, BoxY, _boxWidth, BoxHeight, OriginalPalette.Slot(5))
+				.DrawRectangle3D(BoxX + 1, BoxY + 1, _boxWidth - 2, BoxHeight - 2, OriginalPalette.Slot(15), OriginalPalette.Slot(8));
+			for (int i = 0; i < _speechLines.Length; i++) Words(_speechLines[i], BoxX + 8, BoxY + Edge + 1 + i * LineHeight, _boxWidth - 16);
 			return true;
 		}
 	}

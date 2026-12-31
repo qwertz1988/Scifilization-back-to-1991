@@ -62,6 +62,10 @@ namespace CivOne
 			{ Civilization.Ottomans,    ( 39.0,   35.0) },
 			{ Civilization.Ethiopians,  (  9.0,   39.0) },
 			{ Civilization.Iroquois,    ( 43.0,  -76.0) },
+			{ Civilization.Americans,   ( 37.0,  -86.0) },   // clear of the Haudenosaunee
+			{ Civilization.French,      ( 47.0,    2.0) },
+			{ Civilization.Germans,     ( 52.5,   13.4) },   // Berlin
+			{ Civilization.Inca,        (-13.5,  -72.0) },   // Cuzco
 		};
 
 		// Civilizations withheld from the Earth maps. Their real homelands cannot carry a
@@ -103,6 +107,15 @@ namespace CivOne
 		}
 
 		private readonly System.Collections.Generic.HashSet<string> _claimedRegions = new();
+
+		// Homelands within a few tiles of one already dealt: Franks, French, Germans and English
+		// would begin on top of one another.
+		private bool Crowded(ICivilization civ)
+		{
+			if (!EarthCentroids.TryGetValue((Civilization)civ.Id, out var c)) return false;
+			return _players.Any(p => p is not null && EarthCentroids.TryGetValue((Civilization)p.Civilization.Id, out var o)
+				&& Math.Abs(o.lat - c.lat) < 12 && Math.Abs(o.lon - c.lon) < 14);
+		}
 
 		// Test seams: the centroid table and the region rule are what make the roster land
 		// where it was added to land, and both are private detail otherwise.
@@ -474,6 +487,7 @@ namespace CivOne
 			_competition = competition;
 			Aliens = Settings.Aliens;
 			NewAdvances = Settings.NewAdvances;
+			Victories = Settings.Victories;
 			Log("Game instance created (difficulty: {0}, competition: {1})", _difficulty, _competition);
 
 			InstantAdvice = (Settings.InstantAdvice == GameOption.On || (Settings.InstantAdvice == GameOption.Default && difficulty == 0));
@@ -487,9 +501,8 @@ namespace CivOne
 			int slotCount = competition + 1;
 			_players = new List<Player>(Enumerable.Repeat<Player>(null!, slotCount));
 			// The human may play any tribe (Screens/NewGame.cs, the user, Nov 2026). One whose
-			// own seat is beyond this game's size takes the last seat: safe for the reason the
-			// refills below are, since the human never respawns and no civ that prefers that
-			// seat is dealt. Seated before the AI draws, so no refill deals the human's tribe a
+			// own seat is beyond this game's size takes the last seat: safe as the
+			// draw below is, since nobody is dealt twice. Seated before the AI draws, so no refill deals the human's tribe a
 			// second time and its region is claimed before any AI seat is filled.
 			int humanSeat = Math.Min((int)tribe.PreferredPlayerNumber, competition);
 			_players[humanSeat] = new Player(tribe, leaderName, tribeName, tribeNamePlural);
@@ -512,84 +525,19 @@ namespace CivOne
 			{
 				if (i == humanSeat) continue;
 				
-				// Story-arc factions (Olvir, The Others, The Thing) share slot 0 with
-				// the Barbarians but only ever join mid-game via their own arcs — the
-				// barbarian slot must always be the actual Barbarians, or a new game
-				// can start with the Registry raiding huts in 3000 BC.
-				bool Selectable(ICivilization civ) =>
-					!(civ is Civilizations.Olvir or Civilizations.TheOthers
-					       or Civilizations.TheThing or Civilizations.Skynet or Civilizations.Federation);
-
-				ICivilization[] civs = Common.Civilizations
-					.Where(civ => civ.PreferredPlayerNumber == i && Selectable(civ) && !EarthMapExcludes(civ))
-					.ToArray();
-
-				// An extended civ (enum 17-26) owns its slot outright, so excluding one
-				// empties that slot — for the Arabs, slot 11. Refill from an unused
-				// EXTENDED civ only: the pre-0AD buddy respawn writes to
-				// destroyed.PreferredPlayerNumber (Game.cs:480), so seating an ORIGINAL
-				// civ (1-14) in a slot that isn't its own would make its respawn clobber
-				// whichever player really owns that slot. Extended civs never respawn, so
-				// they can sit anywhere safely.
-				if (civs.Length == 0)
-				{
-					var taken = new System.Collections.Generic.HashSet<int>(
-						_players.Where(p => p is not null).Select(p => (int)p.Civilization.Id));
-					civs = Common.Civilizations
-						.Where(civ => (int)civ.Id >= 17 && (int)civ.Id <= 26
-						           && Selectable(civ) && !EarthMapExcludes(civ)
-						           && !taken.Contains((int)civ.Id)
-						           // Slots are filled in ascending order, so "not taken yet"
-						           // is not the same as "free": a civ whose own slot is still
-						           // ahead of us will claim that slot too, and the game ends
-						           // up with two of them. Observed as a duplicate Khmer, one
-						           // in slot 11 and one in slot 12.
-						           && civ.PreferredPlayerNumber <= i)
-						.ToArray();
-				}
-				// Second refill: ANY unused civ, from any slot, that the Earth map allows.
-				//
-				// Without this the last resort below reseats the very civ EarthMapExcluded
-				// withheld. Arabia is the whole reason that list exists — it paints as
-				// unbroken desert, and Medina sat at size 2 on zero food surplus for a
-				// whole game — and the Arabs own slot 11 outright, so the moment competition
-				// reaches 11 the slot empties, the extended refill finds nothing (every
-				// extended civ below it is already seated), and the last resort hands the
-				// slot straight back to them. Seen in a 17-civ play game: the Arabs seated,
-				// then eliminated at turn 56 with one city, exactly as the exclusion note
-				// predicted.
-				//
-				// Any-slot seating is safe here for the same reason the extended refill is:
-				// only civs that never respawn are eligible, so nothing later writes to a
-				// slot it does not own.
-				//
-				// The same trap the extended refill guards against: a civ whose own slot is
-				// still ahead gets seated twice. Observed as two Maori, in slots 11 and 14.
-				// At full competition the Earth map has nine extended civs for ten extended
-				// slots, so this refill can take no extended civ at all. It takes an original
-				// civ whose buddy is already seated instead. Such a civ never respawns: the
-				// buddy respawn needs its buddy neither alive nor destroyed.
-				if (civs.Length == 0)
-				{
-					var seated = new System.Collections.Generic.HashSet<int>(
-						_players.Where(p => p is not null).Select(p => (int)p.Civilization.Id));
-					civs = Common.Civilizations
-						.Where(civ => Selectable(civ) && !EarthMapExcludes(civ)
-						           && !seated.Contains((int)civ.Id)
-						           && ((int)civ.Id >= 17 && (int)civ.Id <= 26
-						                   && (civ.PreferredPlayerNumber <= i || civ.PreferredPlayerNumber > competition)
-						               || (int)civ.Id >= 1 && (int)civ.Id <= 14
-						                   && seated.Contains((int)civ.Id >= 8 ? (int)civ.Id - 7 : (int)civ.Id + 7)))
-						.ToArray();
-				}
-
-				// Last resort: never leave a slot null — every slot is indexed directly
-				// throughout the engine, and AddStartingUnits would throw on a hole. This
-				// can still reseat an excluded civ, but only when the alternative is a hole.
-				if (civs.Length == 0)
-					civs = Common.Civilizations
-						.Where(civ => civ.PreferredPlayerNumber == i && Selectable(civ))
-						.ToArray();
+				// The nations of 1991 are drawn for their own seats, so their colours hold; the
+				// seats after them take anybody who is left. Nobody is dealt twice.
+				var seated = new System.Collections.Generic.HashSet<int>(
+					_players.Where(p => p is not null).Select(p => p.Civilization.Id));
+				ICivilization[] free = Common.Civilizations
+					.Where(civ => Civilizations.BaseCivilization.IsNation(civ.Id) && !seated.Contains(civ.Id)).ToArray();
+				ICivilization[] civs = i == 0
+					? Common.Civilizations.Where(civ => civ is Civilizations.Barbarian).ToArray()
+					: free.Where(civ => (i > 7 || civ.PreferredPlayerNumber == i) && !EarthMapExcludes(civ)).ToArray();
+				if (civs.Length == 0) civs = free.Where(civ => !EarthMapExcludes(civ)).ToArray();
+				if (civs.Length == 0) civs = free;
+				if (Map.FixedStartPositions && civs.Any(c => !Crowded(c)))
+					civs = civs.Where(c => !Crowded(c)).ToArray();
 
 				// Continent coverage. Slots are drawn independently, so on an Earth map a
 				// whole landmass can go unrepresented by chance — and two of the pairings

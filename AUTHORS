@@ -57,6 +57,8 @@ reviewed and accepted the work.
 Original-graphics fork — GPL-3.0-or-later, 2026
 -----------------------------------------------
 
+    qwertz1988                                                     2026
+
 Reads the 1991 game's art from the player's own copy (src/Original/) and changes
 some rules, see CHANGELOG.md. Written with the assistance of Claude (Anthropic).
 The file formats and sheet positions come from CivOne (Stefan Wouters and

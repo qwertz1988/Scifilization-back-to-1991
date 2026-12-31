@@ -9,49 +9,52 @@
 
 namespace CivOne.Concepts
 {
-	// The rules are Screens/King.cs (the talks), Player.DeclareWar (pacts) and
+	// The rules are Emissary.cs, Screens/King.cs and King.Audience.cs (the talks), Player.DeclareWar (pacts) and
 	// Player.EstablishTribute.
 	internal class Diplomacy : BaseConcept
 	{
 		private static readonly string[] _page1 =
 		{
-			"To talk you need a channel. A",
-			"DIPLOMAT at a foreign city can ask",
-			"for an audience; an EMBASSY lets",
-			"you TALK to that leader at any time",
-			"from the Intelligence report (F3).",
+			"Peoples who meet are at WAR until",
+			"they sign a TREATY. When their units",
+			"stand side by side, an EMISSARY may",
+			"ask to speak with you, again after",
+			"16 turns, or 32 after a treaty.",
 			"",
-			"At peace you may trade knowledge or",
-			"maps, give a city or an advance,",
-			"propose a DEFENSE PACT, demand",
-			"tribute, or declare war.",
-			"At war you may propose peace, or",
-			"demand tribute for it.",
+			"They may trade knowledge, or demand",
+			"gold or an advance, and end with a",
+			"treaty or with war. Some threats are",
+			"empty, some are not.",
 			"",
-			"Gifts buy GOODWILL: turns in which",
-			"that leader thinks well of you.",
+			"Talk through a DIPLOMAT, or with an",
+			"EMBASSY by TALK in the Intelligence",
+			"report (F3). If they turn you down,",
+			"ask again 8 turns later.",
+			"",
+			"A treaty binds both. Attack, and you",
+			"are asked first; they remember it.",
 		};
 
 		private static readonly string[] _page2 =
 		{
-			"A city buys 30 turns of goodwill",
-			"plus 10 per size, 100 at most; an",
-			"advance up to 75, more for one they",
-			"want. Arm a civ and its enemies",
-			"resent you. A leader who will not",
-			"forgive you takes no gifts.",
+			"TRADE: knowledge, maps, embassies;",
+			"buy, sell or swap a CITY.",
+			"GIFTS buy goodwill: 5 gold a turn.",
 			"",
-			"A DEFENSE PACT lasts 50 turns: an",
-			"attack on either partner brings the",
-			"other into the war, you included.",
+			"PEACE AND WAR: treaties of 20 to 100",
+			"turns; a DEFENSE PACT; join our war;",
+			"ally against the strongest; peace or",
+			"no TRADE with another for 30 turns.",
 			"",
-			"A weak civ losing a war to you may",
-			"offer yearly TRIBUTE. Accept, and",
-			"peace holds as long as it pays.",
+			"DEMANDS: tribute, once or every turn;",
+			"withdraw troops; give gold, a city or",
+			"an advance, OR IT IS WAR. The weak",
+			"may yield, and remember it.",
 			"",
-			"Rivals make demands too. Give in",
-			"for goodwill, or refuse and take",
-			"your chances.",
+			"Leaders weigh their temper, your",
+			"goodwill and both armies. TRIBUTE",
+			"every turn keeps the peace as long",
+			"as it is paid.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

@@ -18,13 +18,13 @@ namespace CivOne.Advances
 			"THE SUPERCONDUCTOR carries current",
 			"with no loss at all.",
 			"",
-			"It grants no unit or building of",
-			"its own.",
+			"It lets a city build the SDI",
+			"DEFENSE against nuclear strikes.",
 		};
 
 		private static readonly string[] _page2 =
 		{
-			"A quiet advance that stands",
+			"An advance that stands",
 			"between the atom and the star:",
 			"fusion cannot be contained without",
 			"it.",

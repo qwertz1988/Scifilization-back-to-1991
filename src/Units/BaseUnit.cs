@@ -458,6 +458,16 @@ namespace CivOne.Units
 				}
 			}
 
+			// A treaty binds the player too, until it is broken in so many words.
+			if (Human == Owner && !Settings.Instance.Autopilot
+			    && Game.GetPlayer(moveTarget.City?.Owner ?? moveTarget.Units.FirstOrDefault(u => u.Owner != Owner)?.Owner ?? Owner) is Player partner
+			    && partner != Player && !Player.IsAtWar(partner) && Player.HasPeaceTreaty(partner))
+			{
+				GameTask.Enqueue(Show.Screen(new Screens.Dialogs.BreakTreaty(partner)));
+				Movement = null;
+				return false;
+			}
+
 			if (moveTarget.City is not null && moveTarget.City.Owner != Owner)
 				Player.DeclareWar(Game.GetPlayer(moveTarget.City.Owner));
 			else if (moveTarget.Units.Any(u => u.Owner != Owner))
@@ -495,7 +505,8 @@ namespace CivOne.Units
 						Player previousOwner = Game.GetPlayer(capturedCity.Owner);
 						Log($"[changeOwner] {GetType().Name} P{Owner} captures {capturedCity.Name}(P{capturedCity.Owner}) size={capturedCity.Size} walls={capturedCity.HasBuilding<CityWalls>()}");
 
-						if (capturedCity.HasBuilding<Palace>())
+						bool capital = capturedCity.HasBuilding<Palace>();
+						if (capital)
 							capturedCity.RemoveBuilding<Palace>();
 						capturedCity.Food = 0;
 						capturedCity.Shields = 0;
@@ -548,6 +559,7 @@ namespace CivOne.Units
 							capturedCity.Size--;
 						}
 
+						if (capital) Game.Instance.CivilWar(previousOwner, capturedCity);
 						previousOwner.IsDestroyed();
 						Log($"[changeOwner] done; {capturedCity.Name} now P{capturedCity.Owner} size={capturedCity.Size}");
 					};
@@ -593,12 +605,14 @@ namespace CivOne.Units
 			{
 				// Real (space-based) SDI: a defender holding the Fusion Core wonder intercepts
 				// the incoming strike anywhere over its cities/forces — the missile is shot down
-				// rather than detonating. (The legacy per-city SDI Defense building was never
-				// wired up; this is the genuine empire-wide interceptor.)
+				// rather than detonating. An SDI Defense does the same for one city.
 				Player? nukeTarget = moveTarget.City is not null
 					? Game.GetPlayer(moveTarget.City.Owner)
 					: (moveTarget.Units.FirstOrDefault(u => u.Owner != Owner) is IUnit du ? Game.GetPlayer(du.Owner) : null);
-				if (nukeTarget is not null && nukeTarget.HasWonder<Wonders.FusionCore>())
+				City? shield = SdiDefense.Over(X + relX, Y + relY, Owner);
+				bool core = nukeTarget is not null && nukeTarget.HasWonder<Wonders.FusionCore>();
+				if (shield is not null && !core) nukeTarget = Game.GetPlayer(shield.Owner);
+				if (nukeTarget is not null && (core || shield is not null))
 				{
 					// Named, both ways. The old notice said only "intercepted by the X Fusion
 					// Core" — so the side being shot at, which is the side that most needs to
@@ -613,7 +627,7 @@ namespace CivOne.Units
 						GameTask.Enqueue(Message.Newspaper(null!,
 							$"The {firedBy.TribeNamePlural} fired a nuclear",
 							moveTarget.City is not null ? $"weapon at {moveTarget.City.Name}." : "weapon at our forces.",
-							$"The {nukeTarget.TribeName} Fusion Core shot it down."));
+							core ? $"The {nukeTarget.TribeName} Fusion Core shot it down." : $"The SDI Defense of {shield!.Name} shot it down."));
 					Game.DisbandUnit(this);
 					return true;
 				}
@@ -959,6 +973,7 @@ namespace CivOne.Units
 			Home?.InvalidateCache();
 			Explore();
 			MovementDone(previousTile);
+			Emissary.UnitMoved(this);
 
 			// Wake any adjacent human sentry units when an enemy moves next to them
 			if (Game.Started && Human != Owner)
@@ -1294,6 +1309,7 @@ namespace CivOne.Units
 			// stack would leave it standing among units still at war with it.
 			if (loser.Tile.Units.Length != 1) return false;
 			if (loser.Class != UnitClass.Land) return false;
+			if (loser.Owner == 0 && loser is Diplomat) return false;   // a leader pays a ransom instead
 			// Nothing to learn: either we already build these, or nobody can — Harvesters and
 			// the other unbuildable barbarian units have RequiredTech null, so alien
 			// machinery is never salvageable no matter how long it is held.

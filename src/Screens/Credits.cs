@@ -23,6 +23,9 @@ namespace CivOne.Screens
 	internal class Credits : BaseScreen
 	{
 		private const int NOISE_COUNT = 40;
+
+		// The main menu's box begins this far above the bottom.
+		internal const int MenuBox = 63;
 		
 		private readonly int[] SHOW_INTRO_LINE = [312, 279, 254, 221, 196, 171, 146, 121, 96, 71, 46, 21, -4, -37, -62, -95, -120, -145, -170, -195, -220, -245, -270, -295];
 		private readonly int[] HIDE_INTRO_LINE = [287, 229, -29, -87, -315];
@@ -156,15 +159,15 @@ namespace CivOne.Screens
 				
 				// Draw menu background: a theme panel. It was a DOS raised box in slots 8, 15 and
 				// 7, which in our palette are cream and white, under cream menu text.
-				int mx = ((Width - 120) / 2), my = Height - 59;
-				this.FillRectangle(mx, my, 122, 49, CassetteTheme.BORDER)
-					.FillRectangle(mx + 1, my + 1, 120, 47, CassetteTheme.BG1);
+				int mx = ((Width - 120) / 2), my = Height - MenuBox;
+				this.FillRectangle(mx, my, 122, 57, CassetteTheme.BORDER)
+					.FillRectangle(mx + 1, my + 1, 120, 55, CassetteTheme.BG1);
 				if (_original) {
-					// Room for all six lines.
-					this.FillRectangle(mx, my, 122, 56, CassetteTheme.BG1);
-					OriginalTheme.ToGreyPanel(Bitmap, mx, my, 122, 56);
-					this.DrawRectangle(mx, my, 122, 56, OriginalPalette.Slot(5))
-						.DrawRectangle3D(mx + 1, my + 1, 120, 54, OriginalPalette.Slot(15), OriginalPalette.Slot(8));
+					// Room for all seven lines.
+					this.FillRectangle(mx, my, 122, 62, CassetteTheme.BG1);
+					OriginalTheme.ToGreyPanel(Bitmap, mx, my, 122, 62);
+					this.DrawRectangle(mx, my, 122, 62, OriginalPalette.Slot(5))
+						.DrawRectangle3D(mx + 1, my + 1, 120, 60, OriginalPalette.Slot(15), OriginalPalette.Slot(8));
 				}
 				
 				CreateMenu();
@@ -195,7 +198,7 @@ namespace CivOne.Screens
 			Menu menu = new Menu("MainMenu", Palette)
 			{
 				X = ((Width - 120) / 2) + 3,
-				Y = Height - 55,
+				Y = Height - MenuBox + 4,
 				MenuWidth = 116,
 				ActiveColour = CassetteTheme.PHOS_FAINT,
 				TextColour = CassetteTheme.INK_HIGH,
@@ -209,6 +212,7 @@ namespace CivOne.Screens
 			menu.Items.Add("EARTH (EPIC)").OnSelect(EarthEpic);
 			menu.Items.Add("Customize World").OnSelect(CustomizeWorld);
 			menu.Items.Add("View Hall of Fame").OnSelect(ViewHallOfFame);
+			menu.Items.Add("Credits").OnSelect((s, a) => Common.AddScreen(new CreditsPage()));
 			
 			AddMenu(menu);
 		}
@@ -304,7 +308,7 @@ namespace CivOne.Screens
 			{
 				Title = "Watch the story?",
 				X = ((Width - 120) / 2) + 3,
-				Y = Height - 55,
+				Y = Height - MenuBox + 4,
 				MenuWidth = 116,
 				TitleColour = 15,
 				ActiveColour = CassetteTheme.PHOS_FAINT,
@@ -388,7 +392,7 @@ namespace CivOne.Screens
 			foreach (Menu menu in Common.Screens.Where(x => x is Menu && (x as Menu)!.Id == "MainMenu"))
 			{
 				menu.X = ((Width - 120) / 2) + 3;
-				menu.Y = Height - 55;
+				menu.Y = Height - MenuBox + 4;
 			}
 		}
 		

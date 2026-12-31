@@ -188,10 +188,8 @@ namespace CivOne.Tests
 		}
 
 		// The SAM Battery's page used to promise defence "against enemy AIRCRAFT and
-		// missiles" and advise pairing it with an SDI DEFENSE. Both read as nuclear
-		// insurance, and there is none: a Nuclear attack never reaches DefendStrength — it
-		// branches to ApplyNuclearStrike, where only a defender holding the Fusion Core stops
-		// it — and the per-city SDI Defense building was never implemented. A player who
+		// missiles", which reads as nuclear insurance, and there is none: a Nuclear attack never
+		// reaches DefendStrength. It names the two things that do stop the bomb. A player who
 		// believes the old text builds the battery and is wrong at the worst moment.
 		[Fact]
 		public void TheSamBatteryDoesNotPromiseNuclearProtection()
@@ -201,7 +199,7 @@ namespace CivOne.Tests
 				new CivOne.Buildings.SamBattery().GetPageText(1)
 					.Concat(new CivOne.Buildings.SamBattery().GetPageText(2)));
 
-			Assert.DoesNotContain("SDI", text);
+			Assert.Contains("SDI DEFENSE", text);
 			Assert.Contains("FUSION CORE", text);
 			Assert.Contains("does NOT stop a nuclear strike", text);
 		}

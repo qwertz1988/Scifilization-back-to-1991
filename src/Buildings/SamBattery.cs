@@ -17,8 +17,7 @@ namespace CivOne.Buildings
 		// pairing the battery with an SDI DEFENSE. Both were wrong in the same direction —
 		// they read as nuclear insurance, and there is none here. A Nuclear attack never
 		// reaches DefendStrength at all: it takes its own branch to ApplyNuclearStrike
-		// (BaseUnit.cs), where the only thing that stops it is a defender holding the FUSION
-		// CORE, and the per-city SDI Defense building was never implemented.
+		// (BaseUnit.cs), where only an SDI DEFENSE or the FUSION CORE stops it.
 		//
 		// What the battery does do is now stated exactly, including what it does NOT do,
 		// because a player who reads this as protection from the bomb will build it and be
@@ -51,8 +50,8 @@ namespace CivOne.Buildings
 			"SAM does the same for an army.",
 			"",
 			"It does NOT stop a nuclear strike.",
-			"Nothing does, save the FUSION CORE,",
-			"which intercepts warheads over the",
+			"That takes an SDI DEFENSE, for one",
+			"city, or the FUSION CORE, for the",
 			"whole empire that holds it.",
 		};
 

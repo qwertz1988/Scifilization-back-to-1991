@@ -255,6 +255,14 @@ namespace CivOne
 				                   .Where(e => e.Value > 0 && e.Key < playerCount && _players[e.Key] is not null)
 				                   .Select(e => new CosCountdown { Player = e.Key, Turns = e.Value })
 				                   .ToList(),
+					Met              = _players[p].MetEntries.Select(k => (int)k).ToList(),
+					NoTreaty         = _players[p].NoTreatyEntries.Select(k => (int)k).ToList(),
+					Embargo          = _players[p].EmbargoEntries.Select(e => new CosCountdown { Player = e.Key, Turns = e.Value }).ToList(),
+					Refused          = _players[p].RefusedEntries.Select(e => new CosCountdown { Player = e.Key, Turns = e.Value }).ToList(),
+					TalkPause        = _players[p].TalkPauseEntries
+				                   .Where(e => e.Value > 0 && e.Key < playerCount && _players[e.Key] is not null)
+				                   .Select(e => new CosCountdown { Player = e.Key, Turns = e.Value })
+				                   .ToList(),
 					ColonySites      = AI.Existing(player)?.ColonySiteEntries() is { Count: > 0 } sites ? sites : null,
 					SpyMissions      = AI.Existing(player)?.SpyMissionEntries() is { Count: > 0 } missions ? missions : null,
 					CityNamesSkipped = player.CityNamesSkipped,
@@ -317,7 +325,8 @@ namespace CivOne
 						EnemyMoves     = EnemyMoves,
 						CivilopediaText = CivilopediaText,
 						Circuses       = Circuses,
-					Barricades     = Barricades,
+				Barricades     = Barricades,
+				WarUntilTreaty = WarUntilTreaty,
 					Aqueducts      = Aqueducts
 					},
 					// Legacy mirror, so an older build can still read this save.
@@ -330,6 +339,7 @@ namespace CivOne
 					MapRevealedNotified  = MapRevealedNotified,
 					Aliens                  = Aliens,
 					NewAdvances             = NewAdvances,
+					Victories               = (int)Victories,
 					Palace                  = Palace.Save(),
 					SETISignalTurn          = SETISignalTurn,
 					SETISignalReceived      = SETISignalReceived,
@@ -621,6 +631,13 @@ namespace CivOne
 						if (j < 0 || j >= _players.Count || _players[j] is null) continue;
 						_players[i].SetImplacable((byte)j);
 					}
+				foreach (int k in cos.Players[i].Met ?? new()) _players[i].SetMet((byte)k);
+				foreach (int k in cos.Players[i].NoTreaty ?? new()) _players[i].SetWithoutTreaty((byte)k);
+				foreach (var entry in cos.Players[i].Embargo ?? new()) _players[i].SetEmbargo((byte)entry.Player, entry.Turns);
+				foreach (var entry in cos.Players[i].Refused ?? new()) _players[i].SetRefused((byte)entry.Player, entry.Turns);
+				foreach (var entry in cos.Players[i].TalkPause ?? new())
+					if (entry.Player >= 0 && entry.Player < _players.Count && _players[entry.Player] is not null)
+						_players[i].SetTalkPause((byte)entry.Player, entry.Turns);
 				var pactList = cos.Players[i].DefensePact;
 				if (pactList is not null)
 				{
@@ -666,6 +683,7 @@ namespace CivOne
 			MapRevealedNotified   = g.MapRevealedNotified;
 			Aliens                = g.Aliens ?? true;
 			NewAdvances           = g.NewAdvances ?? true;
+			Victories             = (Victories)(g.Victories ?? (int)Victories.All) & Victories.All;
 			Palace                = PalaceData.Load(g.Palace);
 			SETISignalTurn        = g.SETISignalTurn;
 			SETISignalReceived    = g.SETISignalReceived;
@@ -1158,6 +1176,7 @@ namespace CivOne
 			CivilopediaText= (Settings.CivilopediaText!= GameOption.Off) && (Settings.CivilopediaText!= GameOption.Default || opt.CivilopediaText);
 			Circuses       = opt.Circuses   ?? true;
 			Barricades     = opt.Barricades ?? true;
+			WarUntilTreaty = opt.WarUntilTreaty ?? false;
 			// Defaults TRUE for a save written before the option existed: an old game had
 			// aqueducts, and loading it must not retire the buildings it already holds.
 			Aqueducts      = opt.Aqueducts  ?? true;

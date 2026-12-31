@@ -59,6 +59,22 @@ namespace CivOne.Tests
 			return sections;
 		}
 
+		// This fork's five are drawn in the hand-made sections' amber, nothing in the two tones that
+		// vanish against the black tile (9 and 10), and nothing below row 13, under the banner.
+		[Theory]
+		[InlineData("Pikemen")]
+		[InlineData("Dragoons")]
+		[InlineData("MachineGunners")]
+		[InlineData("MobileSam")]
+		[InlineData("AttackHelicopter")]
+		public void TheNewUnitsStandOutInTheAmberLook(string unit)
+		{
+			List<byte> pixels = Assert.Single(ActiveSections(), s => s.name == unit).pixels;
+			Assert.All(pixels, p => Assert.Contains(p, new byte[] { 0, 8, 11, 12, 13 }));
+			Assert.True(pixels.Count(p => p != 0) >= 60, "too little of it to recognise");
+			Assert.All(pixels.Skip(14 * 16), p => Assert.Equal(0, p));
+		}
+
 		// A misspelled header is dropped without a word.
 		[Fact]
 		public void EverySectionNamesARealUnitType()

@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using CivOne.Original;
 using CivOne.Advances;
 using CivOne.Buildings;
 using CivOne.Civilizations;
@@ -197,6 +198,10 @@ namespace CivOne
 		// Without them the tree is the one of 1991: none of the advances added since, Communism
 		// back behind Philosophy and Industrialization, and the United Nations back with it.
 		internal bool NewAdvances = true;
+		// The ways to win besides conquest, chosen and saved like the two above.
+		internal Victories Victories = Victories.All;
+		internal bool CanWinBy(Victories way) => (Victories & way) != 0;
+
 		internal static bool OriginalTree => Started && !Instance.NewAdvances;
 		internal static bool Allows(IAdvance advance) => !OriginalTree || advance is not (BasePostContactAdvance or Globalism);
 
@@ -1619,6 +1624,9 @@ namespace CivOne
 		public bool Circuses { get; set; } = true;
 		// Barricades gates BOTH City Walls and the SAM Battery — see Player.BuildingAvailable.
 		public bool Barricades { get; set; } = true;
+		// War with everybody until a treaty is signed, as in 1991 (Emissary.FirstContact). Set for
+		// every new game; games saved before Dec 30 2026 go on in the peace they began with.
+		internal bool WarUntilTreaty { get; set; }
 		// Gates the Aqueduct and the Sewer System together: the size-cap plumbing chain.
 		public bool Aqueducts { get; set; } = true;
 
@@ -1721,8 +1729,7 @@ namespace CivOne
 			_replayData.Add(new ReplayData.CivilizationDestroyed(_gameTurn, destroyed.Id, destroyedBy.Id));
 
 			// A dead civ can't negotiate: clear its war states both ways so survivors
-			// aren't stuck "at war" with a ghost for the rest of the game (and a buddy
-			// respawn reusing this player slot starts clean).
+			// aren't stuck "at war" with a ghost for the rest of the game.
 			foreach (Player p in _players.Where(p => p is not null && p != player))
 				p.MakePeace(player);
 
@@ -1786,69 +1793,12 @@ namespace CivOne
 				return;
 			}
 
-			// Before 0 AD, respawn a destroyed AI civ as its buddy variant. ONLY the original
-			// civs (Id 1–14) are paired: they share player slots 1–7 in two banks, so each has a
-			// buddy at Id ± 7 (e.g. Romans Id=1 <-> Russians Id=8). Extended civs (Id 17–26) hold
-			// exclusive slots and have NO buddy — the Id − 7 formula would map them onto an
-			// original civ (Persians 18 → Aztecs 11, Inca 23 → Olvir 16, …) and spawn a duplicate
-			// or special-case civ. That bug produced two Aztecs in one game (a destroyed Persia
-			// respawning as a second, randomly-placed Aztec while the real Aztecs were still alive).
-			if (!(destroyed is Barbarian) && destroyed.Id >= 1 && destroyed.Id <= 14 && Common.TurnToYear(_gameTurn) < 0)
-			{
-				byte playerSlot = (byte)destroyed.PreferredPlayerNumber;
-				int buddyId = destroyed.Id >= 8 ? destroyed.Id - 7 : destroyed.Id + 7;
-				bool buddyDestroyed = _replayData.OfType<ReplayData.CivilizationDestroyed>()
-					.Any(rd => rd.DestroyedId == buddyId);
-				// Never resurrect a buddy that is still in the game — the second guard that the
-				// two-Aztecs bug slipped past (it only checked whether the buddy was *destroyed*).
-				bool buddyAlive = _players.Any(p => p is not null && p.Civilization.Id == buddyId);
-				ICivilization buddyCiv = Common.Civilizations.FirstOrDefault(c => c.Id == buddyId);
-				if (!buddyDestroyed && !buddyAlive && buddyCiv is not null
-				    && !_pendingRespawns.Any(r => r.Slot == playerSlot))
-					_pendingRespawns.Add((playerSlot, buddyCiv));
-			}
-
 			if (selfCollapse)
 				GameTask.Insert(Message.Advisor(Advisor.Defense, false, destroyed.Name, "civilization", "destroyed", "in collapse!"));
 			else
 				GameTask.Insert(Message.Advisor(Advisor.Defense, false, destroyed.Name, "civilization", "destroyed", $"by {destroyedBy.NamePlural}!"));
 		}
 		
-		// The buddy respawn above swaps a PLAYER SLOT, and PlayerDestroyed runs from inside
-		// Player.IsDestroyed — which about thirty loops over _players call, the sidebar's race
-		// strip and the top of EndTurn among them. Swapping mid-loop threw "Collection was
-		// modified" (a crash in play, Sep 2026: Sparta taken before 1 AD, and the next frame's
-		// StreakLeader died). So the swap is queued, and applied here where nothing iterates.
-		private readonly List<(byte Slot, ICivilization Civ)> _pendingRespawns = new();
-
-		private void FlushRespawns()
-		{
-			if (_pendingRespawns.Count == 0) return;
-			foreach ((byte playerSlot, ICivilization buddyCiv) in _pendingRespawns.ToArray())
-			{
-				// A dead civilization's claims die with it. City.OriginalOwner is a player
-				// SLOT, not a civilization, and the buddy inherits the slot — so without
-				// this every city the dead civ ever lost reads as the newcomer's ancestral
-				// property. Frederick, freshly arrived in South America, opened his first
-				// conversation by demanding the return of Paris. Clearing the stamp also
-				// stops a recapture counting as liberation (BaseUnit.cs:375) and keeps the
-				// dome loss check (Game.cs:1227) honest.
-				foreach (City stale in _cities.Where(c => c.OriginalOwner == playerSlot && c.Owner != playerSlot))
-					stale.OriginalOwner = stale.Owner;
-
-				// Its relations die with it too: every survivor's grudges, embassies,
-				// treaties, pacts and tribute are keyed by the slot the newcomer takes.
-				foreach (Player p in _players.Where(p => p is not null))
-					p.ForgetSlot(playerSlot);
-				Provocations.Remove(playerSlot);
-
-				_players[playerSlot] = new Player(buddyCiv);
-				_players[playerSlot].Destroyed += PlayerDestroyed;
-				AddStartingUnits(playerSlot);
-			}
-			_pendingRespawns.Clear();
-		}
-
 		// NOTE: 0 is the Barbarians (see the _players comment at the top of this file), and
 		// it is ALSO what this returns when the player is not in the game at all. Those two
 		// are indistinguishable here, so a stale Player reference silently reads as the
@@ -2322,7 +2272,6 @@ namespace CivOne
 			{
 				player.IsDestroyed();
 			}
-			FlushRespawns();
 
 			if (++_currentPlayer >= _players.Count)
 			{
@@ -2948,7 +2897,12 @@ namespace CivOne
 				var doneScreen = new Screens.DomeCompleteTransmission(gameDate, VisitorType, VisitorsArrived, SETISignalReceived);
 				GameTask.Enqueue(Show.Screen(doneScreen));
 
-				if (!SETISignalReceived)
+				if (!SETISignalReceived && !CanWinBy(Victories.Dome))
+				{
+					GameTask.Enqueue(Message.Advisor(Advisor.Science, false,
+						"The Dome is operational.", "It guards all of Earth."));
+				}
+				else if (!SETISignalReceived)
 				{
 					// Classic game (no alien arc): the Dome is the end.
 					DecisionLogger.EndGame(HumanPlayer.Score, "Dome", humanWon: true, turns: _gameTurn, HumanPlayer);
@@ -2991,6 +2945,7 @@ namespace CivOne
 		// commercial hegemon. Letting the occupier be the hegemon contradicts it.
 		private bool CheckPaxMercatoria()
 		{
+			if (!CanWinBy(Victories.Economy)) return false;
 			foreach (Player claimant in _players
 			         .Where(p => p is not null && !p.IsDestroyed() && PlayerNumber(p) != 0
 			                  && !(p.Civilization is Civilizations.TheOthers or Civilizations.TheThing
@@ -3148,6 +3103,7 @@ namespace CivOne
 
 		private bool CheckCulturalAscendancy()
 		{
+			if (!CanWinBy(Victories.Culture)) return false;
 			foreach (Player claimant in _players
 			         .Where(p => p is not null && !p.IsDestroyed() && PlayerNumber(p) != 0
 			                  && !(p.Civilization is Civilizations.TheOthers or Civilizations.TheThing
@@ -3524,6 +3480,7 @@ namespace CivOne
 		// be rebuilt elsewhere, and the twenty turns start over.
 		private bool CheckDiaspora()
 		{
+			if (!CanWinBy(Victories.Diaspora)) return false;
 			// Biggest colony first, so two holds that finish on the same turn go to the larger
 			// colony, not the lower slot. OrderBy is stable: equal colonies keep slot order.
 			foreach (Player colonist in _players
@@ -3595,6 +3552,7 @@ namespace CivOne
 		// since the alien contact arc has its own endings (dome, probe result).
 		private bool CheckScoreEnding()
 		{
+			if (!CanWinBy(Victories.Score)) return false;
 			if (Common.TurnToYear(_gameTurn) >= 2100 && !SETISignalReceived && !_scoreVictoryFired)
 			{
 				_scoreVictoryFired = true;
@@ -3683,7 +3641,6 @@ namespace CivOne
 		
 		public void Update()
 		{
-			FlushRespawns();
 			IUnit? unit = ActiveUnit;
 			// In Autopilot we want the human's units handled by the AI just like a regular
 			// non-human player — fall through to the Turn.Move(unit) / Turn.End() branch
@@ -4718,7 +4675,7 @@ namespace CivOne
 		// the story factions (ids 15 and up, bar the extended roster) are not peoples.
 		internal int CivilizationsDestroyedBy(Player p) => GetReplayData<ReplayData.CivilizationDestroyed>()
 			.Count(d => d.DestroyedById == p.Civilization.Id && d.DestroyedId != d.DestroyedById
-			         && d.DestroyedId >= 1 && d.DestroyedId <= 26 && d.DestroyedId != 15 && d.DestroyedId != 16);
+			         && Civilizations.BaseCivilization.IsNation(d.DestroyedId));
 
 		// Blood, and standing: the exterminator who also built something. A ruined warlord
 		// reads as cargo, and the Owners' draw already answers that.
@@ -5568,8 +5525,6 @@ namespace CivOne
 		// null when no split was possible (too few cities, no free identity).
 		internal Player? ExecuteSocialMediaSchism(Player builder, City wonderCity)
 		{
-			byte bnum = PlayerNumber(builder);
-
 			City? capital = builder.Cities.FirstOrDefault(c => c.HasBuilding<Palace>());
 			City anchor = capital ?? wonderCity;
 
@@ -5580,18 +5535,49 @@ namespace CivOne
 				.ToArray();
 			if (seceding.Length == 0) return null;
 
-			// An identity for the schism: prefer an unused extended civ, fall back
-			// to any original civ that is neither in this game nor dead in it.
-			var takenIds = new HashSet<int>(_players.Where(p => p is not null).Select(p => p.Civilization.Id));
-			var deadIds  = new HashSet<int>(_replayData.OfType<ReplayData.CivilizationDestroyed>().Select(r => (int)r.DestroyedId));
+			Player? splinter = BreakAway(builder, seceding);
+			if (splinter is null) return null;
+			int cultureShare = builder.Culture / 2;
+			splinter.SetCulture(cultureShare);
+			builder.SetCulture(builder.Culture - cultureShare);
+
+			Log($"Social media schism: {seceding.Length} cities secede from {builder.TribeName} as the {splinter.TribeNamePlural}");
+			return splinter;
+		}
+
+		// As in 1991 the fall of a capital may split an empire: the half of it farthest from the
+		// lost city, garrisons, knowledge and half the gold included, goes its own way. Only while
+		// there is room for another civilization, with a colour of its own.
+		internal const int CivilWarCities = 4, MostCivilizations = 15;
+
+		internal Player? CivilWar(Player empire, City capital)
+		{
+			bool Nation(Player p) => p is not null && Civilizations.BaseCivilization.IsNation(p.Civilization.Id);
+			City[] cities = empire.Cities.Where(c => c.Size > 0 && c != capital).ToArray();
+			if (!Nation(empire) || cities.Length < CivilWarCities || _players.Count >= OriginalPalette.Players
+				|| _players.ToArray().Count(p => Nation(p) && !p.IsDestroyed()) >= MostCivilizations) return null;
+			City[] seceding = cities.OrderByDescending(c => TileDistance(c.X, c.Y, capital.X, capital.Y)).Take(cities.Length / 2).ToArray();
+			Player? rebels = BreakAway(empire, seceding);
+			if (rebels is null) return null;
+
+			seceding.OrderByDescending(c => c.Size).First().AddBuilding(new Palace());
+			rebels.MergeVisibility(empire);
+			rebels.MeetAtWar(empire);
+			GameTask.Enqueue(Message.Newspaper(null!, $"Civil war! {capital.Name} has fallen,",
+				$"and half the {empire.TribeName} cities", $"now follow the {rebels.TribeNamePlural}."));
+			Log($"Civil war: {seceding.Length} cities of {empire.TribeName} become the {rebels.TribeNamePlural}");
+			return rebels;
+		}
+
+		// These cities as a new civilization, or null when no nation is left to give it a name.
+		private Player? BreakAway(Player builder, City[] seceding)
+		{
+			byte bnum = PlayerNumber(builder);
+			var usedIds = new HashSet<int>(_players.Where(p => p is not null).Select(p => p.Civilization.Id)
+				.Concat(_replayData.OfType<ReplayData.CivilizationDestroyed>().Select(r => (int)r.DestroyedId)));
 			ICivilization? identity = Common.Civilizations
-				.Where(c => c.Id >= 17 && c.Id <= 26 && !takenIds.Contains(c.Id) && !deadIds.Contains(c.Id))
-				.OrderBy(_ => Common.Random.Next(100))
-				.FirstOrDefault()
-				?? Common.Civilizations
-				.Where(c => c.Id >= 1 && c.Id <= 14 && !takenIds.Contains(c.Id) && !deadIds.Contains(c.Id))
-				.OrderBy(_ => Common.Random.Next(100))
-				.FirstOrDefault();
+				.Where(c => Civilizations.BaseCivilization.IsNation(c.Id) && !usedIds.Contains(c.Id))
+				.OrderBy(_ => Common.Random.Next(100)).FirstOrDefault();
 			if (identity is null) return null;
 
 			var splinter = new Player(identity);
@@ -5603,9 +5589,6 @@ namespace CivOne
 			int dowry = builder.Gold / 2;
 			builder.Gold -= dowry;
 			splinter.Gold = dowry;
-			int cultureShare = builder.Culture / 2;
-			splinter.SetCulture(cultureShare);
-			builder.SetCulture(builder.Culture - cultureShare);
 
 			foreach (City city in seceding)
 			{
@@ -5630,8 +5613,6 @@ namespace CivOne
 			// They know each other far too well.
 			builder.EstablishEmbassy(splinter);
 			splinter.EstablishEmbassy(builder);
-
-			Log($"Social media schism: {seceding.Length} cities secede from {builder.TribeName} as the {splinter.TribeNamePlural}");
 			return splinter;
 		}
 
