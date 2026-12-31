@@ -42,7 +42,7 @@ namespace CivOne.Tests
 		public void ThePenaltyCanBeSwitchedBackOn()
 		{
 			City city = ACity();
-			Settings.Instance.ProductionChangePenalty = true;
+			Game.Instance.Choices |= CivOne.Enums.Choices.ProductionPenalty;
 
 			city.SetProduction(new Buildings.Barracks());
 

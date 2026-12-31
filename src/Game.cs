@@ -1626,7 +1626,14 @@ namespace CivOne
 		public bool Barricades { get; set; } = true;
 		// War with everybody until a treaty is signed, as in 1991 (Emissary.FirstContact). Set for
 		// every new game; games saved before Dec 30 2026 go on in the peace they began with.
-		internal bool WarUntilTreaty { get; set; }
+		// The turns until 2100, set by the width of the map when the game begins.
+		internal int Length = Common.NormalLength;
+
+		internal bool WarUntilTreaty
+		{
+			get => (Choices & Choices.WarUntilTreaty) != 0;
+			set => Choices = value ? Choices | Choices.WarUntilTreaty : Choices & ~Choices.WarUntilTreaty;
+		}
 		// Gates the Aqueduct and the Sewer System together: the size-cap plumbing chain.
 		public bool Aqueducts { get; set; } = true;
 
@@ -1950,7 +1957,10 @@ namespace CivOne
 		// hasFuel is the civilization's own: two civs launching identical hulls on the same
 		// turn arrive at different times if one of them took the fuel off the visitors.
 		internal static float SpaceshipFlightYears(int structural, int component, int module, bool hasFuel)
-			=> MinimumFlightYears * (hasFuel ? 1f : PreFuelFlightMultiplier)
+			// The race of 1991 keeps the older rule: 45 years for the smallest ship, 6 for the largest.
+			// At a fifth of the speed of light hardly anybody would land before the score ends the game.
+			=> Started && Instance.SpaceRaceOf1991 ? (4445f + component * 4 + module * 4 + structural) / (100 * Math.Max(1, component / 2))
+			 : MinimumFlightYears * (hasFuel ? 1f : PreFuelFlightMultiplier)
 			 * (_bestThrustToMass / ThrustToMass(structural, component, module));
 
 		internal static int SpaceshipStructuresNeeded(int component, int module)
@@ -2778,7 +2788,7 @@ namespace CivOne
 				// the same model — there is simply one landfall per cooldown instead of one per
 				// eligible city per turn. Cities are walked in random order so the storm does
 				// not favour whoever appears first in the list.
-				int currentYear = Common.TurnToYear(_gameTurn);
+				int currentYear = Common.NormalYear(_gameTurn);
 				if (currentYear - LastHurricaneYear >= HurricaneCooldownYears)
 				Tick("Hurricanes", () =>
 				{
@@ -2878,6 +2888,7 @@ namespace CivOne
 			if (CheckPaxMercatoria()) return true;
 			if (CheckCulturalAscendancy()) return true;
 			LaunchSpaceships();
+			if (CheckSpaceRace()) return true;
 			LandSpaceships();
 			if (CheckDiaspora()) return true;
 			if (CheckScoreEnding()) return true;
@@ -3354,7 +3365,7 @@ namespace CivOne
 
 				Progress(p).SpaceshipLaunchTurn = _gameTurn;
 				Progress(p).SpaceshipArrivalTurn = _gameTurn
-					+ SpaceshipTravelTurns(structural, component, module, Progress(p).HasExoticFuel);
+					+ SpaceshipTravelTurns(structural, component, module, ShipsHaveFuel(p));
 				ClearSpaceShipProduction(p);
 				string eta = Common.YearString((ushort)Progress(p).SpaceshipArrivalTurn);
 				GameTask.Enqueue(Message.Advisor(Advisor.Foreign, false,
@@ -3362,6 +3373,43 @@ namespace CivOne
 					"have launched a spaceship!",
 					$"Arrival: {eta}"));
 			}
+		}
+
+		// The race of 1991: the first ship to land wins. Of ships that land together the one with
+		// the most colonists does, as with the colonies below.
+		private bool CheckSpaceRace()
+		{
+			if (!SpaceRaceOf1991 || !CanWinBy(Victories.Diaspora) || _spaceRaceFired) return false;
+			Player? winner = _players
+				.Where(p => p is not null && !p.IsDestroyed() && p.Progress.SpaceshipArrivalTurn > 0 && p.Progress.SpaceshipArrivalTurn <= _gameTurn)
+				.OrderBy(p => p.Progress.SpaceshipArrivalTurn).ThenByDescending(ColonySize).FirstOrDefault();
+			if (winner is null) return false;
+			_spaceRaceFired = true;
+			if (winner != HumanPlayer)
+			{
+				RivalVictory(winner, "Space Race", "Alpha Centauri reached!", $"The {winner.TribeNamePlural} have won", "the race to space.");
+				return true;
+			}
+			HumanPlayer.AwardMilestone(DiasporaAward(1));
+			DecisionLogger.EndGame(HumanPlayer.Score, "Space Race", humanWon: true, turns: _gameTurn, HumanPlayer);
+			int fame = EndSequence.SaveAndGetIndex(HumanPlayer, "Space Race");
+			GameTask.Enqueue(Show.EventArt("spaceshiparrived", "Your colonists have landed on Alpha Centauri. You have won the race to space!"));
+			GameTask.Enqueue(Message.Newspaper(null!, "Alpha Centauri reached!", $"The {HumanPlayer.TribeNamePlural} have won", "the race to space."));
+			GameTask final;
+			GameTask.Enqueue(final = Show.Screen(new FinalScore("Space Race")));
+			final.Done += (s, a) => EndSequence.ChainAfterFinal(fame, () => Runtime.Quit());
+			return true;
+		}
+		private bool _spaceRaceFired;
+
+		// As in 1991, a ship is lost when its capital falls, finished or not.
+		internal void LoseSpaceship(Player owner)
+		{
+			int p = PlayerNumber(owner);
+			PlayerProgress ship = Progress(p);
+			if (!SpaceRaceOf1991 || ship.SpaceshipStructural + ship.SpaceshipComponent + ship.SpaceshipModule == 0) return;
+			ResetSpaceProgramme(p);
+			GameTask.Enqueue(Message.Newspaper(null!, $"{owner.TribeNamePlural} spaceship", "lost with the capital!"));
 		}
 
 		// Check for spaceship arrivals.
@@ -5447,7 +5495,7 @@ namespace CivOne
 		{
 			// Curses off: the Portal always finds the benign visitors (global peace),
 			// never the Greys.
-			if (!Settings.Instance.CursedWonders || Common.Random.Next(4) != 0)
+			if (!Has(Choices.CursedWonders) || Common.Random.Next(4) != 0)
 			{
 				// Peace among everyone capable of it (story factions are not).
 				Player[] nations = _players.Where(p => p is not null && !p.IsDestroyed()
@@ -5554,7 +5602,7 @@ namespace CivOne
 		{
 			bool Nation(Player p) => p is not null && Civilizations.BaseCivilization.IsNation(p.Civilization.Id);
 			City[] cities = empire.Cities.Where(c => c.Size > 0 && c != capital).ToArray();
-			if (!Nation(empire) || cities.Length < CivilWarCities || _players.Count >= OriginalPalette.Players
+			if ((Choices & Choices.CivilWar) == 0 || !Nation(empire) || cities.Length < CivilWarCities || _players.Count >= OriginalPalette.Players
 				|| _players.ToArray().Count(p => Nation(p) && !p.IsDestroyed()) >= MostCivilizations) return null;
 			City[] seceding = cities.OrderByDescending(c => TileDistance(c.X, c.Y, capital.X, capital.Y)).Take(cities.Length / 2).ToArray();
 			Player? rebels = BreakAway(empire, seceding);
@@ -5576,7 +5624,7 @@ namespace CivOne
 			var usedIds = new HashSet<int>(_players.Where(p => p is not null).Select(p => p.Civilization.Id)
 				.Concat(_replayData.OfType<ReplayData.CivilizationDestroyed>().Select(r => (int)r.DestroyedId)));
 			ICivilization? identity = Common.Civilizations
-				.Where(c => Civilizations.BaseCivilization.IsNation(c.Id) && !usedIds.Contains(c.Id))
+				.Where(c => MayJoin(c) && !usedIds.Contains(c.Id))
 				.OrderBy(_ => Common.Random.Next(100)).FirstOrDefault();
 			if (identity is null) return null;
 
@@ -6054,7 +6102,7 @@ namespace CivOne
 		// rivals raced to build them.
 		private void CheckSkynet()
 		{
-			if (!Settings.Instance.CursedWonders) return;
+			if (!Has(Choices.CursedWonders)) return;
 			if (SkynetRisen) return;
 			int labs = _cities.Count(c => c.Size > 0 && c.HasBuilding<Buildings.NeuralLab>());
 			if (labs >= 5) { ExecuteSkynetUprising(); return; }
@@ -6222,7 +6270,7 @@ namespace CivOne
 
 		internal static StrategicResource ResourceAt(ITile? tile)
 		{
-			if (tile is null || !tile.Special) return StrategicResource.None;
+			if (tile is null || !tile.Special || !Has(Choices.Resources)) return StrategicResource.None;
 			return tile.Type switch
 			{
 				Terrain.Mountains     => StrategicResource.Iron,
@@ -6251,7 +6299,7 @@ namespace CivOne
 		// pays half again for its first spearmen until a settler camps some. Copper returns
 		// with the wire: electronics, guidance and the signal-tech buildings. Salt preserved
 		// the stores a Granary keeps.
-		internal static StrategicResource RequiredResource(IProduction production) => production switch
+		internal static StrategicResource RequiredResource(IProduction production) => !Has(Choices.Resources) ? StrategicResource.None : production switch
 		{
 			Units.Phalanx or Units.Chariot or Units.Catapult or Units.Trireme
 				or Units.MechInf or Units.CruiseMissile or Units.ReaperDrone or Units.Nuclear
@@ -6555,7 +6603,7 @@ namespace CivOne
 		// the next detonation tries again.
 		internal void AwakenGozira(Player detonator)
 		{
-			if (!Settings.Instance.CursedWonders) return;
+			if (!Has(Choices.CursedWonders)) return;
 			if (GoziraState != 0 || detonator is null) return;
 
 			byte dnum = PlayerNumber(detonator);
@@ -6770,7 +6818,7 @@ namespace CivOne
 		// Test/dev override: CIVONE_THING=1 forces the curse.
 		internal City? TrySouthPoleCurse(Player builder, City wonderCity)
 		{
-			if (!Settings.Instance.CursedWonders || !Aliens) return null;
+			if (!Has(Choices.CursedWonders) || !Aliens) return null;
 
 			// Was an inline second copy of the visitor rubric, minus the temple and culture
 			// clauses. One definition now; CharacterClauses.Expedition names what is left out
@@ -7062,7 +7110,7 @@ namespace CivOne
 
 		internal void RollOlvirPlague()
 		{
-			if (Settings.Instance.CursedWonders && Common.Random.Next(PlagueChance) == 0)
+			if (Has(Choices.CursedWonders) && Common.Random.Next(PlagueChance) == 0)
 				OlvirPlagueTurn = (uint)(_gameTurn + PlagueOnsetTurns);
 		}
 
@@ -7428,7 +7476,7 @@ namespace CivOne
 			byte ownerNum = (byte)PlayerNumber(owner);
 			foreach (var (from, to, req) in chain)
 			{
-				if (!owner.HasAdvance(req)) continue;
+				if (!owner.HasAdvance(req) || !Allows(PeekUnit(to)!, owner.Civilization)) continue;
 				// Skip a loaded hull rather than spend the turn's one free upgrade on a refit
 				// UpgradeUnit will refuse — see WouldStrandCargo.
 				IUnit target = _units.FirstOrDefault(u => u.Owner == ownerNum && u.Type == from

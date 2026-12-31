@@ -202,7 +202,29 @@ namespace CivOne
 			return sb.ToString().TrimStart(['0', ',']);
 		}
 
-		public static ushort YearToTurn(int year)
+		// The turns until 2100. A wider map has longer ways, so it gets more of them in proportion to
+		// its width; nothing but the dates and the endings that hang on them goes by this number.
+		internal const int NormalLength = 650;
+		internal static int LengthFor(int mapWidth) => NormalLength * Math.Max(80, mapWidth) / 80;
+		private static int Length => Game.Started ? Game.Instance.Length : NormalLength;
+
+		// The first turn of that year or later.
+		public static ushort YearToTurn(int year) => (ushort)((NormalYearToTurn(year) * Length + NormalLength - 1) / NormalLength);
+
+		public static int TurnToYear(ushort turn) => TurnToYear(turn, Length);
+
+		internal static int TurnToYear(ushort turn, int length)
+		{
+			int along = turn * NormalLength;
+			int year = NormalYear((ushort)(along / length)), next = NormalYear((ushort)(along / length + 1));
+			year += (next - year) * (along % length) / length;
+			return year == 0 ? 1 : year;   // there is no year zero
+		}
+
+		// Three turns can share a year on a wide map, so a span of turns is only a span of years on the normal one.
+		internal static string TurnsOrYears => Length == NormalLength ? "years" : "turns";
+
+		private static int NormalYearToTurn(int year)
 		{
 			if (year < -4000) return 0;
 			if (year < 1000) return (ushort)Math.Floor(((double)year + 4000) / 20);
@@ -212,7 +234,8 @@ namespace CivOne
 			return (ushort)(year - 1450);
 		}
 		
-		public static int TurnToYear(ushort turn)
+		// The year of this turn on a map of normal width: what the rules go by that must not slow down.
+		internal static int NormalYear(ushort turn)
 		{
 			if (turn < 200) return -(200 - turn) * 20;
 			else if (turn == 200) return 1;
@@ -223,9 +246,11 @@ namespace CivOne
 			return (turn - 400) + 1850;
 		}
 		
-		public static string YearString(ushort turn, bool zeroAd = false)
+		public static string YearString(ushort turn, bool zeroAd = false) => YearString(turn, Length, zeroAd);
+
+		internal static string YearString(ushort turn, int length, bool zeroAd = false)
 		{
-			int year = TurnToYear(turn);
+			int year = TurnToYear(turn, length);
 			if (zeroAd && year == 1) year = 0;
 			// BCE and CE, the pair. Save names, report headers and the Hall of Fame all take
 			// their dates from here; Hall of Fame entries and saves written before the change

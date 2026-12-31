@@ -31,7 +31,8 @@ namespace CivOne.Tiles
 		// Derived from position, never stored: Map.ChangeTileType and both loaders
 		// rebuild tiles from coordinates alone, so anything remembered here would be
 		// lost on the next load and the seam would move.
-		public bool Gold { get; }
+		public bool Gold => _gold && !BonusesOf1991;
+		private readonly bool _gold;
 		public override sbyte IrrigationFoodBonus => -2;
 		public override byte IrrigationCost => 5;
 		public override sbyte MiningShieldBonus => -1;
@@ -43,7 +44,7 @@ namespace CivOne.Tiles
 			Special = AlternateSpecial();
 			// x < 0 is the parameterless prototype used for scoring, which has no place
 			// on the map and must not touch the Map singleton.
-			Gold = x >= 0 && Map.TileIsSpecial(x, y);
+			_gold = x >= 0 && Map.TileIsSpecial(x, y);
 			Name = "River";
 		}
 		public River() : this(-1, -1)

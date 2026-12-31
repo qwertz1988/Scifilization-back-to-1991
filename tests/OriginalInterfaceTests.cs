@@ -227,11 +227,9 @@ namespace CivOne.Tests
 			{
 				typeof(NewGame).GetMethod(method, Any)!.Invoke(screen, new object[] { screen, new CivOne.Events.MenuItemEventArgs<int>(value) });
 			}
+			Settings.Instance.Choices = Choices.Default;   // all nations
 			Choose("SetDifficulty", 0);
-			Write("competition");
-			Assert.Contains("15 ", Texts());
-			Choose("SetCompetition", 0);
-			Choose("SetOption", 5);   // Continue
+			typeof(NewGame).GetMethod("SetCompetition", Any)!.Invoke(screen, new object[] { 15 });
 			Write("tribes");
 			foreach (string tribe in new[] { "American", "French", "German", "Incan", "Frank", "Haida" }) Assert.Contains(tribe, Texts());
 			CivOne.Screens.Menu menu = Common.Screens.OfType<CivOne.Screens.Menu>().Last();

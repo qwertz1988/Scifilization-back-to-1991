@@ -115,7 +115,7 @@ namespace CivOne.Tests
 			Assert.True(at > 0, "the spaceship availability gate has moved");
 			string gate = p.Substring(at, 2200);
 
-			bool fuelGatesConstruction = gate.Contains("HasExoticFuel");
+			bool fuelGatesConstruction = gate.Contains("ShipsHaveFuel");
 
 			Assert.True(fuelGatesConstruction,
 				"exotic fuel no longer gates spaceship construction — the SETI and Tau Ceti " +

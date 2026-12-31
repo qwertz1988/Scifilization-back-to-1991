@@ -240,7 +240,7 @@ namespace CivOne
 					if (Map.ContinentTiles(tile.ContinentId).Count(t => Map.TileIsType(t, Terrain.Plains, Terrain.Grassland1, Terrain.Grassland2, Terrain.River)) < (baseContinentFloor - (GameTurn / 16))) continue; // Check buildable tiles on continent
 					
 					// After 0 AD, don't spawn a Civilization on a continent that already contains cities.
-					if (Common.TurnToYear(GameTurn) >= 0 && Map.ContinentTiles(tile.ContinentId).Any(t => t.City is not null)) continue;
+					if (Common.NormalYear(GameTurn) >= 0 && Map.ContinentTiles(tile.ContinentId).Any(t => t.City is not null)) continue;
 					
 					Log(loopCounter.ToString());
 				}
@@ -485,9 +485,12 @@ namespace CivOne
 			//      units/techs to players who drew weaker positions (ApplyBonus).
 			_difficulty = difficulty;
 			_competition = competition;
+			Length = Common.LengthFor(Map.WIDTH);
 			Aliens = Settings.Aliens;
 			NewAdvances = Settings.NewAdvances;
 			Victories = Settings.Victories;
+			Choices = Settings.Choices & ~Choices.WarUntilTreaty;   // the screen of a new game adds it (NewGame)
+			if ((Choices & Choices.NewTerrains) == 0) Map.FellWoodedHills();
 			Log("Game instance created (difficulty: {0}, competition: {1})", _difficulty, _competition);
 
 			InstantAdvice = (Settings.InstantAdvice == GameOption.On || (Settings.InstantAdvice == GameOption.Default && difficulty == 0));
@@ -530,7 +533,7 @@ namespace CivOne
 				var seated = new System.Collections.Generic.HashSet<int>(
 					_players.Where(p => p is not null).Select(p => p.Civilization.Id));
 				ICivilization[] free = Common.Civilizations
-					.Where(civ => Civilizations.BaseCivilization.IsNation(civ.Id) && !seated.Contains(civ.Id)).ToArray();
+					.Where(civ => MayJoin(civ) && !seated.Contains(civ.Id)).ToArray();
 				ICivilization[] civs = i == 0
 					? Common.Civilizations.Where(civ => civ is Civilizations.Barbarian).ToArray()
 					: free.Where(civ => (i > 7 || civ.PreferredPlayerNumber == i) && !EarthMapExcludes(civ)).ToArray();

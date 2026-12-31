@@ -80,6 +80,7 @@ namespace CivOne.Tests
 		// Pins the retirement at the source. Both tests above observe behaviour through one
 		// field, and a future rewrite could plausibly satisfy them while quietly restoring an
 		// ending — so demand that the victory machinery is not reachable from this block.
+		// Only a game without the visitors has a race to win (SpaceRaceOf1991Tests).
 		[Fact]
 		public void TheArrivalBlockAwardsNoSpaceRaceVictory()
 		{
@@ -89,7 +90,11 @@ namespace CivOne.Tests
 			Assert.NotNull(dir);
 			string src = System.IO.File.ReadAllText(System.IO.Path.Combine(dir!.FullName, "src", "Game.cs"));
 
-			Assert.DoesNotContain("Space Race", src);
+			int from = src.IndexOf("private void LandSpaceships()"), to = src.IndexOf("private bool CheckDiaspora()");
+			Assert.True(from > 0 && to > from, "the arrival block has moved");
+			Assert.DoesNotContain("EndGame", src.Substring(from, to - from));
+			Assert.DoesNotContain("RivalVictory", src.Substring(from, to - from));
+			Assert.Contains("if (!SpaceRaceOf1991 ||", src);
 		}
 	}
 }

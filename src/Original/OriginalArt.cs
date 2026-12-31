@@ -98,12 +98,17 @@ namespace CivOne.Original
 
 		// At the start: a copy of the game lying beside the program is used without a question.
 		// True when there is none and the player was never asked.
+		// A copy beside the program, which the first start offers.
+		internal static string? Beside { get; private set; }
+
 		public static bool MustAsk(string programFolder)
 		{
 			Settings settings = Settings.Instance;
 			bool lost = settings.OriginalFolder.Length > 0 && !Directory.Exists(settings.OriginalFolder);
 			if (settings.OriginalAsked && !lost) return false;
-			if (Locate(programFolder, 2) is string found) settings.OriginalFolder = found;
+			string? found = Locate(programFolder, 2);
+			if (lost && found is not null) settings.OriginalFolder = found;
+			Beside = lost ? null : found;
 			return !settings.OriginalAsked;
 		}
 

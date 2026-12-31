@@ -170,6 +170,8 @@ namespace CivOne
 				case Leader.Genghis:       return new Genghis();
 				case Leader.Peter:         return new Peter();
 				case Leader.Deng:          return new Deng();
+				case Leader.Stalin:        return new Stalin();
+				case Leader.Mao:           return new Mao();
 				case Leader.OlvirCouncil:  return new OlvirCouncil();
 				case Leader.Tokugawa:      return new Tokugawa();
 				case Leader.Cyrus:         return new Cyrus();

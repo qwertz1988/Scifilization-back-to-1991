@@ -27,6 +27,8 @@ namespace CivOne.Persistence
 		public string Name { get; set; } = null!;
 		public int Turn { get; set; }
 		public int Difficulty { get; set; }
+		// The turns until 2100. Absent in saves from before wide maps had more of them.
+		public int? Length { get; set; }
 	}
 
 	public class CosGame
@@ -57,6 +59,7 @@ namespace CivOne.Persistence
 		// Absent in saves from before the choice existed, which had both.
 		public bool? Aliens { get; set; }
 		public bool? NewAdvances { get; set; }
+		public int? Choices { get; set; }     // the flags of Enums.Choices
 		public int? Victories { get; set; }   // the flags of Enums.Victories
 		// Times earned, seven levels, seven styles, three gardens. Absent before there was a palace.
 		public int[]? Palace { get; set; }

@@ -229,6 +229,9 @@ namespace CivOne.Tiles
 		// (Game.ResourceAt). It must stay a pure function of (x,y), like Special itself, which
 		// is recomputed from the coordinates on every load and every terrain change.
 		internal static bool SecondSeam(int x, int y) => ((x / 4) + (y / 4)) % 2 != 0;
+		// Without the resources the desert has its oases back, the mountains their gold, and the
+		// rivers none (Choices.Resources).
+		protected static bool BonusesOf1991 => !CivOne.Game.Has(Choices.Resources);
 		public City City => (Game?.GetCity(X, Y))!;
 		public IUnit[] Units => (Game?.GetUnits(X, Y))!;
 

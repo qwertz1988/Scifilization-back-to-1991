@@ -210,9 +210,8 @@ namespace CivOne.Tests
 			(City c, Player _) = ALostLibrary(human: true);
 			c.NewTurn();
 
-			Settings.Instance.ProductionChangePenalty = true;
-			try { c.SetProduction(new CivOne.Units.Militia()); }
-			finally { Settings.Instance.ProductionChangePenalty = false; }
+			Game.Instance.Choices |= CivOne.Enums.Choices.ProductionPenalty;
+			c.SetProduction(new CivOne.Units.Militia());
 
 			Assert.Equal(0, c.Shields);
 		}

@@ -163,7 +163,6 @@ namespace CivOne.Screens
 				this.FillRectangle(mx, my, 122, 57, CassetteTheme.BORDER)
 					.FillRectangle(mx + 1, my + 1, 120, 55, CassetteTheme.BG1);
 				if (_original) {
-					// Room for all seven lines.
 					this.FillRectangle(mx, my, 122, 62, CassetteTheme.BG1);
 					OriginalTheme.ToGreyPanel(Bitmap, mx, my, 122, 62);
 					this.DrawRectangle(mx, my, 122, 62, OriginalPalette.Slot(5))
@@ -206,7 +205,7 @@ namespace CivOne.Screens
 				FontId = 0,
 				OnGreyPanel = _original
 			};
-			menu.Items.Add("Start a New Game").OnSelect(StartNewGame);
+			menu.Items.Add(HasLast ? "New Game (as last)" : "New Game").OnSelect(StartNewGame);
 			menu.Items.Add("Load a Saved Game").OnSelect(LoadSavedGame);
 			menu.Items.Add("EARTH").OnSelect(Earth);
 			menu.Items.Add("EARTH (EPIC)").OnSelect(EarthEpic);
@@ -240,11 +239,26 @@ namespace CivOne.Screens
 			Common.AddScreen(new CivOne.Screens.Reports.HallOfFameScreen());
 		}
 
+		private static bool HasLast => Settings.Difficulty >= 0
+			&& (Settings.World is "earth" or "epic" || Screens.CustomizeWorld.Answers(Settings.World) is not null);
+
 		private void StartNewGame(object sender, EventArgs args)
 		{
-			Log("Main Menu: Start a New Game");
-			Map.Generate();
-			StartIntro();
+			Log("Main Menu: New Game");
+			// Nothing to repeat before the first game.
+			if (!HasLast) { CustomizeWorld(sender, args); return; }
+			if (Settings.World == "earth") Map.LoadMap();
+			else if (Settings.World != "epic") Screens.CustomizeWorld.Generate(Screens.CustomizeWorld.Answers(Settings.World)!);
+			else if (!LoadEpic()) return;
+			StartIntro(new NewGame(likeTheLast: true));
+		}
+
+		// The title with its menu, for whoever comes back to it.
+		internal static Credits AtMenu()
+		{
+			var credits = new Credits();
+			credits.ToMenu();
+			return credits;
 		}
 		
 		private void LoadSavedGame(object sender, EventArgs args)
@@ -264,16 +278,25 @@ namespace CivOne.Screens
 			Common.AddScreen(_overlay);
 		}
 		
+		// The Earth is a fixed map: only the questions about the game are asked.
 		private void Earth(object sender, EventArgs args)
 		{
 			Log("Main Menu: EARTH");
 			Map.LoadMap();
+			Settings.World = "earth";
 			StartIntro();
 		}
 
 		private void EarthEpic(object sender, EventArgs args)
 		{
 			Log("Main Menu: EARTH (EPIC)");
+			if (!LoadEpic()) return;
+			Settings.World = "epic";
+			AskForStory();
+		}
+
+		private bool LoadEpic()
+		{
 			if (!System.IO.File.Exists(Map.EarthEpicPath))
 			{
 				GameTask.Enqueue(Message.General(
@@ -283,7 +306,7 @@ namespace CivOne.Screens
 					"with an equirectangular elevation",
 					"image to create earth_epic.bin",
 					"in the CivOne data directory."));
-				return;
+				return false;
 			}
 			if (!Map.Instance.LoadEarthEpic())
 			{
@@ -294,19 +317,21 @@ namespace CivOne.Screens
 					"corrupted or in an unknown",
 					"format. Rebuild it with the",
 					"design/build_earth_map.py script."));
-				return;
+				return false;
 			}
-			AskForStory();
+			return true;
 		}
 
 		// Epic Earth offers the Auriga's story, which otherwise only Customize World plays
 		// (the user, Nov 2026). In the main menu's own box, so the screen behind is unchanged.
-		private void AskForStory()
+		private void AskForStory() => Ask("Watch the story?", ("Yes", () => StartIntro(new AurigaIntroScreen())), ("No", StartIntro));
+
+		private void Ask(string question, params (string Text, Action Chosen)[] answers)
 		{
 			CloseMenus();
-			Menu menu = new Menu("StoryMenu", Palette)
+			Menu menu = new Menu("QuestionMenu", Palette)
 			{
-				Title = "Watch the story?",
+				Title = question,
 				X = ((Width - 120) / 2) + 3,
 				Y = Height - MenuBox + 4,
 				MenuWidth = 116,
@@ -317,8 +342,7 @@ namespace CivOne.Screens
 				FontId = 0,
 				OnGreyPanel = _original
 			};
-			menu.Items.Add("Yes").OnSelect((s, a) => StartIntro(new AurigaIntroScreen()));
-			menu.Items.Add("No").OnSelect((s, a) => StartIntro());
+			foreach ((string text, Action chosen) in answers) menu.Items.Add(text).OnSelect((s, a) => chosen());
 			AddMenu(menu);
 		}
 
@@ -328,7 +352,7 @@ namespace CivOne.Screens
 			Destroy();
 			Common.AddScreen(new CustomizeWorld());
 		}
-		
+
 		public override bool KeyDown(KeyboardEventArgs args)
 		{
 			if (_allowEnterSetup && args.Shift && args.Key == Key.F1)
@@ -386,6 +410,15 @@ namespace CivOne.Screens
 			return pic;
 		}
 
+		private void ToMenu()
+		{
+			_introLeft    = -320;
+			_logoSwipe    = 320;
+			_cycleCounter = 98;
+			_noiseCounter = 0;
+			_introSkipped = true;
+		}
+
 		private void Resize(object sender, ResizeEventArgs args)
 		{
 			_done = false;
@@ -410,14 +443,7 @@ namespace CivOne.Screens
 				_pictures[i] = new Picture(320, 200);
 			Picture? splash = Splash.MakePicture(320, 200);
 			_pictures[2] = splash ?? BuildProceduralTitle();
-			if (splash is null)
-			{
-				_introLeft    = -320;
-				_logoSwipe    = 320;
-				_cycleCounter = 98;
-				_noiseCounter = 0;
-				_introSkipped = true;
-			}
+			if (splash is null) ToMenu();
 			// The stars, the credits and the logo of 1991. Scifilization's own picture has been
 			// shown before, by Splash.
 			OriginalPicture?[] intro = { OriginalArt.Picture(OriginalFiles.Stars), OriginalArt.Picture(OriginalFiles.MoreStars), OriginalTitle.Scifilization(OriginalArt.Picture(OriginalFiles.Logo)) };

@@ -559,6 +559,7 @@ namespace CivOne.Units
 							capturedCity.Size--;
 						}
 
+						if (capital) Game.Instance.LoseSpaceship(previousOwner);
 						if (capital) Game.Instance.CivilWar(previousOwner, capturedCity);
 						previousOwner.IsDestroyed();
 						Log($"[changeOwner] done; {capturedCity.Name} now P{capturedCity.Owner} size={capturedCity.Size}");
@@ -1296,7 +1297,7 @@ namespace CivOne.Units
 			DecisionLogger.LogSalvage("visitor-wreck", Player, loser, 0, null);
 			if (Human == Owner)
 				GameTask.Enqueue(Message.General($"We have broken open a {loser.Name}.",
-					$"Give our engineers {ReverseEngineerTurns} years", "and they will have its drive."));
+					$"Give our engineers {ReverseEngineerTurns} {Common.TurnsOrYears}", "and they will have its drive."));
 		}
 
 		// Called on a won attack, BEFORE the defender is destroyed. True = taken instead.

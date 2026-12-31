@@ -50,11 +50,14 @@ namespace CivOne.Screens
 
 		// The list prints the year in a column of its own, so a save's name without it. Saves
 		// made before Nov 2026 carry it in the name ("Prince ..., Franks / 1695 CE").
-		internal static string SaveLabel(string? name, ushort turn)
+		internal static string SaveLabel(string? name, ushort turn, int? length = null)
 		{
-			string suffix = $" / {Common.YearString(turn)}";
+			string suffix = $" / {Year(turn, length)}";
 			return name is not null && name.EndsWith(suffix) ? name.Substring(0, name.Length - suffix.Length) : name ?? "(unknown)";
 		}
+
+		// By the calendar of the save, not of the game that is running.
+		internal static string Year(int turn, int? length) => Common.YearString((ushort)turn, length ?? Common.NormalLength);
 
 		private SlotInfo[] _slots;
 
@@ -77,8 +80,8 @@ namespace CivOne.Screens
 						if (meta is not null)
 						{
 							slots[i].Exists = true;
-							slots[i].Label  = SaveLabel(meta.Name, (ushort)meta.Turn);
-							slots[i].Year   = Common.YearString((ushort)meta.Turn);
+							slots[i].Label  = SaveLabel(meta.Name, (ushort)meta.Turn, meta.Length);
+							slots[i].Year   = Year(meta.Turn, meta.Length);
 						}
 					}
 					// The reason, not just the fact. A blanket catch here made every save in
@@ -108,8 +111,8 @@ namespace CivOne.Screens
 					if (meta is not null)
 					{
 						slots[MANUAL_SLOTS].Exists = true;
-						slots[MANUAL_SLOTS].Label  = $"AUTO: {(meta.Name is null ? "autosave" : SaveLabel(meta.Name, (ushort)meta.Turn))}";
-						slots[MANUAL_SLOTS].Year   = Common.YearString((ushort)meta.Turn);
+						slots[MANUAL_SLOTS].Label  = $"AUTO: {(meta.Name is null ? "autosave" : SaveLabel(meta.Name, (ushort)meta.Turn, meta.Length))}";
+						slots[MANUAL_SLOTS].Year   = Year(meta.Turn, meta.Length);
 					}
 				}
 				catch (Exception ex)

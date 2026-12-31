@@ -22,6 +22,10 @@ namespace CivOne.Tests
 	public class WarFootingTests
 	{
 		// Difficulty 2 game, so a human pays diffFactor 5 and an AI pays 3.
+		// Whoever of the rivals is aggressive: which nations play changes with the list of nations.
+		private static Player AnAggressor() => Game.Instance.Players.First(p => p != Game.Instance.HumanPlayer && Game.Instance.PlayerNumber(p) != 0
+			&& p.Civilization.Leader.Aggression == AggressionLevel.Aggressive);
+
 		private static Player FreshHuman()
 		{
 			Sim.NewGame(width: 80, height: 50, difficulty: 2);
@@ -69,8 +73,8 @@ namespace CivOne.Tests
 		{
 			FreshHuman();
 			Settings.Instance.Autopilot = true;
-			Player franks = Game.Instance.Players.First(p => p.TribeNamePlural == "Franks");
-			Player rival = Game.Instance.Players.First(p => p.TribeNamePlural == "Babylonians");
+			Player franks = AnAggressor();
+			Player rival = Game.Instance.Players.First(p => p != franks && p != Game.Instance.HumanPlayer && Game.Instance.PlayerNumber(p) != 0);
 			Assert.Equal(AggressionLevel.Aggressive, franks.Civilization.Leader.Aggression);
 
 			City home = Game.Instance.AddCity(franks, 0, 40, 25)!;
@@ -95,8 +99,8 @@ namespace CivOne.Tests
 		{
 			FreshHuman();
 			Settings.Instance.Autopilot = true;
-			Player franks = Game.Instance.Players.First(p => p.TribeNamePlural == "Franks");
-			Player rival = Game.Instance.Players.First(p => p.TribeNamePlural == "Babylonians");
+			Player franks = AnAggressor();
+			Player rival = Game.Instance.Players.First(p => p != franks && p != Game.Instance.HumanPlayer && Game.Instance.PlayerNumber(p) != 0);
 
 			City home = Game.Instance.AddCity(franks, 0, 40, 25)!;
 			Game.Instance.AddCity(rival, 0, 48, 25);

@@ -201,6 +201,8 @@ namespace CivOne.Original
 			}
 		}
 
+		public static Bytemap? Oasis() => SpecialOf(Terrain.Desert);
+
 		private static Bytemap? SpecialOf(Terrain row) => Known(row) ? Unit257((int)row * 16, 112, SheetBackground) : null;
 
 		public static Bytemap? Irrigation() => Unit257(64, 32);

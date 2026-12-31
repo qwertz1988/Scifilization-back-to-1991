@@ -272,7 +272,7 @@ namespace CivOne.Tests
 			Assert.True(at > 0, "the spaceship availability block has moved or been rewritten");
 			string block = src.Substring(at, 1400);
 
-			Assert.Contains("HasExoticFuel", block);
+			Assert.Contains("ShipsHaveFuel", block);
 		}
 
 		// Through ProductionAvailable itself, not just the source text: a civ without the

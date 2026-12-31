@@ -89,7 +89,7 @@ namespace CivOne.Tests
 				string name = Regex.Match(block, @"^\w+").Value;
 				int next = block.IndexOf("wonder is Wonders.");
 				string body = next < 0 ? block : block.Substring(0, next);
-				if (body.Contains("Settings.Instance.CursedWonders")) rolled.Add(name);
+				if (body.Contains("Has(Choices.CursedWonders)")) rolled.Add(name);
 			}
 			Assert.NotEmpty(rolled);
 

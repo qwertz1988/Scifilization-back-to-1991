@@ -210,7 +210,7 @@ namespace CivOne.Units
 					TribalHut(HutResult.FriendlyTribe);
 					break;
 				case 1:
-					if (Game.Instance.GameTurn == 0 || Common.TurnToYear(Game.Instance.GameTurn) >= 1000)
+					if (Game.Instance.GameTurn == 0 || Common.NormalYear(Game.Instance.GameTurn) >= 1000)
 					{
 						TribalHut(HutResult.MetalDeposits);
 						break;

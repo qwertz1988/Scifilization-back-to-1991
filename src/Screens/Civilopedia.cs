@@ -31,6 +31,8 @@ namespace CivOne.Screens
 		// The Interstellar Probe is retired (Starlab took its slot). Its class stays so a save
 		// with a probe en route still reports, but it is out of the book (the user, Nov 2026).
 		private static bool Listed(object article) => article is not InterstellarProbe;
+		// Nor what the running game leaves out (Game.Choices.cs).
+		private static bool InThisGame(ICivilopedia article) => article is IAdvance advance ? Game.Allows(advance) : article is not IProduction production || Game.Allows(production);
 		internal static ICivilopedia[] Wonders = Reflect.GetCivilopediaWonders().Where(Listed).OrderBy(x => x.Name).ToArray();
 		internal static ICivilopedia[] Units = Reflect.GetCivilopediaUnits().OrderBy(x => x.Name).ToArray();
 		// Lakes has no ITile of its own (lakes are freshwater ocean tiles), but it
@@ -523,7 +525,7 @@ namespace CivOne.Screens
 		public Civilopedia(ICivilopedia[] pages) : base(MouseCursor.Pointer)
 		{
 			using Palette pal = BuildPalette(); Palette = pal;
-			_pages = pages;
+			_pages = pages.Where(InThisGame).ToArray();
 		}
 
 		public Civilopedia(ICivilopedia page, bool discovered = false, bool icon = true, string how = "Discovered") : base(MouseCursor.Pointer)

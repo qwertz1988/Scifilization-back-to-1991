@@ -7,6 +7,29 @@ Changes of this fork (branch `original-graphics`) against
 
 ### Added
 
+- "New Game (as last)" in the main menu starts another game with the same kind of world, or the same
+  Earth, and the same difficulty and answers, and only asks for the tribe and the name. "Customize
+  World" asks everything, and the very first new game begins there too. The Earth maps are fixed, so
+  they ask everything but the world. Escape in "Customize World" leads back to the menu instead of an
+  empty screen.
+- Wider maps have more turns until 2100, because the ways are longer: 975 on a large map, 1300 on a
+  huge one and 2600 on an epic one, with fewer years to a turn. Normal and smaller maps keep their 650.
+  Research, building and growth take as many turns as before, and older saves keep their calendar.
+- A new game asks its questions one page after the other, each with a picture and a help text: the
+  style, the nations and their number, units and technologies, land, story, rules, ways to win and the
+  palace. The style, "Scifilization by Werneburg" or "Scifilization 1991", is only the look and changes
+  at once; it has no say in the other answers. They start from those of the last new game. The last
+  page sums them up and leads back to each, and every game saves its own.
+- New choices: only the 14 nations of 1991, only the units, buildings and wonders of 1991 (before, only
+  the technologies could be left out), and with or without the resources, the wooded hills, the new
+  improvements, war until a treaty, and civil war. Without the resources the oases and the gold in the
+  mountains are back.
+- "Graphics of 1991" in the in-game options changes the look in the middle of a game. The first start
+  asks which graphics to use; afterwards the game starts the way it was left.
+- Without the aliens the race to space is that of 1991: the Apollo Program and the spaceship parts are
+  enough, the voyage takes 6 to 45 years, the first ship to land wins, and a ship is lost when its
+  capital falls. The computer players race too.
+- Stalin and Mao lead their nations again in the graphics of 1991.
 - Emissaries as in 1991: when units of two civilizations stand side by side, the rival asks for an
   audience, which you may refuse. The leaders receive in the layout of 1991.
 - Diplomacy: exchange embassies, buy or sell an advance, give gold, have them join your war, withdraw
@@ -19,7 +42,7 @@ Changes of this fork (branch `original-graphics`) against
   computer players mostly sign at once), an empire with four or more other cities splits in a civil
   war when its capital falls, a barbarian leader caught alone pays 100 gold, and the SDI Defense
   (Superconductor) shoots down nuclear weapons over one city and the squares beside it.
-- "Ways to win" in the options of a new game: the colony in space, the Dome, the world economy, culture
+- "Ways to win" for a new game: the colony in space, the Dome, the world economy, culture
   and the score in 2100 can each be left out. Conquest always counts. The choice is saved with the game.
 - The Germans, French, Americans and Inca are back beside the nations that had replaced them. Up to
   14 rivals on every map size, each with a nation and a colour of its own.
@@ -37,7 +60,7 @@ Changes of this fork (branch `original-graphics`) against
   shows both units with every bonus, the strengths, the chance, and the two numbers that were
   rolled. Any key closes it, then the explosion plays.
 - The palace of 1991, with the original pictures: as the score grows, the player adds sections in
-  three styles and gardens. "Palace" in the in-game options turns it off; the World menu shows it.
+  three styles and gardens. A new game asks whether you want it; the World menu shows it.
   A tiny one stands in the side bar.
 - The music and sounds of 1991: the title, the story, each nation's tunes for its leader, its
   discoveries, wonders, conquests and the palace, riots, celebrations, the endings, new
@@ -103,12 +126,12 @@ Changes of this fork (branch `original-graphics`) against
   rest aboard at the end of a turn. In port, put them on sentry to take them along.
   Computer players at war use one for nuclear missiles that cannot reach the enemy from
   their port.
-- Four choices when creating a game: graphics (original 1991 or Scifilization), aliens,
-  the technologies added since 1991, and cursed wonders. Aliens and technologies are saved
-  with the game; older saves keep both.
 
 ### Changed
 
+- Computer players no longer aim for a victory that the game leaves out.
+- Cursed wonders, the palace and the loss of shields when production changes belong to each game and
+  have left the in-game options. Older saves keep what was set.
 - With the 1991 graphics on, the last screens that still had Scifilization's look have the
   original's: the spaceship is shown part by part in its dock, reports have their coloured pages,
   messages from space appear among the stars, transport tubes are glass pipes, and the game starts
@@ -121,7 +144,7 @@ Changes of this fork (branch `original-graphics`) against
   from `CivOne\saves` to `MyScifilization\saves` to go on with them.
 
 - Changing what a city builds keeps its shields, as in Civ 1. The old rule is
-  back when "Change Penalty" is switched on in the in-game options.
+  back when a new game is started with "Changes lose shields".
 
 ### Fixed
 

@@ -82,6 +82,7 @@ namespace CivOne.Units
 
 		public bool BuildSeaTube()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Map[X, Y].IsOcean) return false;
 			if (Map[X, Y].TransportTube) return false;
 			if (Map[X, Y].City is not null) return false;
@@ -92,6 +93,7 @@ namespace CivOne.Units
 
 		public bool BuildSeaAquafarm()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Player.HasAdvance<BioplexEngineering>()) return false;
 			if (!Map[X, Y].IsOcean) return false;
 			if (Game.OlvirImprovements.ContainsKey((X, Y))) return false;
@@ -102,6 +104,7 @@ namespace CivOne.Units
 
 		public bool ReclaimLand()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Player.HasAdvance<Hydroengineering>()) return false;
 			if (!Map[X, Y].IsOcean) return false;
 			if (!Map[X, Y].GetBorderTiles().Any(t => !t.IsOcean)) return false;
@@ -200,11 +203,12 @@ namespace CivOne.Units
 				if (tile.IsOcean && tile.City is null)
 				{
 					yield return MenuFoundCity();
-					if (!tile.TransportTube)
+					bool reshape = Game.Has(Choices.NewImprovements);
+					if (reshape && !tile.TransportTube)
 						yield return MenuBuildTube();
-					if (Player.HasAdvance<BioplexEngineering>() && !Game.OlvirImprovements.ContainsKey((tile.X, tile.Y)))
+					if (reshape && Player.HasAdvance<BioplexEngineering>() && !Game.OlvirImprovements.ContainsKey((tile.X, tile.Y)))
 						yield return MenuBuildAquafarm();
-					if (Player.HasAdvance<Hydroengineering>() && tile.GetBorderTiles().Any(t => !t.IsOcean))
+					if (reshape && Player.HasAdvance<Hydroengineering>() && tile.GetBorderTiles().Any(t => !t.IsOcean))
 						yield return MenuReclaimLand();
 				}
 

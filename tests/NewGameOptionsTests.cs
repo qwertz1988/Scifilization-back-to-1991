@@ -6,13 +6,10 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using CivOne.Advances;
 using CivOne.Buildings;
 using CivOne.Enums;
-using CivOne.Original;
 using CivOne.Screens;
-using CivOne.UserInterface;
 
 namespace CivOne.Tests
 {
@@ -135,72 +132,6 @@ namespace CivOne.Tests
 			Assert.Equal(60, g.GameTurn);
 			Assert.True(g.Players.Sum(p => p.Advances.Length) > before, "nobody learned anything");
 			Assert.DoesNotContain(g.Players.SelectMany(p => p.Advances), a => a is Globalism or BasePostContactAdvance);
-		}
-
-		// The screen itself: difficulty, competition, then the options until Continue.
-		[OriginalFilesFact]
-		public void TheOptionsMenuSwitches()
-		{
-			Settings.Instance.OriginalFolder = OriginalFilesFactAttribute.Folder;
-			Sim.ResetState();
-			Map.Instance.Generate(width: 80, height: 50);
-			var screen = new NewGame();
-			const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-			FieldInfo menus = typeof(BaseScreen).GetField("_menus", Any)!;
-			uint tick = 0;
-			Menu Next()
-			{
-				typeof(NewGame).GetMethod("HasUpdate", Any)!.Invoke(screen, new object[] { tick++ });
-				return ((System.Collections.Generic.List<IMenu>)menus.GetValue(screen)!).OfType<Menu>().Single();
-			}
-			void Choose(int item) => typeof(MenuItem<int>).GetMethod("Select", Any)!.Invoke(Next().Items[item], null);
-
-			Choose(0);
-			Choose(0);
-			Assert.Equal("Options...", Next().Title);
-			Assert.True(OriginalTheme.Active);
-			Render(screen, Next(), "options_1991");
-			Choose(0);
-			Assert.False(OriginalTheme.Active);
-			Choose(1);
-			Choose(2);
-			Settings.Instance.CursedWonders = false;
-			Choose(3);
-			Assert.Equal((false, false, false), (Settings.Instance.OriginalGraphics, Settings.Instance.Aliens, Settings.Instance.NewAdvances));
-			Assert.Equal(new[] { "Graphics: Scifilization", "Aliens: No", "New technologies: No", "Cursed wonders: Yes", "Ways to win: all", "Continue" }, Next().Items.Select(i => i.Text));
-			Render(screen, Next(), "options_his");
-			Choose(0);
-			Assert.True(OriginalTheme.Active);
-			Choose(3);
-			Assert.False(Settings.Instance.CursedWonders);
-			Choose(4);
-			Assert.Equal("Ways to win...", Next().Title);
-			Assert.Equal(new[] { "Conquest: Always", "Colony in space: Yes", "The Dome: Yes", "World economy: Yes", "Culture: Yes", "Score in 2100: Yes", "Back" }, Next().Items.Select(i => i.Text));
-			Assert.False(Next().Items[0].Enabled);
-			Choose(4);
-			Assert.Equal("Culture: No", Next().Items[4].Text);
-			Assert.Equal(Victories.All & ~Victories.Culture, Settings.Instance.Victories);
-			Render(screen, Next(), "victories_1991");
-			Choose(6);
-			Assert.Equal("Ways to win: 5 of 6", Next().Items[4].Text);
-			Choose(5);
-			Assert.Equal("Pick your tribe...", Next().Title);
-		}
-
-		private static void Render(NewGame screen, Menu menu, string name)
-		{
-			if (Environment.GetEnvironmentVariable("CIVONE_RENDER") is not string folder) return;
-			typeof(Menu).GetMethod("HasUpdate", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!.Invoke(menu, new object[] { 0u });
-			using var file = File.Create(Path.Combine(folder, name + ".ppm"));
-			int w = screen.Bitmap.Width, h = screen.Bitmap.Height;
-			file.Write(System.Text.Encoding.ASCII.GetBytes($"P6 {w} {h} 255\n"));
-			for (int y = 0; y < h; y++)
-			for (int x = 0; x < w; x++)
-			{
-				bool over = x < menu.Bitmap.Width && y < menu.Bitmap.Height && menu.Bitmap[x, y] != 0;
-				var c = over ? menu.Palette[menu.Bitmap[x, y]] : screen.Palette[screen.Bitmap[x, y]];
-				file.Write(new[] { c.R, c.G, c.B });
-			}
 		}
 	}
 }

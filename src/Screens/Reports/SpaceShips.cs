@@ -104,7 +104,7 @@ namespace CivOne.Screens.Reports
 			bool launched = Game.Instance.Progress(pid).SpaceshipLaunchTurn != 0;
 			bool canLaunch = cmp >= 2 && mod >= 3 && str >= strNeeded && !launched;
 			int successPct = Game.SpaceshipSuccessPct(cmp, mod);
-			bool hasFuel = Game.Instance.Progress(pid).HasExoticFuel;
+			bool hasFuel = Game.Instance.ShipsHaveFuel(pid);
 			float flightYrs = Game.SpaceshipFlightYears(str, cmp, mod, hasFuel);
 			int score = Game.SpaceshipScore(mod, cmp);
 
@@ -114,7 +114,7 @@ namespace CivOne.Screens.Reports
 				string[] lines =
 				{
 					"Structure:", $"{str} of {strNeeded}", "Components:", $"{cmp}", "Modules:", $"{mod}", "",
-					"Flight Time:", $"{flightYrs:F1} years", "Success:", $"{successPct}%", "Score:", $"+{score}", "",
+					"Flight Time:", $"{flightYrs:F1} {Common.TurnsOrYears}", "Success:", $"{successPct}%", "Score:", $"+{score}", "",
 					launched ? "LAUNCHED" : canLaunch ? "READY" : "IN DOCK",
 					launched ? Common.YearString((ushort)progress.SpaceshipLaunchTurn) : canLaunch && p == Human ? "Enter: launch" : "",
 					// The arrival is set back to 0 once the ship has got there.
@@ -181,7 +181,7 @@ namespace CivOne.Screens.Reports
 			// Telemetry lines bottom-right — anchored above the progress bar (barY = vy2-18)
 			int trx = vx2 - 4;
 			int bly = vy2 - 18 - 6 - 9 * 3;
-			this.DrawText($"TRAVEL ·· {flightYrs:F1} YRS", 0, CassetteTheme.PHOS_DIM, trx, bly, TextAlign.Right); bly += 9;
+			this.DrawText($"TRAVEL ·· {flightYrs:F1} {(Common.TurnsOrYears == "years" ? "YRS" : "TURNS")}", 0, CassetteTheme.PHOS_DIM, trx, bly, TextAlign.Right); bly += 9;
 			this.DrawText($"SUCCESS · {successPct}%",  0, successPct >= 90 ? CassetteTheme.OK : successPct >= 75 ? CassetteTheme.PHOS : CassetteTheme.ALERT, trx, bly, TextAlign.Right); bly += 9;
 			this.DrawText($"SCORE ··· +{score}",        0, CassetteTheme.PHOS_DIM, trx, bly, TextAlign.Right);
 
@@ -354,7 +354,7 @@ namespace CivOne.Screens.Reports
 						Game.Instance.Progress(pid).SpaceshipLaunchTurn = Game.Instance.GameTurn;
 						Game.Instance.Progress(pid).SpaceshipArrivalTurn = Game.Instance.GameTurn
 							+ (int)Math.Ceiling(Game.SpaceshipFlightYears(str, cmp, mod,
-								Game.Instance.Progress(pid).HasExoticFuel));
+								Game.Instance.ShipsHaveFuel(pid)));
 						Game.Instance.ClearSpaceShipProduction(pid);
 						Game.Instance.PerformAutoSave();
 						string eta = Common.YearString((ushort)Game.Instance.Progress(pid).SpaceshipArrivalTurn);

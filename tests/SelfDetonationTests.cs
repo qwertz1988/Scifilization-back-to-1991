@@ -94,7 +94,7 @@ namespace CivOne.Tests
 		public void ItStillWakesWhatADetonationWakes()
 		{
 			var (g, me, city) = AHomeland();
-			Settings.Instance.CursedWonders = true;
+			g.Choices |= Choices.CursedWonders;
 			Assert.Equal(0, g.GoziraState);
 
 			g.ApplyNuclearStrike(city.X, city.Y, me);

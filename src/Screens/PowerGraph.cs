@@ -54,10 +54,10 @@ namespace CivOne.Screens
 			for (int i = 0; i < 13; i++)
 			{
 				int xx = OX + 4 + (i * 25);
-				ushort turn = (ushort)(i * 50);
+				ushort turn = (ushort)(i * 50 * Game.Length / Common.NormalLength);
 				if (turn > Game.GameTurn) break;
 				this.DrawLine(xx, OY + 9, xx, OY + 192);
-				if (turn % 100 != 0) continue;
+				if (i % 2 != 0) continue;
 				this.DrawText(Common.YearString(turn).Replace(" ", ""), 1, 15, xx - 4, OY + 194);
 			}
 

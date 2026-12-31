@@ -43,6 +43,19 @@ namespace CivOne.Screens
 		protected virtual void StartMenu() => MainMenu();
 
 		// Asked once, at the first start without a copy of the 1991 game beside the program.
+		protected void AskForGraphics()
+		{
+			if (OriginalArt.Beside is not string beside) { AskForOriginal("Do you have Civilization of 1991?"); return; }
+			CreateMenu("Which graphics?",
+				MenuItem.Create("Civilization of 1991").OnSelect((s, a) => { UseOriginal(beside); Destroy(); }),
+				MenuItem.Create("Scifilization").OnSelect((s, a) =>
+				{
+					UseOriginal(beside);   // the folder is kept, for the switch in the options
+					Settings.OriginalGraphics = false;
+					Destroy();
+				}));
+		}
+
 		protected void AskForOriginal(string title) => CreateMenu(title,
 			MenuItem.Create("Yes, choose its folder").OnSelect((s, a) =>
 			{

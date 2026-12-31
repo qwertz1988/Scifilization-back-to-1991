@@ -489,6 +489,7 @@ namespace CivOne.Units
 
 		public bool BuildLowerTerrain()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Game.CurrentPlayer.HasAdvance<Geoplasticity>()) return false;
 			if (!(Map[X, Y] is Hills)) return false;
 			BuildingLowerTerrain = 5;
@@ -498,6 +499,7 @@ namespace CivOne.Units
 
 		public bool BuildRaiseTerrain()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Game.CurrentPlayer.HasAdvance<Geoplasticity>()) return false;
 			if (!(Map[X, Y] is Plains)) return false;
 			BuildingRaiseTerrain = 5;
@@ -507,9 +509,10 @@ namespace CivOne.Units
 
 		public bool BuildPlantForest()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Game.CurrentPlayer.HasAdvance<Bioformatting>()) return false;
 			ITile tile = Map[X, Y];
-			if (!(tile is Plains || tile is Grassland || tile is Desert || tile is Hills)) return false;
+			if (!(tile is Plains || tile is Grassland || tile is Desert || tile is Hills && Game.Has(Choices.NewTerrains))) return false;
 			BuildingPlantForest = 5;
 			MovesLeft = 0; PartMoves = 0;
 			return true;
@@ -517,6 +520,7 @@ namespace CivOne.Units
 
 		public bool BuildPlantJungle()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Game.CurrentPlayer.HasAdvance<Bioformatting>()) return false;
 			if (!(Map[X, Y] is Forest)) return false;
 			BuildingPlantJungle = 4;
@@ -526,6 +530,7 @@ namespace CivOne.Units
 
 		public bool BuildThawTundra()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Game.CurrentPlayer.HasAdvance<Bioformatting>()) return false;
 			if (!(Map[X, Y] is Tundra)) return false;
 			BuildingThawTundra = 5;
@@ -535,6 +540,7 @@ namespace CivOne.Units
 
 		public bool BuildAddRiver()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Game.CurrentPlayer.HasAdvance<Hydroengineering>()) return false;
 			ITile tile = Map[X, Y];
 			if (tile.IsOcean || tile is River) return false;
@@ -623,6 +629,7 @@ namespace CivOne.Units
 		// irrigation needs fresh water in the cross and interior highlands have none.
 		public bool BuildTerrace()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Game.CurrentPlayer.HasAdvance<Masonry>()) return false;
 			ITile tile = Map[X, Y];
 			if (tile.IsOcean || tile.City is not null) return false;
@@ -637,6 +644,7 @@ namespace CivOne.Units
 		// would also undermine the founding gate that keeps cities off it (AI.CentreCanFeed).
 		public bool BuildMoistureFarm()
 		{
+			if (!Game.Has(Choices.NewImprovements)) return false;
 			if (!Game.CurrentPlayer.HasAdvance<Refining>()) return false;
 			ITile tile = Map[X, Y];
 			if (tile.IsOcean || tile.City is not null) return false;
@@ -1156,9 +1164,10 @@ namespace CivOne.Units
 					yield return MenuBuildIrrigation();
 				if (!tile.Mine && ((tile is Desert) || (tile is Hills) || (tile is Mountains) || (tile is Jungle) || (tile is Grassland) || (tile is Plains) || (tile is Swamp)))
 					yield return MenuBuildMines();
-				if (tile is Hills && !tile.Terrace && Human.HasAdvance<Masonry>())
+				bool reshape = Game.Has(Choices.NewImprovements);
+				if (reshape && tile is Hills && !tile.Terrace && Human.HasAdvance<Masonry>())
 					yield return MenuBuildTerrace();
-				if (tile is Desert && !tile.MoistureFarm && Human.HasAdvance<Refining>())
+				if (reshape && tile is Desert && !tile.MoistureFarm && Human.HasAdvance<Refining>())
 					yield return MenuBuildMoistureFarm();
 				if (!tile.IsOcean && !tile.Fortress)
 					yield return MenuBuildFortress();
@@ -1173,17 +1182,17 @@ namespace CivOne.Units
 				// ground a city stands on is meaningless, and the same convention already
 				// governs irrigation and mines. It also removed the 'h' ambiguity between
 				// "Raise to Hills" and "Home City", which share a shortcut.
-				if (Human.HasAdvance<Geoplasticity>() && tile.City is null && tile is Hills)
+				if (reshape && Human.HasAdvance<Geoplasticity>() && tile.City is null && tile is Hills)
 					yield return MenuLowerTerrain();
-				if (Human.HasAdvance<Geoplasticity>() && tile.City is null && tile is Plains)
+				if (reshape && Human.HasAdvance<Geoplasticity>() && tile.City is null && tile is Plains)
 					yield return MenuRaiseTerrain();
-				if (Human.HasAdvance<Bioformatting>() && tile.City is null && (tile is Plains || tile is Grassland || tile is Desert))
+				if (reshape && Human.HasAdvance<Bioformatting>() && tile.City is null && (tile is Plains || tile is Grassland || tile is Desert))
 					yield return MenuPlantForest();
-				if (Human.HasAdvance<Bioformatting>() && tile.City is null && tile is Forest)
+				if (reshape && Human.HasAdvance<Bioformatting>() && tile.City is null && tile is Forest)
 					yield return MenuPlantJungle();
-				if (Human.HasAdvance<Bioformatting>() && tile.City is null && tile is Tundra)
+				if (reshape && Human.HasAdvance<Bioformatting>() && tile.City is null && tile is Tundra)
 					yield return MenuThawTundra();
-				if (Human.HasAdvance<Hydroengineering>() && !tile.IsOcean && !(tile is River) && tile.GetBorderTiles().Any(t => t is River || (t.IsOcean && Map.Instance.IsFreshwaterAt(t.X, t.Y))))
+				if (reshape && Human.HasAdvance<Hydroengineering>() && !tile.IsOcean && !(tile is River) && tile.GetBorderTiles().Any(t => t is River || (t.IsOcean && Map.Instance.IsFreshwaterAt(t.X, t.Y))))
 					yield return MenuAddRiver();
 				if (tile.Pollution)
 				{

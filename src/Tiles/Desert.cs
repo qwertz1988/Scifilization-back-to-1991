@@ -22,11 +22,12 @@ namespace CivOne.Tiles
 		// Moisture farming: +1 food on ground with no water to draw on. Desert irrigates to 1
 		// where a river or oasis is adjacent; a moisture farm is what the deep interior gets
 		// instead, and the two stack for the rare tile that can have both.
-		public override sbyte Food => (sbyte)((Irrigation ? 1 : 0) + (MoistureFarm ? 1 : 0));
+		public override sbyte Food => (sbyte)((Irrigation ? 1 : 0) + (MoistureFarm ? 1 : 0) + (Oasis ? 3 : 0));
 		public override sbyte Shield => (sbyte)(1 + (Oil ? 3 : 0) + (Mine ? 1 : 0));
 		// Salt pays in trade: the caravans came for it.
-		public override sbyte Trade => (sbyte)((HasTransportLink ? 1 : 0) + (Special && !Oil ? 2 : 0));
-		private bool Oil => Special && !SecondSeam(X, Y);
+		public override sbyte Trade => (sbyte)((HasTransportLink ? 1 : 0) + (Special && !Oil && !Oasis ? 2 : 0));
+		private bool Oil => Special && !Oasis && !SecondSeam(X, Y);
+		private bool Oasis => Special && BonusesOf1991;
 		public override sbyte IrrigationFoodBonus => -2;
 		public override byte IrrigationCost => 5;
 		public override sbyte MiningShieldBonus => -2;

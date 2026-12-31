@@ -304,7 +304,7 @@ namespace CivOne
 			var cos = new CosFile
 			{
 				Version = "1.0",
-				Meta = new CosMeta { Name = displayName, Turn = (int)_gameTurn, Difficulty = _difficulty },
+				Meta = new CosMeta { Name = displayName, Turn = (int)_gameTurn, Difficulty = _difficulty, Length = Length },
 				Game = new CosGame
 				{
 					// Carried so a reload continues the same logged game — see
@@ -326,7 +326,6 @@ namespace CivOne
 						CivilopediaText = CivilopediaText,
 						Circuses       = Circuses,
 				Barricades     = Barricades,
-				WarUntilTreaty = WarUntilTreaty,
 					Aqueducts      = Aqueducts
 					},
 					// Legacy mirror, so an older build can still read this save.
@@ -340,6 +339,7 @@ namespace CivOne
 					Aliens                  = Aliens,
 					NewAdvances             = NewAdvances,
 					Victories               = (int)Victories,
+					Choices                 = (int)Choices,
 					Palace                  = Palace.Save(),
 					SETISignalTurn          = SETISignalTurn,
 					SETISignalReceived      = SETISignalReceived,
@@ -681,8 +681,12 @@ namespace CivOne
 			}
 
 			MapRevealedNotified   = g.MapRevealedNotified;
+			Length                = cos.Meta?.Length ?? Common.NormalLength;
 			Aliens                = g.Aliens ?? true;
 			NewAdvances           = g.NewAdvances ?? true;
+			// A save from before the choices were kept with it goes by the settings, as it always did.
+			Choices               = g.Choices is int kept ? (Choices)kept & Choices.All : Settings.Choices | Choices.CivilWar | Choices.Resources
+				| Choices.NewTerrains | Choices.NewImprovements | Choices.AllNations;
 			Victories             = (Victories)(g.Victories ?? (int)Victories.All) & Victories.All;
 			Palace                = PalaceData.Load(g.Palace);
 			SETISignalTurn        = g.SETISignalTurn;
@@ -1176,7 +1180,7 @@ namespace CivOne
 			CivilopediaText= (Settings.CivilopediaText!= GameOption.Off) && (Settings.CivilopediaText!= GameOption.Default || opt.CivilopediaText);
 			Circuses       = opt.Circuses   ?? true;
 			Barricades     = opt.Barricades ?? true;
-			WarUntilTreaty = opt.WarUntilTreaty ?? false;
+			if (g.Choices is null) WarUntilTreaty = opt.WarUntilTreaty ?? false;
 			// Defaults TRUE for a save written before the option existed: an old game had
 			// aqueducts, and loading it must not retire the buildings it already holds.
 			Aqueducts      = opt.Aqueducts  ?? true;

@@ -67,8 +67,8 @@ namespace CivOne.Screens
 					var meta = CosSerializer.DeserializeMeta(File.ReadAllText(path));
 					if (meta is null) continue;
 					slots[i].Exists = true;
-					slots[i].Label  = LoadGame.SaveLabel(meta.Name, (ushort)meta.Turn);
-					slots[i].Year   = Common.YearString((ushort)meta.Turn);
+					slots[i].Label  = LoadGame.SaveLabel(meta.Name, (ushort)meta.Turn, meta.Length);
+					slots[i].Year   = LoadGame.Year(meta.Turn, meta.Length);
 				}
 				catch (Exception ex)
 				{

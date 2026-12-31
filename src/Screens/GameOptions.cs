@@ -134,8 +134,7 @@ namespace CivOne.Screens
 			return true;
 		}
 
-		// ── constructor ──────────────────────────────────────────────────────────
-		public GameOptions() : base(MouseCursor.Pointer)
+		private void Dress()
 		{
 			using Palette p = Common.DefaultPalette;
 			using (Palette c = CassetteTheme.CreatePalette())
@@ -143,15 +142,29 @@ namespace CivOne.Screens
 			Palette = p;
 
 			// The copied map must not turn into a grey panel, so with the original art it shines through.
-			if (!Original.OriginalTheme.Active) this.AddLayer(Common.Screens.Last(), 0, 0);
+			this.Clear(0);
+			if (!Original.OriginalTheme.Active && Common.Screens.LastOrDefault(s => s != this) is IScreen below) this.AddLayer(below, 0, 0);
+		}
+
+		private void SwitchGraphics()
+		{
+			Settings.OriginalGraphics = !Settings.OriginalGraphics;
+			Common.GamePlay?.ChangeLook();
+			Dress();
+		}
+
+		// ── constructor ──────────────────────────────────────────────────────────
+		public GameOptions() : base(MouseCursor.Pointer)
+		{
+			Dress();
 
 			_options = new (Func<string>, Func<bool>, Action)[]
 			{
+				(() => "Graphics of 1991",  () => Original.OriginalTheme.Active, SwitchGraphics),
 				(() => "Instant Advice",    () => Game.InstantAdvice,   () => { Game.InstantAdvice   = !Game.InstantAdvice;   }),
 				(() => "End of Turn",       () => Game.EndOfTurn,       () => { Game.EndOfTurn       = !Game.EndOfTurn;       }),
 				(() => "Animations",        () => Game.Animations,      () => { Game.Animations      = !Game.Animations;      }),
 				(() => "Combat Analysis",   () => Settings.CombatAnalysis, () => { Settings.CombatAnalysis = !Settings.CombatAnalysis; }),
-				(() => "Palace",            () => Settings.Palace, () => { Settings.Palace = !Settings.Palace; }),
 				(() => "Music and Sound",   () => Settings.Music, () => { Settings.Music = !Settings.Music; if (!Settings.Music) Original.OriginalTunes.Stop(); }),
 				(() => "Enemy Moves",       () => Game.EnemyMoves,      () => { Game.EnemyMoves      = !Game.EnemyMoves;      }),
 				(() => "Civipedia Text",  () => Game.CivilopediaText, () => { Game.CivilopediaText = !Game.CivilopediaText; }),
@@ -160,13 +173,11 @@ namespace CivOne.Screens
 				(() => "Aqueducts",         () => Game.Aqueducts,       () => { Game.Aqueducts       = !Game.Aqueducts;       }),
 				(() => "Cursor Coords",     () => Settings.CursorCoords, () => { Settings.CursorCoords = !Settings.CursorCoords; }),
 				(() => "Quiet Build Queue", () => Settings.QuietBuilds,  () => { Settings.QuietBuilds  = !Settings.QuietBuilds;  }),
-				(() => "Cursed Wonders",    () => Settings.CursedWonders, () => { Settings.CursedWonders = !Settings.CursedWonders; }),
-				(() => "Change Penalty",    () => Settings.ProductionChangePenalty, () => { Settings.ProductionChangePenalty = !Settings.ProductionChangePenalty; }),
 				(() => "Power Saving",      () => Settings.PowerSaving, () => { Settings.PowerSaving  = !Settings.PowerSaving;  }),
 				(() => "Autopilot",         () => Settings.Autopilot,   () => { Settings.Autopilot   = !Settings.Autopilot;   }),
 				(() => "Watch Mode",        () => Settings.WatchMode,   () => { Settings.WatchMode   = !Settings.WatchMode;   }),
 				(() => "Debug Menu",        () => Settings.DebugMenu,   () => { Settings.DebugMenu   = !Settings.DebugMenu;   }),
-			};
+			}.Skip(Settings.OriginalFolder.Length > 0 ? 0 : 1).ToArray();   // nothing to switch to without the files
 		}
 	}
 }

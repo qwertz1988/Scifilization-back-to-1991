@@ -40,7 +40,7 @@ namespace CivOne.Screens
 		private int OX => (Width - 320) / 2;
 		private int OY => (Height - 200) / 2;
 
-		internal static bool Available => Settings.Instance.Palace && OriginalPalace.Available;
+		internal static bool Available => Game.Has(Choices.Palace) && OriginalPalace.Available;
 
 		private static IEnumerable<string> Wrap(string text, int width)
 		{

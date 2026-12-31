@@ -93,6 +93,9 @@ namespace CivOne.Screens
 			string text = string.Empty;
 			switch (tile.Type)
 			{
+				case Terrain.Desert when tile.Special && !Game.Has(Choices.Resources): text = "Oasis"; break;
+				case Terrain.Mountains when tile.Special && !Game.Has(Choices.Resources): text = "Gold"; break;
+				case Terrain.Hills when tile.Special && !Game.Has(Choices.Resources): text = "Coal"; break;
 				case Terrain.Desert: text = (tile.Special ? Game.ResourceAt(tile).ToString() : "Desert"); break;
 				case Terrain.Plains: text = (tile.Special ? FaunaName(tile.ContinentId, Terrain.Plains) : "Plains"); break;
 				case Terrain.Forest: text = (tile.Special ? FaunaName(tile.ContinentId, Terrain.Forest) : "Forest"); break;

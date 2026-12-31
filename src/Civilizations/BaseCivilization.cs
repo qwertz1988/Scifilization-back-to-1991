@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CivOne.Enums;
 using CivOne.Leaders;
+using CivOne.Original;
 
 namespace CivOne.Civilizations
 {
@@ -33,9 +34,13 @@ namespace CivOne.Civilizations
 		}
 
 		private ILeader _leader = null!;
+		// Another leader for the graphics of 1991, where only that one has a portrait.
+		protected virtual ILeader? LeaderOf1991 => null;
+		internal override bool IsLeaderName(string name) => name == _leader.Name || name == LeaderOf1991?.Name;
 		public ILeader Leader
 		{
-			get => Modifications.LastOrDefault(x => x.LeaderId.HasValue)?.LeaderId.Value.ToInstance() ?? _leader;
+			get => Modifications.LastOrDefault(x => x.LeaderId.HasValue)?.LeaderId.Value.ToInstance()
+				?? (LeaderOf1991 is ILeader old && OriginalTheme.Active ? old : _leader);
 			private set => _leader = value;
 		}
 		
@@ -85,6 +90,8 @@ namespace CivOne.Civilizations
 
 	public abstract class BaseCivilization : BaseInstance
 	{
+		internal abstract bool IsLeaderName(string name);
+
 		// A people that can be dealt a seat, unlike the Barbarians and the story factions.
 		internal static bool IsNation(int id) => id is >= 1 and <= 14 or >= 17 and <= 26 or >= 31 and <= 34;
 

@@ -51,5 +51,7 @@ namespace CivOne.Enums
 		SepeTiaraju,
 		TeRauparaha,
 		TheCommissioner,
+		Stalin,
+		Mao,
 	}
 }

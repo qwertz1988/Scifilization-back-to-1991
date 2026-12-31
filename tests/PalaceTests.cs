@@ -178,10 +178,10 @@ namespace CivOne.Tests
 			city.Size = 5;
 			if (!city.HasBuilding<Palace>()) city.AddBuilding(new Palace());
 			Sim.ClearTasks();
-			Settings.Instance.Palace = false;
+			g.Choices &= ~Choices.Palace;
 			Offer();
 			Assert.Equal(0, g.Palace.Earned);
-			Settings.Instance.Palace = true;
+			g.Choices |= Choices.Palace;
 			Settings.Instance.OriginalGraphics = false;
 			try { Offer(); } finally { Settings.Instance.OriginalGraphics = true; }
 			Assert.Equal(0, g.Palace.Earned);
@@ -237,7 +237,7 @@ namespace CivOne.Tests
 			for (int l = 0; l < 4; l++) foreach (int i in new[] { 3, 2, 4, 1, 5, 0, 6 }) palace.Build(i, l < 2 ? 0 : i % 3);
 			Shot("full");
 			Assert.Equal((panel, height - 11 - 50 - panel), (Panel("_demographics"), Panel("_gameInfo")));
-			Settings.Instance.Palace = false;
+			Game.Instance.Choices &= ~Choices.Palace;
 			Shot("off");
 			Assert.Equal(50, Panel("_demographics"));
 		}

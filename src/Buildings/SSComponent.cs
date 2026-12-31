@@ -44,7 +44,7 @@ namespace CivOne.Buildings
 			// The reader's own civilization, when there is one — the Civilopedia is also
 			// browsable outside a game, where "no fuel" is the honest default.
 			bool hasFuel = Game.Started && Game.Instance.HumanPlayer is not null
-				&& Game.Instance.Progress(Game.PlayerNumber(Game.Instance.HumanPlayer)).HasExoticFuel;
+				&& Game.Instance.ShipsHaveFuel(Game.PlayerNumber(Game.Instance.HumanPlayer));
 
 			var lines = new List<string>
 			{
@@ -56,7 +56,7 @@ namespace CivOne.Buildings
 				"",
 				hasFuel ? "CROSSING TIME (4.4 LIGHT YEARS)"
 				        : "CROSSING TIME - NO EXOTIC FUEL",
-				" ENGINES MODULES  YEARS  SPEED",
+				$" ENGINES MODULES  {Common.TurnsOrYears.ToUpper()}  SPEED",
 			};
 			foreach ((int comp, int module) in new[] { (16, 3), (16, 12), (8, 6), (4, 3), (2, 3) })
 			{

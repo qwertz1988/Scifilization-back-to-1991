@@ -14,6 +14,9 @@ namespace CivOne.Civilizations
 {
 	internal class Russian : BaseCivilization<Trotsky>
 	{
+		private static readonly ILeader _stalin = new Stalin();
+		protected override ILeader? LeaderOf1991 => _stalin;
+
 		public Russian() : base(Civilization.Russians, "Russian", "Russians")
 		{
 			StartX = 44;

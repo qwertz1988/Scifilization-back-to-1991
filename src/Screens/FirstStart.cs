@@ -2,10 +2,10 @@
 #nullable enable
 namespace CivOne.Screens
 {
-	// The question at the very first start: is there a copy of the 1991 game?
+	// The question at the very first start: which graphics? Afterwards the options have the switch.
 	[Break, Expand]
 	internal class FirstStart : Setup
 	{
-		protected override void StartMenu() => AskForOriginal("Do you have Civilization of 1991?");
+		protected override void StartMenu() => AskForGraphics();
 	}
 }

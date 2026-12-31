@@ -437,6 +437,7 @@ namespace CivOne.Graphics.Sprites
 		public static readonly ISprite Horses = new CachedSprite(GetSpecial<Plains>);
 		public static readonly ISprite Oil = new CachedSprite(GetSpecial<Swamp>);
 		public static readonly ISprite TundraGame = new CachedSprite(GetSpecial<Tundra>);
+		public static readonly ISprite Oasis = new CachedSprite(() => OriginalSprites.Oasis() ?? FreeOasis());
 		public static readonly ISprite RiverGold = new CachedSprite(GetSpecial<River>);
 		public static readonly ISprite Copper = new CachedSprite(() => NewArt.Map("Copper") ?? Free.Special("special_copper", Terrain.Hills));
 		public static readonly ISprite Salt = new CachedSprite(() => NewArt.Map("Salt") ?? Free.Special("special_salt", Terrain.Desert));
@@ -574,9 +575,22 @@ namespace CivOne.Graphics.Sprites
 				// improvement overlays sourced from the tile files
 				Irrigation, Mine, Fortress, Hut, Road, RailRoad, TransportTube, Pollution, Fog, Generic.Fortify,
 				// special-resource sprites
-				Seals, DesertOil, Game, Shield, Coal, WoodedCoal, Gems, Iron, Fish, Horses, Oil, TundraGame, RiverGold, Copper, Salt,
+				Seals, DesertOil, Game, Shield, Coal, WoodedCoal, Gems, Iron, Fish, Horses, Oil, TundraGame, RiverGold, Oasis, Copper, Salt,
 			})
 				(o as ICached)?.Clear();
+		}
+
+		// The desert special that Scifilization had before the oil: a pool among green.
+		private static Bytemap FreeOasis()
+		{
+			var picture = new Bytemap(16, 16);
+			for (int y = -4; y <= 4; y++)
+			for (int x = -6; x <= 6; x++)
+			{
+				int d = x * x * 4 + y * y * 9;
+				if (d <= 144) picture[8 + x, 8 + y] = d <= 60 ? CassetteTheme.OCEAN : CassetteTheme.OK;
+			}
+			return picture;
 		}
 
 		private static ISprite FaunaSprite(Terrain terrain, byte continentId)
@@ -593,6 +607,14 @@ namespace CivOne.Graphics.Sprites
 			// the (unrendered) river shield. Everything else keys off Special as before.
 			if (tile is River river) return river.Gold ? RiverGold : null;
 			if (!tile.Special && tile.Type != Terrain.Grassland2) return null;
+			if (!CivOne.Game.Has(Choices.Resources))
+				switch (tile)
+				{
+					case Desert _: return Oasis;
+					case Hills _: return Coal;
+					case ForestedHills _: return WoodedCoal;
+					case Mountains _: return RiverGold;
+				}
 			switch (tile)
 			{
 				case Arctic _: return Seals;

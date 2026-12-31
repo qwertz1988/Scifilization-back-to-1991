@@ -47,11 +47,13 @@ namespace CivOne.Tests
 		}
 
 		[Fact]
-		public void ACopyBesideTheProgramIsUsedWithoutAQuestion()
+		public void ACopyBesideTheProgramIsOfferedAtTheFirstStart()
 		{
 			string game = Game("Civ1");
+			Assert.True(OriginalArt.MustAsk(_root));
+			Assert.Equal(game, OriginalArt.Beside);
+			Settings.Instance.OriginalFolder = game;   // either answer keeps the folder
 			Assert.False(OriginalArt.MustAsk(_root));
-			Assert.Equal(game, Settings.Instance.OriginalFolder);
 		}
 
 		[Fact]

@@ -41,13 +41,13 @@ namespace CivOne
 		private bool _debugMenu = false;
 		private bool _cursorCoords = false;
 		private bool _quietBuilds = false;
-		private bool _cursedWonders = true;
-		private bool _productionChangePenalty = false;
 		private bool _combatAnalysis = true;
-		private bool _palace = true;
 		private bool _music = true;
 		private bool _originalGraphics = true, _aliens = true, _newAdvances = true;
 		private Victories _victories = Victories.All;
+		private Choices _choices = Choices.Default;
+		private int _competition = 7, _difficulty = -1;
+		private string _world = "";
 		private string _originalFolder = "";
 		private bool _originalAsked;
 		private bool _powerSaving = false;
@@ -254,13 +254,8 @@ namespace CivOne
 		// gentler game.
 		internal bool CursedWonders
 		{
-			get => _cursedWonders;
-			set
-			{
-				_cursedWonders = value;
-				SetSetting("CursedWonders", _cursedWonders ? "1" : "0");
-				Common.ReloadSettings = true;
-			}
+			get => (Choices & Choices.CursedWonders) != 0;
+			set => Choices = value ? Choices | Choices.CursedWonders : Choices & ~Choices.CursedWonders;
 		}
 
 		// What the next new game starts with (Game.Aliens, Game.NewAdvances keep it for that game).
@@ -283,6 +278,39 @@ namespace CivOne
 			{
 				_newAdvances = value;
 				SetSetting("NewAdvances", _newAdvances ? "1" : "0");
+				Common.ReloadSettings = true;
+			}
+		}
+
+		// How many civilizations the last new game had.
+		internal int Competition
+		{
+			get => _competition;
+			set => SetSetting("Competition", (_competition = value).ToString());
+		}
+
+		// -1 before the first game.
+		internal int Difficulty
+		{
+			get => _difficulty;
+			set => SetSetting("Difficulty", (_difficulty = value).ToString());
+		}
+
+		// The map of the last new game: "earth", "epic", or the answers of Customize World. Empty before the first.
+		internal string World
+		{
+			get => _world;
+			set => SetSetting("World", _world = value);
+		}
+
+		// The rest of what the next new game starts with (Game.Choices).
+		internal Choices Choices
+		{
+			get => _choices;
+			set
+			{
+				_choices = value & Choices.All;
+				SetSetting("Choices", ((int)_choices).ToString());
 				Common.ReloadSettings = true;
 			}
 		}
@@ -314,13 +342,8 @@ namespace CivOne
 		// When on, the player adds to a palace as the score grows. It needs the 1991 pictures.
 		internal bool Palace
 		{
-			get => _palace;
-			set
-			{
-				_palace = value;
-				SetSetting("Palace", _palace ? "1" : "0");
-				Common.ReloadSettings = true;
-			}
+			get => (Choices & Choices.Palace) != 0;
+			set => Choices = value ? Choices | Choices.Palace : Choices & ~Choices.Palace;
 		}
 
 		// When on, a window after each of the player's battles shows what decided it.
@@ -339,13 +362,8 @@ namespace CivOne
 		// project added in April 2026). Off by default, as in Civ 1: the shields stay in the box.
 		internal bool ProductionChangePenalty
 		{
-			get => _productionChangePenalty;
-			set
-			{
-				_productionChangePenalty = value;
-				SetSetting("ProductionChangePenalty", _productionChangePenalty ? "1" : "0");
-				Common.ReloadSettings = true;
-			}
+			get => (Choices & Choices.ProductionPenalty) != 0;
+			set => Choices = value ? Choices | Choices.ProductionPenalty : Choices & ~Choices.ProductionPenalty;
 		}
 
 		// When true the entire game runs hands-off: the human player's units route through
@@ -602,10 +620,7 @@ namespace CivOne
 			GetSetting("DebugMenu", ref _debugMenu);
 			GetSetting("CursorCoords", ref _cursorCoords);
 			GetSetting("QuietBuilds", ref _quietBuilds);
-			GetSetting("CursedWonders", ref _cursedWonders);
-			GetSetting("ProductionChangePenalty", ref _productionChangePenalty);
 			_combatAnalysis = GetSetting("CombatAnalysis") != "0";
-			_palace = GetSetting("Palace") != "0";   // on until it is switched off
 			_music = GetSetting("Music") != "0";
 			GetSetting("OriginalFolder", ref _originalFolder);
 			GetSetting("OriginalAsked", ref _originalAsked);
@@ -614,6 +629,19 @@ namespace CivOne
 			_aliens = GetSetting("Aliens") != "0";
 			_newAdvances = GetSetting("NewAdvances") != "0";
 			_victories = int.TryParse(GetSetting("Victories"), out int victories) ? (Victories)victories & Victories.All : Victories.All;
+			if (int.TryParse(GetSetting("Choices"), out int choices)) _choices = (Choices)choices & Choices.All;
+			else
+			{
+				// Settings of their own before Dec 2026.
+				bool penalty = false;
+				GetSetting("ProductionChangePenalty", ref penalty);
+				if (penalty) _choices |= Choices.ProductionPenalty;
+				if (GetSetting("CursedWonders") != "1") _choices &= ~Choices.CursedWonders;
+				if (GetSetting("Palace") == "0") _choices &= ~Choices.Palace;
+			}
+			GetSetting("Competition", ref _competition, 3, 15);
+			GetSetting("Difficulty", ref _difficulty, 0, 5);
+			GetSetting("World", ref _world);
 			GetSetting("PowerSaving", ref _powerSaving);
 			// Autopilot intentionally NOT loaded from the profile — always starts off.
 			GetSetting("DeityEnabled", ref _deityEnabled);

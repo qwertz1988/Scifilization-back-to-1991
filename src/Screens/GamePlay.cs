@@ -483,6 +483,27 @@ namespace CivOne.Screens
 			HasUpdate(0);
 		}
 
+		private void LoadColours()
+		{
+			Palette = Common.GetPalette256.Copy();
+			using (Palette cassette = CassetteTheme.CreatePalette())
+			{
+				Palette.MergePalette(cassette, 1, 18);
+				Palette.MergePalette(cassette, 96, 8);
+			}
+			SetOriginalColours(); // snapshot after Cassette merges so DefaultPalette includes all tokens
+		}
+
+		// After the graphics were switched in the options.
+		internal void ChangeLook()
+		{
+			LoadColours();
+			_menuBar.Palette = Palette;
+			_sideBar.Palette = Palette;
+			_gameMap.Palette = Common.GetPalette256.Copy();
+			Resize(this, new ResizeEventArgs(Width, Height));
+		}
+
 		private void CenterMapOnActiveHumanPlayerAsset()
 		{
 			foreach (IUnit unit in Game.GetUnits().OrderByDescending(u => u.MovesLeft))
@@ -509,13 +530,7 @@ namespace CivOne.Screens
 		{
 			OnResize += Resize;
 			
-			Palette = Common.GetPalette256.Copy();
-			using (Palette cassette = CassetteTheme.CreatePalette())
-			{
-				Palette.MergePalette(cassette, 1, 18);
-				Palette.MergePalette(cassette, 96, 8);
-			}
-			SetOriginalColours(); // snapshot after Cassette merges so DefaultPalette includes all tokens
+			LoadColours();
 
 			_rightSideBar = Settings.RightSideBar;
 

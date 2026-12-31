@@ -1097,6 +1097,16 @@ namespace CivOne
 			Log("Map: {0} forested hills (loaded board)", wooded.Count);
 		}
 
+		// For a game without the new terrains: the map is made before anybody is asked.
+		internal void FellWoodedHills()
+		{
+			foreach (ITile tile in AllTiles().Where(t => t is ForestedHills).ToArray())
+			{
+				ChangeTileType(tile.X, tile.Y, Terrain.Hills);
+				((BaseTile)_tiles[tile.X, tile.Y]).Special = tile.Special;
+			}
+		}
+
 		// One definition of what makes a hill wooded, shared by the generator and the loader,
 		// so the two boards cannot drift into different-looking worlds. Deterministic: no roll
 		// is made here, which is what lets a loaded Earth stay reproducible.

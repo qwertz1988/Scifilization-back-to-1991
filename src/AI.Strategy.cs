@@ -167,15 +167,18 @@ namespace CivOne
 		// error before was one of kind, not degree.
 		private const int SpaceshipOutputShare = 3;
 
-		// The game's own backstop ending, in turns. Common.TurnToYear is +1 year per turn from
-		// turn 400 = 1850 AD, so 2200 AD is turn 750. A colony ship that arrives after this
+		// The game's own backstop ending, in turns: 2200 AD, turn 750 on a map of normal width. A colony ship that arrives after this
 		// has achieved nothing at all.
-		internal static int EndOfGameTurn => 400 + (2200 - 1850);
+		internal static int EndOfGameTurn => Common.YearToTurn(2200);
 
 		// ...and the ship must land early enough to WIN, not merely to arrive. Diaspora needs
 		// Mission Control held for DiasporaStreakTarget turns after the colony is founded, so
 		// a hull that touches down at 749 has achieved precisely nothing.
 		internal static int ArrivalDeadline => EndOfGameTurn - (int)Game.DiasporaStreakTarget;
+
+		// Without the visitors the landing itself wins, but the score may end the game in 2100.
+		private static int Deadline => !Game.Instance.SpaceRaceOf1991 ? ArrivalDeadline
+			: Game.Instance.CanWinBy(Victories.Score) ? Common.YearToTurn(2100) : EndOfGameTurn;
 
 		// Returns the (component, module) hull this civ should aim for, or (0, 0) to abandon
 		// the programme entirely.
@@ -213,7 +216,7 @@ namespace CivOne
 			// This civ's own fuel. Without it every crossing takes twice as long, which is
 			// what makes the deadline check below refuse the cheap hulls that produced every
 			// early launch we have logged.
-			bool HasFuel = Game.Instance.Progress(Game.PlayerNumber(Player)).HasExoticFuel;
+			bool HasFuel = Game.Instance.ShipsHaveFuel(Game.PlayerNumber(Player));
 
 			(int component, int module) best = (0, 0);
 			for (int engines = 1; engines * 2 <= Game.MAX_SS_COMPONENT; engines++)
@@ -231,7 +234,7 @@ namespace CivOne
 				// a simple ceiling — sometimes the answer is MORE engines, not fewer.
 				int buildTurns = (cost + toShipPerTurn - 1) / toShipPerTurn;
 				int flightTurns = Game.SpaceshipTravelTurns(structNeeded, comp, module, HasFuel);
-				if (Game.Instance.GameTurn + buildTurns + flightTurns > ArrivalDeadline) continue;
+				if (Game.Instance.GameTurn + buildTurns + flightTurns > Deadline) continue;
 
 				// Bigger is better, and modules outrank engines: score is habitation modules
 				// times the success chance, so a module set is worth more than an engine.
@@ -251,7 +254,7 @@ namespace CivOne
 			if (best.component == 0)
 			{
 				int minStruct = Game.SpaceshipStructuresNeeded(2, 3);
-				if (Game.Instance.GameTurn + Game.SpaceshipTravelTurns(minStruct, 2, 3, HasFuel) <= ArrivalDeadline)
+				if (Game.Instance.GameTurn + Game.SpaceshipTravelTurns(minStruct, 2, 3, HasFuel) <= Deadline)
 					best = (2, 3);
 			}
 			return best;
@@ -312,8 +315,13 @@ namespace CivOne
 			// second way to win instead of steering by a plan it has already carried out. It
 			// scores again if the ship is lost or the colony breached, because then there IS
 			// a ship to build — which is the whole of "resume if something goes wrong".
-			double diaspora = Game.Instance.SETISignalReceived && !ProgrammeUnderWay()
-			                ? 55 + cities * 2 + d.ScienceBias * 1.2
+			// Without the visitors the road is Apollo's, as in 1991.
+			// Everybody understands that race, so it starts ahead of the builders' paths.
+			bool race = Game.Instance.SpaceRaceOf1991;
+			bool canFly = Game.Instance.CanWinBy(Victories.Diaspora)
+				&& (race ? Game.Instance.WonderBuilt<ApolloProgram>() : Game.Instance.SETISignalReceived);
+			double diaspora = canFly && !ProgrammeUnderWay()
+			                ? (race ? 80 : 55) + cities * 2 + d.ScienceBias * 1.2
 			                : 0;
 
 			// Commerce and Culture are the builder's paths, and both want a going concern
@@ -333,6 +341,10 @@ namespace CivOne
 			double commerce = 60 + cities * 2 - d.WarAppetite * 30 + d.ExpansionAppetite * 15;
 			double culture  = 60 + cities * 2 - d.WarAppetite * 30 + (1.0 - d.ExpansionAppetite) * 15
 			                + (d.UnrestTolerance < 0.5 ? 10 : 0);
+
+			// A way to win that this game leaves out is nobody's ambition.
+			if (!Game.Instance.CanWinBy(Victories.Economy)) commerce = 0;
+			if (!Game.Instance.CanWinBy(Victories.Culture)) culture = 0;
 
 			// The default, and not a failure state: outlasting everyone to 2200 is a way to
 			// win. Set to beat the builder paths for a civ with almost nothing, so nobody
@@ -3810,7 +3822,7 @@ namespace CivOne
 			if (!SenateRaisesArmies) return;   // the Senate's armies are not raised for this
 			if (muster is not null)
 			{
-				if (!Game.GetUnits().Any(u => u.Owner == own && u is Dirigible) && !Raising<Dirigible>(muster))
+				if (Allowed(new Dirigible()) && !Game.GetUnits().Any(u => u.Owner == own && u is Dirigible) && !Raising<Dirigible>(muster))
 					muster.PrependProduction(new Dirigible());
 				if (!Game.GetUnits().Any(u => u.Owner == own && u is Diplomat && u.Tile?.ContinentId == home) && !Raising<Diplomat>(muster)
 				    && WorthAnAgent(target) && Player.HasAdvance<Writing>())
@@ -4547,7 +4559,7 @@ namespace CivOne
 			}
 
 			// Explorers: head for the nearest unseen tile
-			if (unit is Explorer)
+			if (Scouts(unit) && (unit is Explorer || ExplorersWanted))
 			{
 				ITile? dest = BestExploreTile(unit) ?? NearestFog(unit);
 				if (dest is not null)
@@ -5076,13 +5088,15 @@ namespace CivOne
 		// scouting billed their Democratic home cities war weariness (Dec 2026).
 		internal bool ChieftainOpening => Game.Difficulty == 0 && BestDefender() is Militia;
 
+		private bool Allowed(IProduction production) => Game.Allows(production, Player.Civilization);
+
 		private IProduction BestDefender()
 		{
 			if (Player.HasAdvance<LaborUnion>())    return new MechInf();
-			if (Player.HasAdvance<Steel>())         return new MachineGunners();
+			if (Player.HasAdvance<Steel>() && Allowed(new MachineGunners())) return new MachineGunners();
 			if (Player.HasAdvance<Conscription>())  return new Riflemen();
 			if (Player.HasAdvance<Gunpowder>())     return new Musketeers();
-			if (Player.HasAdvance<Feudalism>())     return new Pikemen();
+			if (Player.HasAdvance<Feudalism>() && Allowed(new Pikemen())) return new Pikemen();
 			if (Player.HasAdvance<BronzeWorking>()) return new Phalanx();
 			return new Militia();
 		}
@@ -5127,7 +5141,7 @@ namespace CivOne
 		{
 			if (Player.HasAdvance<Automobile>())       return new Armor();
 			if (Player.HasAdvance<Metallurgy>())       return new Cannon();
-			if (Player.HasAdvance<Gunpowder>())        return new Dragoons();
+			if (Player.HasAdvance<Gunpowder>() && Allowed(new Dragoons())) return new Dragoons();
 			if (Player.HasAdvance<Chivalry>())         return new Knights();
 			if (Player.HasAdvance<TheWheel>())         return new Chariot();
 			if (Player.HasAdvance<HorsebackRiding>())  return new Cavalry();
@@ -5203,6 +5217,14 @@ namespace CivOne
 			bool Buildable(IWonder w) =>
 				!Game.WonderBuilt(w) && !Game.WonderObsolete(w) && Player.ProductionAvailable(w)
 				&& CanFinish(w);
+
+			// The race of 1991 begins with Apollo, and nothing else ever asked for it. Not for a
+			// civ whose ship could no longer arrive in time.
+			if (Game.Instance.SpaceRaceOf1991 && Game.Instance.CanWinBy(Victories.Diaspora) && SpaceshipTarget().component > 0)
+			{
+				IWonder apollo = new ApolloProgram();
+				if (Buildable(apollo)) return apollo;
+			}
 
 			// Catch-up: a civ well behind the tech leader takes the Great Library
 			// first — its entire effect (free advances known by two other civs) is
@@ -5307,6 +5329,9 @@ namespace CivOne
 		// head of the queues that will reach it soonest. Large empires only: below
 		// LargeEmpire the planner's cadence was never the problem.
 		// The explorer build rule's gate: fog left at home, and most of the world unseen.
+		// In a game of 1991 there are no Explorers and the horsemen look around, as they did then.
+		private static bool Scouts(IUnit unit) => unit is Explorer || unit is Cavalry && Game.OriginalTree;
+
 		private bool ExplorersWanted => Player.ExploredHomeContinentFraction < 0.95 && Player.ExploredLandFraction < 0.70;
 
 		// An explorer with nothing left to scout sentries, and AI units never wake from Sentry
@@ -5317,7 +5342,7 @@ namespace CivOne
 		{
 			if (Player.IsDestroyed() || ExplorersWanted) return;
 			byte own = Game.PlayerNumber(Player);
-			foreach (IUnit u in Game.GetUnits().Where(u => u.Owner == own && u is Explorer && u.Sentry).ToArray())
+			foreach (IUnit u in Game.GetUnits().Where(u => u.Owner == own && Scouts(u) && u.Sentry).ToArray())
 				Game.DisbandUnit(u);
 		}
 
@@ -5494,6 +5519,7 @@ namespace CivOne
 
 			void Consider(IProduction p)
 			{
+				if (!Allowed(p)) return;
 				// Wonders are exempt — they carry no maintenance and are the one build
 				// worth going hungry for.
 				if (p is IBuilding b && p is not IWonder && !EarnsItsKeep(b, city)) return;
@@ -5725,12 +5751,12 @@ namespace CivOne
 			if (ExplorersWanted)
 			{
 				byte ownId = Game.PlayerNumber(Player);
-				int ownExplorers = Game.GetUnits().Count(u => u.Owner == ownId && u is Explorer);
+				int ownExplorers = Game.GetUnits().Count(u => u.Owner == ownId && Scouts(u));
 				// Two per civilization, flat. Scaling with city count meant a 40-city
 				// empire fielded a dozen scouts; through most of history even ONE
 				// expedition in the field was a national undertaking. The fog tests
 				// above already stop the queue once home is charted.
-				if (ownExplorers < 2) Consider(new Explorer());
+				if (ownExplorers < 2) Consider(Allowed(new Explorer()) ? new Explorer() : new Cavalry());
 			}
 
 			// Consolidate: happiness and growth buildings first

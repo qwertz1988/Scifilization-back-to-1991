@@ -450,7 +450,9 @@ namespace CivOne
 		// city, which adds more than one.
 		internal bool GrowthBlocked =>
 			   (Size >= 7  && !HasBuilding<Aqueduct>())
-			|| (Size >= 12 && !HasBuilding<SewerSystem>());
+			|| (Size >= 12 && NeedsSewer);
+		// Not in a game of 1991, where an Aqueduct was enough.
+		private bool NeedsSewer => !HasBuilding<SewerSystem>() && Game.Allows(new SewerSystem());
 		internal int FoodRequired => (Game.Started && Player.Civilization is Civilizations.Olvir)
 			? (int)(Size + 1) * 5
 			: (int)(Size + 1) * 10;
@@ -611,6 +613,8 @@ namespace CivOne
 				// Gems only. The mountain special is iron now, and pays in shields —
 				// leaving Mountains here gave it a government trade bonus on top of a
 				// base trade of zero, which is the old gold seam still charging rent.
+				// Without the resources it is that seam again.
+				case Terrain.Mountains when !Game.Has(Choices.Resources):
 				case Terrain.Jungle:
 					if (!tile.Special) break;
 					output += Player.Government.SpecialResourceTradeBonus;
@@ -1487,7 +1491,7 @@ namespace CivOne
 			bool banked = production is IBuilding && WonderBank > 0 && (beaten || CurrentProduction is IBuilding);
 			if (!switchingWonders && !wonderFinishedHere && !banked && CurrentProduction is not null && CurrentProduction.GetType() != production.GetType())
 			{
-				if (Settings.Instance.ProductionChangePenalty) Shields = 0;
+				if (Game.Has(Choices.ProductionPenalty)) Shields = 0;
 				WonderBank = 0;
 			}
 			CurrentProduction = production;
@@ -2578,7 +2582,7 @@ namespace CivOne
 						if (foodIncome > 0)
 						{
 							bool blockedByAqueduct = (Size >= 7  && !HasBuilding<Aqueduct>());
-							bool blockedBySewer    = (Size >= 12 && !HasBuilding<SewerSystem>());
+							bool blockedBySewer    = (Size >= 12 && NeedsSewer);
 							bool blocked = blockedByAqueduct || blockedBySewer;
 							CelebrationRewardTurn = Game.GameTurn;
 							if (!blocked)
@@ -3001,7 +3005,7 @@ namespace CivOne
 						{
 							// 1/4: the replication bound does not hold. The goo seeds under
 							// the factory; the doubling clock starts (Game.ProcessGreyGoo).
-							bool goo = Settings.Instance.CursedWonders && Common.Random.Next(4) == 0;
+							bool goo = Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0;
 							if (goo)
 							{
 								Game.Instance.SeedGreyGoo(this);
@@ -3016,7 +3020,7 @@ namespace CivOne
 									"automatically, free of charge."));
 							}
 						}
-						if (wonder is Wonders.Oracle && Settings.Instance.CursedWonders && Common.Random.Next(4) == 0)
+						if (wonder is Wonders.Oracle && Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0)
 						{
 							// 1/4: the Oracle answers, and it is not Apollo (docs/cursed_wonders.md
 							// #11). True prophecies for the keeper, dread for the empire, until
@@ -3033,7 +3037,7 @@ namespace CivOne
 									"what it said first."));
 							};
 						}
-						if (wonder is Wonders.Stonehenge && Settings.Instance.CursedWonders && Common.Random.Next(4) == 0)
+						if (wonder is Wonders.Stonehenge && Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0)
 						{
 							// 1/4: the circle is a door (docs/cursed_wonders.md #5). The city
 							// is halved, a Guardian stands in the stones, and the tithe runs
@@ -3055,7 +3059,7 @@ namespace CivOne
 								};
 							}
 						}
-						if (wonder is Wonders.Pyramids && Settings.Instance.CursedWonders && Common.Random.Next(4) == 0)
+						if (wonder is Wonders.Pyramids && Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0)
 						{
 							// 1/4: the alignment is a beacon (docs/cursed_wonders.md #4).
 							// The wonder city is visited for the next four thousand years
@@ -3075,7 +3079,7 @@ namespace CivOne
 									"by night. They do not move."));
 							};
 						}
-						if (wonder is Wonders.Lighthouse && Settings.Instance.CursedWonders && Common.Random.Next(4) == 0)
+						if (wonder is Wonders.Lighthouse && Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0)
 						{
 							// 1/4: the light carries farther than intended (docs/cursed_wonders.md
 							// #8). Something in the deep answers; it hunts until slain.
@@ -3095,7 +3099,7 @@ namespace CivOne
 								};
 							}
 						}
-						if (wonder is Wonders.GreatWall && Settings.Instance.CursedWonders && Common.Random.Next(4) == 0)
+						if (wonder is Wonders.GreatWall && Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0)
 						{
 							// 1/4: the wall was not built to keep them out (docs/cursed_wonders.md
 							// #9) — raids double on the builder's continent for sixty turns.
@@ -3106,7 +3110,7 @@ namespace CivOne
 								"Beyond it, the herdsmen report",
 								"fires moving closer."));
 						}
-						if (wonder is Wonders.CureForCancer && Settings.Instance.CursedWonders && Common.Random.Next(4) == 0)
+						if (wonder is Wonders.CureForCancer && Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0)
 						{
 							// 1/4: it cures slightly more than cancer (docs #10) — every city
 							// +2 population at once, the granaries emptied by celebration.
@@ -3121,7 +3125,7 @@ namespace CivOne
 								"Population soars overnight.",
 								"The granaries stand empty."));
 						}
-						if (wonder is Wonders.IsaacNewtonsCollege && Settings.Instance.CursedWonders && Common.Random.Next(4) == 0)
+						if (wonder is Wonders.IsaacNewtonsCollege && Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0)
 						{
 							// 1/4: the *other* research succeeds (docs #7) — a temporal anomaly
 							// settles on the College city for fifty turns (Game.ProcessAnomaly).
@@ -3140,7 +3144,7 @@ namespace CivOne
 									$"in {anomalyCity}."));
 							};
 						}
-						if (wonder is Wonders.ShakespearesTheatre && Settings.Instance.CursedWonders && Common.Random.Next(4) == 0)
+						if (wonder is Wonders.ShakespearesTheatre && Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0)
 						{
 							// 1/4: the debut play is the wrong play (docs/cursed_wonders.md #6).
 							// The madness starts here and travels the trade routes; a Cathedral
@@ -3164,7 +3168,7 @@ namespace CivOne
 							// 1/4: the outbreak of Social Media (docs/cursed_wonders.md #2).
 							// The split resolves immediately for any builder; too-small
 							// empires can't schism and quietly get the blessing.
-							Player? splinter = Settings.Instance.CursedWonders && Common.Random.Next(4) == 0
+							Player? splinter = Game.Has(Choices.CursedWonders) && Common.Random.Next(4) == 0
 								? Game.Instance.ExecuteSocialMediaSchism(Player, this)
 								: null;
 							if (splinter is not null)

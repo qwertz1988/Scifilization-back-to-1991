@@ -57,7 +57,7 @@ namespace CivOne.Screens
 				_optionRects[i] = row;
 			}
 			for (int s = 0; s < _step; s++)
-				this.DrawText($"{Steps[s].Question.Substring(0, 1)}{Steps[s].Question.Substring(1).ToLower()}: {Steps[s].Options[_confirmed[s]]}",
+				this.DrawText($"{Steps[s].Question.Substring(0, 1)}{Steps[s].Question.Substring(1).ToLower()}: {Answer(s)}",
 					0, white, x + 4, y + height + 6 + s * line);
 			return true;
 		}

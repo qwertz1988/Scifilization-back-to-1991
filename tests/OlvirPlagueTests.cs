@@ -125,8 +125,8 @@ namespace CivOne.Tests
 
 		private static int Rolls(Game g, bool cursed)
 		{
-			bool was = Settings.Instance.CursedWonders;
-			Settings.Instance.CursedWonders = cursed;
+			Choices was = g.Choices;
+			g.Choices = cursed ? was | Choices.CursedWonders : was & ~Choices.CursedWonders;
 			try
 			{
 				int hits = 0;
@@ -138,7 +138,7 @@ namespace CivOne.Tests
 				}
 				return hits;
 			}
-			finally { Settings.Instance.CursedWonders = was; }
+			finally { g.Choices = was; }
 		}
 
 		// About 50 of 200 at one in four; outside 10..120 is past any honest dice.

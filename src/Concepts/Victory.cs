@@ -56,7 +56,7 @@ namespace CivOne.Concepts
 			"arriving, and arriving is not",
 			"winning. A ship in flight dies",
 			"with its home city; the colony",
-			"must then be supplied 20 years by",
+			"must then be supplied 20 turns by",
 			"a city with MISSION CONTROL. Lose",
 			"it and the count begins again.",
 			"",

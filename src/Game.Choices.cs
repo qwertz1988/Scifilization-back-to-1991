@@ -1,0 +1,49 @@
+// Scifilization, original-graphics fork. GPL-3.0-or-later, see LICENSE and NOTICE.
+
+using CivOne.Buildings;
+using CivOne.Civilizations;
+using CivOne.Enums;
+using CivOne.Units;
+using CivOne.Wonders;
+
+namespace CivOne
+{
+	public partial class Game
+	{
+		internal Choices Choices = Choices.Default;
+
+		// Before the first game there is nothing to leave out.
+		internal static bool Has(Choices choice) => ((Started ? Instance.Choices : Choices.Default) & choice) != 0;
+
+		// A game of 1991 builds what 1991 had. The visitors' story brings its own buildings along, and
+		// the visitors themselves, the Barbarians included, are not bound by the choice.
+		internal static bool Allows(IProduction production, ICivilization? builder = null) =>
+			!OriginalTree || IsOf1991(production)
+			|| builder is not null && !BaseCivilization.IsNation(builder.Id)
+			|| Instance.Aliens && (production is Observatory or MissionControl or Starlab or IDomeComponent);
+
+		// Without the visitors the race to space is that of 1991: Apollo and the parts are enough, the
+		// first ship to land wins, and it is lost when its capital falls. Their fuel is not needed.
+		internal bool SpaceRaceOf1991 => !Aliens;
+		internal bool ShipsHaveFuel(int player) => SpaceRaceOf1991 || Progress(player).HasExoticFuel;
+
+		internal static bool IsOf1991(IProduction production) => production switch
+		{
+			IUnit unit => unit.Type <= UnitType.Caravan,
+			IBuilding building => (Building)building.Id <= Building.SSModule,
+			IWonder wonder => wonder is Pyramids or HangingGardens or Colossus or Lighthouse or GreatLibrary or Oracle or GreatWall
+				or MagellansExpedition or MichelangelosChapel or CopernicusObservatory or ShakespearesTheatre or DarwinsVoyage
+				or IsaacNewtonsCollege or JSBachsCathedral or HooverDam or WomensSuffrage or ManhattanProject or UnitedNations
+				or ApolloProgram or CureForCancer,
+			_ => true
+		};
+
+		// The fourteen of 1991 have the first numbers and those the fork brought back.
+		internal static bool IsNationOf1991(ICivilization civ) => (Civilization)civ.Id is Civilization.Romans or Civilization.Babylonians
+			or Civilization.Germans or Civilization.Egyptians or Civilization.Americans or Civilization.Greeks or Civilization.Indians
+			or Civilization.Russians or Civilization.Zulus or Civilization.French or Civilization.Aztecs or Civilization.Chinese
+			or Civilization.English or Civilization.Mongols;
+
+		internal bool MayJoin(ICivilization civ) => BaseCivilization.IsNation(civ.Id) && ((Choices & Choices.AllNations) != 0 || IsNationOf1991(civ));
+	}
+}

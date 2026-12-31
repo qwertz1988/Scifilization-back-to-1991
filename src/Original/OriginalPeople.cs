@@ -18,11 +18,11 @@ namespace CivOne.Original
 	{
 		public const int PortraitWidth = 139, PortraitHeight = 133;
 
-		// The twelve leaders both games have: the sheet, and where a changed face goes.
+		// The leaders both games have: the sheet, and where a changed face goes.
 		private static (int Sheet, int X, int Y)? Place(ILeader leader) => leader switch
 		{
 			Elizabeth => (0, 43, 29), Ramesses => (1, 49, 29), Gandhi => (2, 43, 33), Shaka => (3, 41, 29),
-			Lincoln => (4, 38, 20), Genghis => (5, 40, 46), Hammurabi => (7, 38, 37), Montezuma => (9, 34, 35),
+			Lincoln => (4, 38, 20), Genghis => (5, 40, 46), Mao => (6, 37, 32), Hammurabi => (7, 38, 37), Stalin => (8, 40, 26), Montezuma => (9, 34, 35),
 			Caesar => (10, 40, 22), Napoleon => (11, 34, 42), Frederick => (12, 38, 22), Alexander => (13, 41, 19),
 			_ => null
 		};

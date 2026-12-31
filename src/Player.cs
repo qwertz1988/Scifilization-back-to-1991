@@ -504,7 +504,7 @@ namespace CivOne
 				// more science, so on the 320-wide Epic map the world reached Electronics around
 				// 650 AD (game aa0eb1a5, Oct 2026). The price scales with the map like the target.
 				int mapScale = Math.Max(1, Map.WIDTH / 80);
-				int cost = diffFactor * 2 * (_advances.Count() + 1) * (Common.TurnToYear(Game.Instance.GameTurn) > 0 ? 2 : 1) * mapScale;
+				int cost = diffFactor * 2 * (_advances.Count() + 1) * (Common.NormalYear(Game.Instance.GameTurn) > 0 ? 2 : 1) * mapScale;
 				return (short)Math.Min(short.MaxValue, Math.Max(12, cost));
 			}
 		}
@@ -983,7 +983,8 @@ namespace CivOne
 		private bool UnitAvailable(IUnit unit)
 		{
 			// Determine if the unit is obsolete
-			if (_advances.Any(a => unit.ObsoleteTech is not null && unit.ObsoleteTech.Id == a))
+			// In a game of 1991 no drone replaces the Fighter.
+			if (_advances.Any(a => unit.ObsoleteTech is not null && unit.ObsoleteTech.Id == a) && !(unit is Fighter && Game.OriginalTree))
 				return false;
 			
 			// Require Manhattan Project to be built for Nuclear unit. Not the Federation's:
@@ -1044,7 +1045,7 @@ namespace CivOne
 			{
 				// Spaceship is a response to the Tau Ceti threat — not available until
 				// the approach warning has fired and the decision is contextualized.
-				if (!Game.Instance.SETISignalReceived || Game.Instance.DomeAssignments.Count == 0)
+				if (!Game.Instance.SpaceRaceOf1991 && (!Game.Instance.SETISignalReceived || Game.Instance.DomeAssignments.Count == 0))
 					return false;
 				// Requires Apollo Program
 				if (!Game.Instance.WonderBuilt<ApolloProgram>())
@@ -1068,7 +1069,7 @@ namespace CivOne
 				// century: landfall t480 -> fuel t500 -> launch ~t610 -> win ~t675, inside the
 				// t730 deadline. The speed limit stays, because a civ that gets the fuel late
 				// should still be racing the clock rather than merely waiting for it.
-				if (!Game.Progress(Game.PlayerNumber(this)).HasExoticFuel)
+				if (!Game.Instance.ShipsHaveFuel(Game.PlayerNumber(this)))
 					return false;
 
 				// Hull limits (Game.MAX_SS_*). Completed parts are never added to the city's
@@ -1191,6 +1192,7 @@ namespace CivOne
 
 		public bool ProductionAvailable(IProduction production)
 		{
+			if (!Game.Allows(production, Civilization)) return false;
 			if (production is IUnit)
 				return UnitAvailable((production as IUnit)!);
 			if (production is IBuilding)
@@ -1606,7 +1608,9 @@ namespace CivOne
 			// Kept on the Player rather than written into the (shared) civilization
 			// instance — Common.Civilizations is cached, so mutating Leader.Name here
 			// would leak a custom name into menus and later games.
-			_customLeaderName = customLeaderName;
+			// The people's own leader is no custom name, or he would keep it when the graphics change him.
+			_customLeaderName = customLeaderName is not null && (civilization as Civilizations.BaseCivilization)?.IsLeaderName(customLeaderName) == true
+				? null : customLeaderName;
 			_tribeName = customTribeName ?? _civilization.Name;
 			_tribeNamePlural = customTribeNamePlural ?? _civilization.NamePlural;
 			Government = new Despotism();

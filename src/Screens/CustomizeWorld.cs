@@ -8,6 +8,7 @@
 // work. If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
 using System.Drawing;
+using System.Linq;
 using CivOne.Enums;
 using CivOne.Events;
 using CivOne.Graphics;
@@ -29,7 +30,7 @@ namespace CivOne.Screens
 
 		private static readonly (string Question, string[] Options)[] Steps =
 		[
-			("MAP SIZE",    ["Tiny (40x25)", "Small (60x40)", "Normal (80x50)", "Large (120x75)", "Huge (160x100)", "Epic (320x200)"]),
+			("MAP SIZE",    MapSizes.Select(m => $"{m.Label}: {Common.LengthFor(m.Size.Width)} turns").ToArray()),
 			("LAND MASS",   ["Small", "Normal", "Large"]),
 			("TEMPERATURE", ["Cool", "Temperate", "Warm"]),
 			("CLIMATE",     ["Arid", "Normal", "Wet"]),
@@ -37,8 +38,8 @@ namespace CivOne.Screens
 		];
 
 		private int _step = 0;
-		private int _cursor = 2;
-		private readonly int[] _confirmed = [2, 1, 1, 1, 1];
+		private int _cursor;
+		private readonly int[] _confirmed = Answers(Settings.Instance.World) ?? [2, 1, 1, 1, 1];
 		private bool _hasUpdate = true;
 		private bool _closing = false;
 
@@ -56,8 +57,8 @@ namespace CivOne.Screens
 				if (!HandleScreenFadeOut())
 				{
 					Destroy();
-					Size sz = MapSizes[_confirmed[0]].Size;
-					Map.Generate(_confirmed[1], _confirmed[2], _confirmed[3], _confirmed[4], sz.Width, sz.Height);
+					Settings.World = string.Join(",", _confirmed);
+					Generate(_confirmed);
 					Common.AddScreen(new AurigaIntroScreen());
 				}
 				return true;
@@ -69,6 +70,26 @@ namespace CivOne.Screens
 			Draw();
 			return true;
 		}
+
+		// The answers that a setting holds, or null where it holds none.
+		internal static int[]? Answers(string world)
+		{
+			string[] parts = world.Split(',');
+			var answers = new int[Steps.Length];
+			if (parts.Length != Steps.Length) return null;
+			for (int i = 0; i < parts.Length; i++)
+				if (!int.TryParse(parts[i], out answers[i]) || answers[i] < 0 || answers[i] >= Steps[i].Options.Length) return null;
+			return answers;
+		}
+
+		internal static void Generate(int[] answers)
+		{
+			Size size = MapSizes[answers[0]].Size;
+			Map.Instance.Generate(answers[1], answers[2], answers[3], answers[4], size.Width, size.Height);
+		}
+
+		// Without the turns, for which the narrow line has no room.
+		private string Answer(int step) => Steps[step].Options[_confirmed[step]].Split(':')[0];
 
 		private void Draw()
 		{
@@ -119,7 +140,7 @@ namespace CivOne.Screens
 				for (int s = 0; s < _step; s++)
 				{
 					string lbl = Steps[s].Question;
-					string val = Steps[s].Options[_confirmed[s]];
+					string val = Answer(s);
 					this.DrawCassetteField(lbl, val, cx, cy, cw, font, CassetteTheme.PHOS_DIM);
 					cy += fh + 4;
 				}
@@ -189,6 +210,7 @@ namespace CivOne.Screens
 			if (_step == 0)
 			{
 				Destroy();
+				Common.AddScreen(Credits.AtMenu());
 				return;
 			}
 			_step--;
@@ -198,6 +220,7 @@ namespace CivOne.Screens
 
 		public CustomizeWorld() : base(MouseCursor.Pointer)
 		{
+			_cursor = _confirmed[0];
 			using Palette p = Common.DefaultPalette;
 			using (Palette cassette = CassetteTheme.CreatePalette())
 				p.MergePalette(cassette, 1, 17);

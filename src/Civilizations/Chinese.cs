@@ -14,6 +14,9 @@ namespace CivOne.Civilizations
 {
 	internal class Chinese : BaseCivilization<Deng>
 	{
+		private static readonly ILeader _mao = new Mao();
+		protected override ILeader? LeaderOf1991 => _mao;
+
 		public Chinese() : base(Civilization.Chinese, "Chinese", "Chinese")
 		{
 			StartX = 66;
