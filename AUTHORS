@@ -54,12 +54,13 @@ Portions of the fork's code were written with the assistance of Claude
 reviewed and accepted the work.
 
 
-Original-graphics fork — GPL-3.0-or-later, 2026
+Scifilization - back to 1991 — GPL-3.0-or-later, 2026
 -----------------------------------------------
 
     qwertz1988                                                     2026
 
 Reads the 1991 game's art from the player's own copy (src/Original/) and changes
 some rules, see CHANGELOG.md. Written with the assistance of Claude (Anthropic).
+The 18 new leader portraits were generated with ChatGPT and Gemini, see PROVENANCE.md.
 The file formats and sheet positions come from CivOne (Stefan Wouters and
 contributors) and from ChrisWiGit/CivOne, both CC0 1.0.

@@ -6,7 +6,7 @@ version 3 or later. The full text is in LICENSE.
 
 Copyright (C) 2026 Michael Werneburg and contributors (see AUTHORS).
 
-The code in src/Original/ belongs to the original-graphics fork of this project
+The code in src/Original/ belongs to "Scifilization - back to 1991", a fork of this project
 and is GPL-3.0-or-later too. The layout of the 1991 game's files and picture
 sheets was learned from CivOne and from Christian Wimmer's fork of it, from files
 both offer under CC0 1.0. No file of the 1991 game is part of this project.

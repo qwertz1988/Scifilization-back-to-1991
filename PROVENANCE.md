@@ -58,11 +58,15 @@ project; no stronger claim is intended.
 
 ## Pictures of the original-graphics fork
 
-`resources/new_art.png`, `resources/scenes/` and `resources/people/` are drawn by the
+`resources/new_art.png`, `resources/scenes/` and the visitors in `resources/people/` are drawn by the
 Python scripts in `tools/new_art/`. The event scenes and the five visitors
 (`skynet`, `the_*`) start from this project's own plates in `event_art` and
-`leader_art`; the 18 human leaders are painted from nothing, without a photograph.
-None contains pixels of the 1991 game.
+`leader_art`. None contains pixels of the 1991 game.
+
+The 18 human leaders in `resources/people/` were generated with ChatGPT (Trotsky) and
+Gemini (the other 17) from written descriptions and samples of the wanted style.
+`tools/new_art/take_leader.py` cuts them out and shrinks them. They are AI-generated
+pictures and contain no pixels copied from the 1991 game.
 
 ## Map data
 

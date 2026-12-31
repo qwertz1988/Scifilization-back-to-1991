@@ -1,6 +1,6 @@
 # Changelog
 
-Changes of this fork (branch `original-graphics`) against
+Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
 [Scifilization](https://github.com/mwerneburg/Scifilization) 2.5.0.
 
 ## Unreleased
@@ -87,8 +87,9 @@ Changes of this fork (branch `original-graphics`) against
   (any key skips it, `--skip-credits` turns it off).
 - With those files, 53 event pictures have the colours and grain of 1991, coloured from
   Scifilization's own plates, with long captions on several lines. The 18 leaders the
-  original did not have are painted anew, each with a neutral, a smiling and an angry
-  face, and the five visitors are in colour (tools/new_art/pack_scenes.py).
+  original did not have are new, generated with ChatGPT and Gemini after descriptions of
+  the real people, each with a neutral, a smiling and an angry face
+  (tools/new_art/take_leader.py), and the five visitors are in colour (tools/new_art/pack_scenes.py).
 - The files of the 1991 game are found by themselves in a folder beside the program (`Civ1` in the
   download), also inside further folders. Without them the first start asks once.
 - tools/package_windows.ps1 builds a download for Windows that is only unpacked and started.
@@ -113,8 +114,8 @@ Changes of this fork (branch `original-graphics`) against
   treasury, corruption, output, culture and the governor in a Data panel (a page of
   its own at 320x200). Sell a building with the red mark beside it.
 - With those files, the 12 leaders that both games have receive you in the throne room of
-  their government, with their changing faces. The other leaders keep Scifilization's
-  portrait, as an old photograph in a gold frame. The ministers of 1991 bring their
+  their government, with their changing faces. The other leaders stand
+  there too, in portraits of our own. The ministers of 1991 bring their
   messages, and stand in the title bar of their reports.
 - With those files, everything that the 1991 game did not have is drawn in its style:
   the added buildings and wonders (city screen and Civilopedia), inventions, units,

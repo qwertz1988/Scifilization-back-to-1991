@@ -19,7 +19,7 @@ namespace CivOne.Screens
 			("CivOne, fire-eggs fork", "2019-2022", new[] { "Kevin Routley" }),
 			("CivOneX", "since 2025", new[] { "Christian Wimmer (ChrisWiGit)" }),
 			("Scifilization", "2026", new[] { "Michael Werneburg" }),
-			("Back to 1991", "December 2026", new[] { "qwertz1988" }),
+			("Scifilization - back to 1991", "December 2026", new[] { "qwertz1988" }),
 		};
 
 		private bool _drawn;

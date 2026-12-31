@@ -313,6 +313,19 @@ namespace CivOne.Tests
 			Assert.True(Menu.Y >= top);
 		}
 
+		// The frame of 1991 is empty behind the box, a low box would let that show.
+		[Fact]
+		public void AShortAnswerStillFillsTheFrame()
+		{
+			_me.Gold = 60;
+			_them.Gold = 0;
+			Open();
+			Pick("Accept our gift");
+			Pick("Give gold");
+			Assert.True(Choices.Length <= 2, string.Join(", ", Choices));
+			Assert.True((int)typeof(King).GetProperty("BoxHeight", Any)!.GetValue(_king)! >= 60);
+		}
+
 		[Fact]
 		public void GoldBuysGoodwill()
 		{

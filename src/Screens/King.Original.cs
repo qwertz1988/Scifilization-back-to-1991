@@ -44,7 +44,8 @@ namespace CivOne.Screens
 		private int SceneX => (Width - SceneWidth) / 2;
 		private int SceneY => Math.Max(0, (Height - SceneHeight) / 2);
 		private int BoxX => (Width - _boxWidth) / 2;
-		private int BoxHeight => 2 * Edge + 3 + (_speechLines.Length + _rows) * LineHeight;
+		private int BoxHeight => Math.Max(LeastBox, 2 * Edge + 3 + (_speechLines.Length + _rows) * LineHeight);
+		private const int LeastBox = 60; // a lower box leaves the frame's empty inside showing above it
 		private int BoxY => SceneY + SceneHeight - 2 - BoxHeight;
 		private int RowsBelow => (SceneHeight - 16) / LineHeight - _speechLines.Length;
 

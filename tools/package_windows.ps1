@@ -1,12 +1,12 @@
 # Builds the Windows x64 zip on Windows:  pwsh tools/package_windows.ps1 [-Sdl <path to SDL2.dll>]
-# Output: bin/Scifilization-Back-to-1991-<name>-windows-x64.zip (bin/ is git-ignored) with a folder
+# Output: bin/Scifilization-back-to-1991-<name>-windows-x64.zip (bin/ is git-ignored) with a folder
 # that is only unpacked and started: no .NET and no setup needed.
 # Without -Sdl, SDL2 is downloaded from its official release and checked against its checksum.
 param([string]$Sdl, [string]$Name = "beta1")
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 $out = "bin/package-windows"
-$dir = "$out/Scifilization Back to 1991"
+$dir = "$out/Scifilization - back to 1991"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force "$dir/Civ1" | Out-Null
 
@@ -26,7 +26,7 @@ Copy-Item $Sdl "$dir/SDL2.dll"
 Copy-Item LICENSE, NOTICE, AUTHORS $dir
 Set-Content "$dir/Civ1/Put your Civ 1 files here.txt" "Copy the files of your own Civilization (DOS, 1991) into this folder. The game then uses their graphics and music."
 Set-Content "$dir/START HERE.txt" @"
-SCIFILIZATION, BACK TO 1991 (beta)
+Scifilization - back to 1991 (beta)
 
 1. Own Civilization of 1991 for DOS? Copy its files into the folder Civ1.
    No copy? Skip this. The game then has Scifilization's own look.
@@ -37,7 +37,7 @@ This is a beta and can contain many bugs. Save often.
 "@
 $bad = Get-ChildItem $dir -Recurse -File | Where-Object { $_.Extension -match '^\.(pic|pal|cv|cvl|sve|map)$' }
 if ($bad) { throw "files of the original game in the package: $bad" }
-$file = "bin/Scifilization-Back-to-1991-$Name-windows-x64.zip"
+$file = "bin/Scifilization-back-to-1991-$Name-windows-x64.zip"
 if (Test-Path $file) { Remove-Item $file }
 Compress-Archive $dir $file
 "$file ($([math]::Round((Get-Item $file).Length / 1MB)) MB)"
