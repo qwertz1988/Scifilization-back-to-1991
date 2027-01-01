@@ -27,6 +27,13 @@ namespace CivOne.Units
 			"",
 			"The ground it touches is left",
 			"POLLUTED.",
+			"",
+			"With NUCLEAR DETERRENCE, every",
+			"nation that can reach the striker",
+			"answers with TWO missiles. Those",
+			"on SUBMARINES survive any attack,",
+			"so nations leave their owner in",
+			"peace.",
 		};
 
 		private static readonly string[] _page2 =

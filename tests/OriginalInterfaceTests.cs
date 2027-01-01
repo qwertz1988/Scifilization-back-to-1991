@@ -134,6 +134,7 @@ namespace CivOne.Tests
 			["save"] = () => new SaveGame(),
 			["score"] = () => new CivilizationScore(),
 			["military"] = () => new MilitaryStatus(),
+			["agency"] = () => new AtomicAgency(),
 			["battles"] = () => new MilitaryLosses(),
 			["spies"] = () => new IntelligenceReport(),
 			["mood"] = () => new AttitudeSurvey(),

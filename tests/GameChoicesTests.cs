@@ -330,7 +330,7 @@ namespace CivOne.Tests
 			Settings.Instance.Choices = Choices.Palace;
 			Sim.ResetState();
 			Assert.True(Game.LoadCos(path));
-			Assert.Equal(Choices.All & ~(Choices.CursedWonders | Choices.ProductionPenalty), Game.Instance.Choices | Choices.WarUntilTreaty);
+			Assert.Equal(Choices.All & ~(Choices.CursedWonders | Choices.ProductionPenalty | Choices.NuclearBalance), Game.Instance.Choices | Choices.WarUntilTreaty);
 		}
 
 		[Theory]

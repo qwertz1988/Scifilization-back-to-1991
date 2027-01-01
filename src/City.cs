@@ -2736,6 +2736,12 @@ namespace CivOne
 			{
 				IUnit[] homeUnits = Units;
 				int maxDistance = homeUnits.Max(u => Common.DistanceToTile(X, Y, u.X, u.Y));
+				// A computer player gives up its missiles last (AI.Nuclear).
+				if (Human != Owner && Game.NuclearBalance && homeUnits.Where(u => u is not Nuclear).ToArray() is { Length: > 1 } others)
+				{
+					homeUnits = others;
+					maxDistance = homeUnits.Max(u => Common.DistanceToTile(X, Y, u.X, u.Y));
+				}
 				IUnit unit = homeUnits.Last(u => Common.DistanceToTile(X, Y, u.X, u.Y) == maxDistance);
 				DecisionLogger.LogDisband(this, unit, maxDistance);
 				if (Human == Owner)

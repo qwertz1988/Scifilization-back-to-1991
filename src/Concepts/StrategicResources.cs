@@ -53,7 +53,7 @@ namespace CivOne.Concepts
 			"SALT: Granary.",
 			"IRON: Cannon, Artillery, Ironclad.",
 			"COAL: Factory, Power Plant.",
-			"OIL: Armor, Fighter, Bomber, Cruiser,",
+			"OIL: Armor, Fighter, Bombers, Cruiser,",
 			"Battleship, Submarine, Carrier,",
 			"Transport.",
 			"",

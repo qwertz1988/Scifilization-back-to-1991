@@ -98,4 +98,15 @@ def dragoon(coat, mane):
 
 def Dragoons(): return dragoon('grey', 'coal')   # the user's choice of three coats
 
-ALL = {n: f for n, f in list(globals().items()) if n in ('MobileSam', 'AttackHelicopter', 'MachineGunners', 'Pikemen', 'Dragoons')}
+def StealthBomber():
+    """A black flying wing over the clouds, banking."""
+    p = Portrait(26); q = p.layer()
+    wing = q.poly([(84, 45), (143, 21), (137, 15), (112, 25), (101, 18), (83, 27), (64, 17), (52, 24), (17, 12), (11, 18)]); q.round(wing, 'ash', 6, .0, .62, .12); q.edge(wing, (16, 16, 22), .8)
+    q.fade(q.poly([(84, 45), (11, 18), (14, 16.6), (84, 41)]), 'grey', (11, 18), (84, 45), .9, .3); q.fade(q.poly([(84, 45), (143, 21), (140.6, 19), (84, 41)]), 'grey', (143, 21), (84, 45), .7, .25)
+    q.round(q.poly([(84, 42), (94, 34), (91, 25), (83, 27), (74, 25), (73, 33)], True), 'ash', 6, .1, 1.); q.fade(q.poly([(84, 40.6), (90, 36), (84, 34), (78, 35.6)], True), 'teal', (80, 35), (89, 40), .95, .2)
+    for x, y in ((67, 29), (101, 29)): q.round(q.ell(x, y, 5.4, 2.8), 'ash', 3, .0, .9); q.flat(q.ell(x + (1 if x < 84 else -1), y + 1.6, 3.4, 1.1), 'coal', .0)
+    [q.put(q.stroke(s, .6, False) * wing, (14, 14, 18), .6) for s in ([(52, 24), (60, 36)], [(112, 25), (106, 35)], [(30, 17), (34, 26)], [(127, 19), (124, 28)])]
+    for x, y, r in ((30, 50, 22), (64, 54, 26), (104, 52, 24), (136, 50, 18)): p.put(p.ell(x, y, r, 6), (226, 230, 236), .6)
+    p.over(q); return p
+
+ALL = {n: f for n, f in list(globals().items()) if n in ('StealthBomber', 'MobileSam', 'AttackHelicopter', 'MachineGunners', 'Pikemen', 'Dragoons')}

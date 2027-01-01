@@ -1329,7 +1329,9 @@ namespace CivOne
 
 		internal static bool IsMilitary(IUnit u)
 			=> u.Role is UnitRole.LandAttack or UnitRole.Defense or UnitRole.SeaAttack or UnitRole.AirAttack
-			   && u is not Explorer;
+			   && u is not Explorer
+			   // Deterrents are no army: the peacetime ceiling neither forbids nor scraps them.
+			   && !(u is Nuclear or Submarine && Game.NuclearBalance);
 
 		// A war raises the ceiling only for the cities on its front: those with an enemy city
 		// within this many tiles. On the t653 save of game cea9d583 every civ on Earth was at war
@@ -1577,7 +1579,7 @@ namespace CivOne
 			City? target = human.Cities
 				.Where(c => Player.Visible(c.X, c.Y) && silos.Any(u => Common.DistanceToTile(u.X, u.Y, c.X, c.Y) <= u.Move))
 				.OrderBy(Reach).FirstOrDefault();
-			if (target is null) return;
+			if (target is null || Restrained(human)) return;
 
 			(Player.ThreatX, Player.ThreatY, Player.ThreatLaunchTurn) = (target.X, target.Y, Game.GameTurn + UltimatumTurns);
 			Log($"{Player.TribeName}: nuclear ultimatum, cede {target.Name} by turn {Player.ThreatLaunchTurn}");
@@ -2319,7 +2321,7 @@ namespace CivOne
 						// stalemate or a loss of territory, so it went.
 						Player.WarTurnsWith.TryGetValue(Game.PlayerNumber(enemy), out int warTurns);
 						bool stalemate = warTurns > 30 && Player.Cities.Length >= _peacetimeCities;
-						if (!(losingTerritory || stalemate || united)) continue;
+						if (!(losingTerritory || stalemate || united || Deterred(enemy))) continue;
 
 						int peaceChance = losingTerritory ? 30 : 25;
 						if (Common.Random.Next(100) < peaceChance)
@@ -2461,7 +2463,7 @@ namespace CivOne
 				// headless games lost 571 of 596 that way (Dec 2026).
 				if (Player.HasPeaceTreaty(enemy)) continue;
 				if (outsidersAbroad && !Game.IsOutsider(enemy)) continue;
-				if (!IsNeighbor(enemy)) continue;
+				if (!IsNeighbor(enemy) || Deterred(enemy)) continue;
 				bool fascist = Player.Government is Gov.Fascism;
 				if (enemy.HasWonder<UnitedNations>() && !fascist) continue;   // the UN does not shield you from it
 
@@ -3968,7 +3970,7 @@ namespace CivOne
 			int HomeFrom(int x, int y) => Player.Cities.Length == 0 ? 99 : Player.Cities.Min(c => Common.DistanceToTile(c.X, c.Y, x, y));
 			IUnit? mark = unit.AttacksMade >= AttackHelicopter.AttacksPerTurn ? null : Game.GetUnits()
 				.Where(u => u.Owner != own && (u.Owner == 0 || Player.IsAtWar(Game.GetPlayer(u.Owner)))
-				         && To(u.X, u.Y) <= unit.MovesLeft && u.Tile is not null && Player.Visible(u.X, u.Y)
+				         && To(u.X, u.Y) <= unit.MovesLeft && u.Tile is not null && Player.Visible(u.X, u.Y) && !StealthBomber.HiddenFrom(u, Player)
 				         && (To(u.X, u.Y) + HomeFrom(u.X, u.Y) <= unit.MovesLeft || u.Tile.GetBorderTiles().All(t => t is null || !t.IsOcean))
 				         && unit.MayAttack(u.Tile) && unit.EvenOrBetter(u.Tile))
 				.OrderByDescending(u => AttackHelicopter.Armoured(u)).ThenBy(u => To(u.X, u.Y)).FirstOrDefault();
@@ -4039,8 +4041,10 @@ namespace CivOne
 				             : warhead
 				             ? (_attackTarget is not null && u.X == _attackTarget.X && u.Y == _attackTarget.Y) || SeaLockedEnemy(u.Tile)
 				               || (Player.Civilization is Federation && u.Tile.City is not null)   // the last stand takes any city
-				             : u.Tile.City?.HasBuilding<SamBattery>() != true)   // a SAM cannot stop a warhead
-				         && !(unit is Nuclear && SdiDefense.Over(u.X, u.Y, own) is not null)   // it would be shot down
+				             : unit is StealthBomber || u.Tile.City?.HasBuilding<SamBattery>() != true)   // a SAM cannot stop a warhead
+				         && !StealthBomber.HiddenFrom(u, Player)
+				         && !(warhead && (SdiDefense.Over(u.X, u.Y, own) is not null   // it would be shot down
+				             || Restrained(Game.GetPlayer(u.Tile.City?.Owner ?? u.Owner))))
 				         && Common.DistanceToTile(unit.X, unit.Y, u.X, u.Y) <= fuel
 				         && (expendable || (Common.DistanceToTile(unit.X, unit.Y, u.X, u.Y) <= unit.MovesLeft
 				                            && Common.DistanceToTile(unit.X, unit.Y, u.X, u.Y) + HomeFrom(u) <= fuel)))
@@ -5142,6 +5146,8 @@ namespace CivOne
 		// counts them, unlike missiles and drones — so the general plan asks the Senate.
 		// Counts the ones on order too: every city replans alone, and a cap on the finished
 		// units alone lets a 119-city empire start 119 at once.
+		private IProduction BestBomber() => Player.ProductionAvailable(new StealthBomber()) ? new StealthBomber() : new Bomber();
+
 		private bool BombersShort()
 		{
 			if (!Player.ProductionAvailable(new Bomber())) return false;
@@ -5274,6 +5280,9 @@ namespace CivOne
 				IWonder library = new GreatLibrary();
 				if (Buildable(library)) return library;
 			}
+
+			// The strongest weapon of all, for everybody, and so for us (AI.Nuclear).
+			if (Balances && Player.HasAdvance<Rocketry>() && Buildable(new ManhattanProject())) return new ManhattanProject();
 
 			// Power tier: empire-wide passives whose value scales with city count and
 			// needs no follow-up decisions. Any civ with a wonder-capable city should
@@ -5620,6 +5629,7 @@ namespace CivOne
 
 			// The desperado's deterrent: a Fascist state builds a few warheads (ConsiderUltimatum).
 			if (DesperadoWarheadsShort()) Consider(new Nuclear());
+			if (defenders > 0 && !hostileNear && DeterrentOrder(city) is IProduction deterrent) Consider(deterrent);
 
 			ConsiderHunter(city, threatOwnId, Consider);
 
@@ -6035,7 +6045,7 @@ namespace CivOne
 
 				if (WarheadsShort()) consider(new Nuclear());
 				if (Player.ProductionAvailable(new HoverTank())) consider(new HoverTank());
-				if (BombersShort()) consider(new Bomber());
+				if (BombersShort()) consider(BestBomber());
 				// Sabotage is a tool, not a doctrine — one agent per two cities is plenty.
 				// They were building them regardless of use: 84 Diplomats produced by a
 				// faction that returns early from every diplomatic path (AI.Strategy:1072),
@@ -6082,7 +6092,7 @@ namespace CivOne
 						if (!Game.WonderBuilt(w) && Player.ProductionAvailable(w)) { consider(w); break; }
 
 				if (Player.ProductionAvailable(new HoverTank())) consider(new HoverTank());
-				if (BombersShort()) consider(new Bomber());
+				if (BombersShort()) consider(BestBomber());
 				if (Player.ProductionAvailable(new Armor()))     consider(new Armor());
 				if (plan.Count == 0) consider(new Militia());
 				return true;
@@ -6405,7 +6415,7 @@ namespace CivOne
 					if (Player.HasAdvance<Rocketry>()) consider(new CruiseMissile());
 					if (Player.HasAdvance<Robotics>()) consider(new ReaperDrone());
 				}
-				if (SenateRaisesArmies && BombersShort()) consider(new Bomber());
+				if (SenateRaisesArmies && BombersShort()) consider(BestBomber());
 				if (SenateRaisesArmies && Short<AttackHelicopter>(new AttackHelicopter(), 5)) consider(new AttackHelicopter());
 				// Where no battery stands, and only when there is something to shoot at.
 				if (SomebodyIsFlying() && !city.HasBuilding<SamBattery>() && !city.Tile.Units.Any(u => u is MobileSam)
@@ -7057,7 +7067,7 @@ namespace CivOne
 		internal bool MissileBoatWanted(City city)
 		{
 			byte own = Game.PlayerNumber(Player);
-			return !Game.GetUnits().Any(u => u.Owner == own && u is Submarine)
+			return DeterrentBoatWanted(city) || !Game.GetUnits().Any(u => u.Owner == own && u is Submarine)
 				&& OnOrder(p => p is Submarine, except: city) == 0
 				&& SilosOutOfReach().Length > 0;
 		}
@@ -7067,7 +7077,7 @@ namespace CivOne
 		{
 			bool docked = boat.Tile.City is not null;
 			bool armed = boat.Tile.Units.Any(u => u.Owner == boat.Owner && u is Nuclear);
-			City? target = MissileTarget(boat.X, boat.Y);
+			City? target = MissileTarget(boat.X, boat.Y) ?? DeterrenceTarget(boat.X, boat.Y);
 			bool Sail(ITile to)
 			{
 				if (Common.GotoStep(boat, to.X, to.Y) is null) return false;
@@ -7078,17 +7088,19 @@ namespace CivOne
 				.OrderBy(c => Common.DistanceToTile(boat.X, boat.Y, c.X, c.Y)).Take(3).Any(c => Sail(c.Tile));
 
 			boat.OnMissileRun = false;
-			if (!armed) return ToPort(SilosOutOfReach());
+			if (!armed) return ToPort(SilosOutOfReach().Concat(PortSilos()).Distinct());
 
 			if (target is not null)
 			{
 				int away = Common.DistanceToTile(boat.X, boat.Y, target.X, target.Y);
 				if (away <= LaunchRange)
 				{
-					if (docked) return false;   // the silo is near enough
+					if (docked && !Balances) return false;   // the silo is near enough
+					if (docked) goto sail;   // safe only at sea
 					boat.SkipTurn();
 					return true;
 				}
+				sail:
 				boat.OnMissileRun = true;
 				ITile[] stations = Enumerable.Range(-LaunchRange, 2 * LaunchRange + 1)
 					.SelectMany(dy => Enumerable.Range(-LaunchRange, 2 * LaunchRange + 1), (dy, dx) => (X: (target.X + dx + Map.WIDTH) % Map.WIDTH, Y: target.Y + dy))

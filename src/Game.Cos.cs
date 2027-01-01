@@ -393,6 +393,9 @@ namespace CivOne
 					                          ? Provocations.Select(kv => new[] { (int)kv.Key, kv.Value }).ToList()
 					                          : null!,
 					ScavengerExtractionUntil = (int)ScavengerExtractionUntil,
+					RevengeOwed             = RevengeOwed.Count > 0
+					                          ? RevengeOwed.Select(kv => new[] { kv.Key.Avenger, kv.Key.Striker, kv.Value.Count, kv.Value.Until }).ToList()
+					                          : null,
 					NuclearPariah           = NuclearPariah.Count > 0
 					                          ? NuclearPariah.Select(kv => new[] { (int)kv.Key, kv.Value }).ToList()
 					                          : null!,
@@ -682,7 +685,7 @@ namespace CivOne
 			Aliens                = g.Aliens ?? true;
 			NewAdvances           = g.NewAdvances ?? true;
 			// A save from before the choices were kept with it goes by the settings, as it always did.
-			Choices               = g.Choices is int kept ? (Choices)kept & Choices.All : Settings.Choices | Choices.CivilWar | Choices.Resources
+			Choices               = g.Choices is int kept ? (Choices)kept & Choices.All : Settings.Choices & ~Choices.NuclearBalance | Choices.CivilWar | Choices.Resources
 				| Choices.NewTerrains | Choices.NewImprovements | Choices.AllNations;
 			Victories             = (Victories)(g.Victories ?? (int)Victories.All) & Victories.All;
 			Palace                = PalaceData.Load(g.Palace);
@@ -770,6 +773,8 @@ namespace CivOne
 					if (pair.Length == 2 && pair[0] > 0 && pair[0] < _players.Count)
 						Provocations[(byte)pair[0]] = pair[1];
 			ScavengerExtractionUntil = (uint)Math.Max(0, g.ScavengerExtractionUntil);
+			foreach (int[] owed in (g.RevengeOwed ?? new()).Where(o => o.Length == 4 && o[0] >= 0 && o[0] < _players.Count && o[1] >= 0 && o[1] < _players.Count))
+				RevengeOwed[((byte)owed[0], (byte)owed[1])] = (owed[2], owed[3]);
 			if (g.NuclearPariah is not null)
 				foreach (int[] pair in g.NuclearPariah)
 					if (pair.Length == 2 && pair[0] >= 0 && pair[0] < _players.Count && pair[1] > 0)

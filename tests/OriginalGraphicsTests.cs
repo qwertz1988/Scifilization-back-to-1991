@@ -78,7 +78,7 @@ namespace CivOne.Tests
 			T(32, 20).Pollution = true;
 			T(33, 20).Hut = true;
 
-			for (int id = 0; id < 46; id++)
+			for (int id = 0; id < 47; id++)
 				g.CreateUnit((UnitType)id, 20 + id % 14, 23 + id / 14, (byte)(id % 7));
 			var land = g.GetUnits().Where(u => u.Y == 23).OrderBy(u => u.X).ToArray();
 			land[1].Fortify = true;
@@ -170,8 +170,8 @@ namespace CivOne.Tests
 			UnitType[] drawn = { UnitType.Explorer, UnitType.Longboat, UnitType.Dirigible, UnitType.HoverTank, UnitType.HengeGuardian,
 				UnitType.Leviathan, UnitType.CruiseMissile, UnitType.FusionInf, UnitType.HydroEngineer,
 				UnitType.Gozira, UnitType.Harvester, UnitType.ReaperDrone,
-				UnitType.Pikemen, UnitType.Dragoons, UnitType.MachineGunners, UnitType.MobileSam, UnitType.AttackHelicopter };   // NewUnitArt
-			for (int id = 0; id <= 45; id++)
+				UnitType.Pikemen, UnitType.Dragoons, UnitType.MachineGunners, UnitType.MobileSam, UnitType.AttackHelicopter, UnitType.StealthBomber };   // NewUnitArt
+			for (int id = 0; id <= 46; id++)
 			{
 				byte[] pixels = Unit.Base((UnitType)id, 1).Bitmap.ToByteArray();
 				bool original = id < 28 || (UnitType)id == UnitType.SeaCaravan || drawn.Contains((UnitType)id);

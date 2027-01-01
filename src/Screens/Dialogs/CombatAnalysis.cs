@@ -106,7 +106,8 @@ namespace CivOne.Screens.Dialogs
 			bool tie = report.Rolls.Last() is var last && last.Attack == last.Defence;
 			DialogBox.DrawText(tie ? $"A tie. Winner: {winner.Name}" : $"Winner: {winner.Name}", 0, good, middle, line, TextAlign.Center);
 			line += Row;
-			if (report.Promoted) DialogBox.DrawText($"Now a veteran: {winner.Name}", 0, ink, middle, line, TextAlign.Center);
+			if (report.AttackerEscapes) DialogBox.DrawText($"Not shot down: the {report.Attacker.Name} flies home", 0, ink, middle, line, TextAlign.Center);
+			else if (report.Promoted) DialogBox.DrawText($"Now a veteran: {winner.Name}", 0, ink, middle, line, TextAlign.Center);
 			DialogBox.DrawText("Press any key", 0, ink, middle, H(report) - 9, TextAlign.Center);
 		}
 	}

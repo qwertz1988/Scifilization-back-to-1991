@@ -82,5 +82,6 @@ namespace CivOne.Enums
 		MachineGunners = 43,
 		MobileSam = 44,
 		AttackHelicopter = 45,
+		StealthBomber = 46,
 	}
 }

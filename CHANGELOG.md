@@ -7,6 +7,19 @@ Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
 
 ### Added
 
+- Nuclear deterrence, a new choice on the Rules page (on by default, never in "Only 1991", and off in games saved
+  before it): computer players build the Manhattan Project and then up to one missile for every enemy city, and keep
+  some of them on submarines. Nobody starts a war against a nation that could answer with enough missiles, and peace
+  holds better with it: those at sea count in full, those in cities by half, and an ally's count as well. This protects
+  the player too. Who uses the bomb on people gets two missiles back from the victim and from every other nation in
+  range, and these answers are no crime of their own. A nation that has lost half its cities fears nothing any more.
+- The Atomic Agency (menu "Advisors") shows everybody's missiles, in cities and at sea, and how many would come back
+  after a first strike.
+- A beaten Bomber is shot down in only 20% of cases, or 80% where a SAM Battery, a Mobile SAM or a Fighter stands.
+  Otherwise it flies home. Not in "Only 1991".
+- Stealth Bomber (Superconductor, 14/3/20, 160 shields, fuel for two turns): SAM Batteries do not triple the defence
+  against it, it is shot down half as often, and others see it only from the next square.
+- The Fusion Infantry has a new map picture.
 - From Industrialization on, computer players sign alliances with nations they know, two at most, without
   a common giant to fear. Who attacks one of them meets the other. They do not attack their own ally,
   an ally of both sides stays out, and a war between two allies ends the alliance. Not in "Only 1991".

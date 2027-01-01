@@ -1,0 +1,93 @@
+// A beaten bomber is not always shot down, and the Stealth Bomber (the user, Jan 2027).
+
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using CivOne;
+using CivOne.Buildings;
+using CivOne.Enums;
+using CivOne.Units;
+using Xunit;
+
+namespace CivOne.Tests
+{
+	public class StealthBomberTests
+	{
+		private static (Game g, Player p, Player rival, City target) AWar()
+		{
+			(Game g, Player p, City[] _) = BomberTests.AnAirPowerAtWar();
+			Common.Random = new CivOne.Random(7);
+			Player rival = g.Players.First(x => x is not null && x != p && p.IsAtWar(x));
+			return (g, p, rival, g.GetCities().First(c => c.Owner == g.PlayerNumber(rival)));
+		}
+
+		[Theory]
+		[InlineData(UnitType.Bomber, false, 20)]
+		[InlineData(UnitType.Bomber, true, 80)]
+		[InlineData(UnitType.StealthBomber, false, 10)]
+		[InlineData(UnitType.StealthBomber, true, 40)]
+		public void AirDefenceDecidesWhetherABeatenBomberIsLost(UnitType type, bool battery, int percent)
+		{
+			(Game g, Player p, Player rival, City target) = AWar();
+			if (battery) target.AddBuilding(new SamBattery());
+			var bomber = (Bomber)g.CreateUnit(type, target.X - 1, target.Y, g.PlayerNumber(p))!;
+			Assert.Equal(percent, bomber.LossChanceOver(target.Tile));
+			g.CreateUnit(UnitType.MobileSam, target.X, target.Y, g.PlayerNumber(rival));
+			Assert.Equal(type == UnitType.Bomber ? 80 : 40, bomber.LossChanceOver(target.Tile));
+		}
+
+		[Fact]
+		public void ABeatenBomberMostlyFliesHome()
+		{
+			(Game g, Player p, Player rival, City target) = AWar();
+			int home = 0, fights = 0;
+			while (fights < 40)
+			{
+				IUnit guard = g.CreateUnit(UnitType.MechInf, target.X, target.Y, g.PlayerNumber(rival))!;
+				typeof(BaseUnit).GetProperty("Defense")!.SetValue(guard, (byte)200);
+				var bomber = (Bomber)g.CreateUnit(UnitType.Bomber, target.X - 1, target.Y, g.PlayerNumber(p))!;
+				bomber.MoveTo(1, 0);
+				Sim.Settle();
+				if (!g.GetUnits().Contains(guard)) continue;   // beaten after all
+				fights++;
+				g.DisbandUnit(guard);
+				if (!g.GetUnits().Contains(bomber)) continue;
+				home++;
+				Assert.NotNull(bomber.Tile.City);
+				Assert.Equal((g.PlayerNumber(p), 0), (bomber.Tile.City.Owner, bomber.MovesLeft));
+			}
+			Assert.InRange(home, 25, 38);   // 32 of 40
+		}
+
+		[Fact]
+		public void RadarDoesNotSeeIt()
+		{
+			(Game g, Player p, Player rival, City target) = AWar();
+			target.AddBuilding(new SamBattery());
+			IUnit guard = g.CreateUnit(UnitType.MechInf, target.X, target.Y, g.PlayerNumber(rival))!;
+			int Against(UnitType type) => (int)typeof(BaseUnit).GetMethod("DefendStrength", BindingFlags.NonPublic | BindingFlags.Instance)!
+				.Invoke(g.CreateUnit(type, target.X - 1, target.Y, g.PlayerNumber(p))!, new object[] { guard, g.GetUnits().Last(u => u.Type == type) })!;
+			Assert.Equal(3 * Against(UnitType.StealthBomber), Against(UnitType.Bomber));
+		}
+
+		[Fact]
+		public void OthersSeeItOnlyFromTheNextSquare()
+		{
+			(Game g, Player p, Player rival, City target) = AWar();
+			IUnit far = g.CreateUnit(UnitType.StealthBomber, target.X - 3, target.Y - 3, g.PlayerNumber(p))!;
+			rival.Explore(far.X, far.Y, range: 3);
+			Assert.True(StealthBomber.HiddenFrom(far, rival));
+			Assert.False(StealthBomber.HiddenFrom(far, p));
+			g.CreateUnit(UnitType.Militia, far.X + 1, far.Y, g.PlayerNumber(rival));
+			Assert.False(StealthBomber.HiddenFrom(far, rival));
+		}
+
+		[Fact]
+		public void ItHasItsPictures()
+		{
+			Assert.True(Original.NewUnitArt.Has(UnitType.StealthBomber));
+			Assert.Contains("book StealthBomber ", File.ReadAllText(Path.Combine(Sim.RepoRoot(), "resources", "new_art.txt")));
+			Assert.Contains("[StealthBomber]", File.ReadAllText(Path.Combine(Sim.RepoRoot(), "runtime", "sdl", "Resources", "defaults", "unit_tiles", "unit_tiles.txt")));
+		}
+	}
+}

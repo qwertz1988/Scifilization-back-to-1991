@@ -146,7 +146,7 @@ namespace CivOne.Tests
 			{
 				Canvas(width, height);
 				var articles = new ICivilopedia[] { new Alphabet(), new SpaceFlight(), new Temple(), new Pyramids(), new Battleship(), new HoverTank(), new Hills(),
-					new Pikemen(), new Dragoons(), new MachineGunners(), new MobileSam(), new AttackHelicopter(), new Feudalism(), new Robotics() };
+					new Pikemen(), new Dragoons(), new MachineGunners(), new MobileSam(), new AttackHelicopter(), new StealthBomber(), new Feudalism(), new Robotics() };
 				foreach (ICivilopedia article in articles)
 				{
 					Civilopedia page = Open(article, article is Alphabet);

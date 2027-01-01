@@ -129,7 +129,7 @@ namespace CivOne.Screens
 		};
 		private static Bytemap[] Army(params UnitType[] types) => types.Select((t, i) => Stands(t, i / Side + 1)).ToArray();
 		private static Bytemap[] Army1991() => Army(UnitType.Phalanx, UnitType.Legion, UnitType.Knights, UnitType.Musketeers, UnitType.Cannon, UnitType.Riflemen, UnitType.Armor, UnitType.Artillery, UnitType.Fighter);
-		private static Bytemap[] ArmyNew() => Army(UnitType.Pikemen, UnitType.Explorer, UnitType.Dragoons, UnitType.MachineGunners, UnitType.Dirigible, UnitType.MobileSam, UnitType.AttackHelicopter, UnitType.CruiseMissile, UnitType.HoverTank);
+		private static Bytemap[] ArmyNew() => Army(UnitType.Pikemen, UnitType.Explorer, UnitType.Dragoons, UnitType.MachineGunners, UnitType.Dirigible, UnitType.MobileSam, UnitType.AttackHelicopter, UnitType.StealthBomber, UnitType.HoverTank);
 
 		private static Bytemap[] Land() => new[]
 		{
@@ -173,6 +173,12 @@ namespace CivOne.Screens
 			Stands(UnitType.Legion, 1), Grass(), Stands(UnitType.Knights, 2),
 			Stands(UnitType.Catapult, 1), Grass(), Stands(UnitType.Phalanx, 2),
 			Stands(UnitType.Legion, 1), Grass(), Stands(UnitType.Knights, 2)
+		};
+		private static Bytemap[] Arsenal() => new[]
+		{
+			Stands(UnitType.Nuclear, 1), Grass(), Stands(UnitType.Nuclear, 5),
+			Stands(UnitType.Nuclear, 1), Grass(MapTile.Pollution), Stands(UnitType.Nuclear, 5),
+			Sea(Graphics.Sprites.Unit.Base(UnitType.Submarine, 1)), Sea(MapTile.Fish), Sea(Graphics.Sprites.Unit.Base(UnitType.Submarine, 5))
 		};
 		private static Bytemap[] CivilWar() => new[]
 		{

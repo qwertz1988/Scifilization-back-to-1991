@@ -110,6 +110,7 @@ namespace CivOne.Units
 				if (Human == Owner) return true;
 				if (!Game.EnemyMoves) return false;
 				if (!Settings.RevealWorld && !Human.Visible(X, Y)) return false;
+				if (StealthBomber.HiddenFrom(this, Human)) return false;
 				return true;
 			}
 		}
@@ -216,7 +217,7 @@ namespace CivOne.Units
 		private int Defence(IUnit defendUnit, IUnit attackUnit, BattleReport.Side? report)
 		{
 			// A Mobile SAM meets anything that flies on its own terms, wherever it stands.
-			if (attackUnit.Class == UnitClass.Air && defendUnit is MobileSam)
+			if (attackUnit.Class == UnitClass.Air && defendUnit is MobileSam && attackUnit is not StealthBomber)
 			{
 				int against = MobileSam.AirDefense * 8;
 				report?.Add("Against aircraft", defendUnit.Defense, MobileSam.AirDefense);
@@ -238,7 +239,7 @@ namespace CivOne.Units
 			// A helicopter comes in low and gets none of this.
 			if (attackUnit.Class == UnitClass.Air && defendUnit.Class != UnitClass.Air && attackUnit is not AttackHelicopter)
 			{
-				bool hasSam = defendUnit.Tile.City?.HasBuilding<Buildings.SamBattery>() == true;
+				bool hasSam = attackUnit is not StealthBomber && defendUnit.Tile.City?.HasBuilding<Buildings.SamBattery>() == true;
 				int baseDefend = (int)defendUnit.Defense * 2;
 				report?.Add("Air attack", 4, 1);
 				if (hasSam)
@@ -344,6 +345,9 @@ namespace CivOne.Units
 		// Test seam: one combat roll against this defender, with no movement or casualties.
 		internal bool TestAttackOutcome(IUnit defendUnit) => AttackOutcome(this, defendUnit);
 
+		// A bomber beaten but not shot down in its last fight.
+		protected bool Escaped;
+
 		private bool AttackOutcome(IUnit attackUnit, IUnit defendUnit, BattleReport? report = null)
 		{
 			int attackStrength = AttackStrength(defendUnit, report: report?.Attacker);
@@ -363,7 +367,8 @@ namespace CivOne.Units
 			}
 
 			if (attackUnit.Class == UnitClass.Water) DecisionLogger.LogSeaFight(attackUnit, defendUnit, win);
-			Game.RecordBattle(attackUnit, defendUnit, win);
+			Escaped = !win && attackUnit is Bomber raider && Common.Random.Next(100) >= raider.LossChanceOver(defendUnit.Tile);
+			if (!Escaped) Game.RecordBattle(attackUnit, defendUnit, win);
 
 			bool wasVeteran = win ? attackUnit.Veteran : defendUnit.Veteran;
 			// 50% chance to award veteran status to the winner
@@ -377,6 +382,7 @@ namespace CivOne.Units
 				(report.Attacker.Strength, report.Defender.Strength) = (attackStrength, defenseStrength);
 				report.Twice = attackUnit.Owner == 0 && defendUnit.Tile.City is not null;
 				report.AttackerWins = win;
+				report.AttackerEscapes = Escaped;
 				report.Promoted = !wasVeteran && (win ? attackUnit.Veteran : defendUnit.Veteran);
 			}
 			
@@ -605,31 +611,9 @@ namespace CivOne.Units
 			}
 			else if (this is Nuclear)
 			{
-				// Real (space-based) SDI: a defender holding the Fusion Core wonder intercepts
-				// the incoming strike anywhere over its cities/forces — the missile is shot down
-				// rather than detonating. An SDI Defense does the same for one city.
-				Player? nukeTarget = moveTarget.City is not null
-					? Game.GetPlayer(moveTarget.City.Owner)
-					: (moveTarget.Units.FirstOrDefault(u => u.Owner != Owner) is IUnit du ? Game.GetPlayer(du.Owner) : null);
-				City? shield = SdiDefense.Over(X + relX, Y + relY, Owner);
-				bool core = nukeTarget is not null && nukeTarget.HasWonder<Wonders.FusionCore>();
-				if (shield is not null && !core) nukeTarget = Game.GetPlayer(shield.Owner);
-				if (nukeTarget is not null && (core || shield is not null))
+				if (Settings.Instance.Autopilot) { Game.Launch(this, X + relX, Y + relY); return true; }   // nobody looks at the picture
+				if (Game.ShotDown(Game.GetPlayer(Owner), X + relX, Y + relY))
 				{
-					// Named, both ways. The old notice said only "intercepted by the X Fusion
-					// Core" — so the side being shot at, which is the side that most needs to
-					// know, was never told WHO had fired at it.
-					Player firedBy = Game.GetPlayer(Owner);
-					DecisionLogger.LogNuclearStrike(firedBy, nukeTarget, moveTarget.City, "intercepted");
-					// Newspaper, not Message.General: the detonation reports itself as news
-					// and an interception is the same event with a different ending. A
-					// MessageBox also keeps no text — it renders each line to a Picture in
-					// its constructor — so nothing headless can read one back.
-					if (Human == Owner || Human == nukeTarget)
-						GameTask.Enqueue(Message.Newspaper(null!,
-							$"The {firedBy.TribeNamePlural} fired a nuclear",
-							moveTarget.City is not null ? $"weapon at {moveTarget.City.Name}." : "weapon at our forces.",
-							core ? $"The {nukeTarget.TribeName} Fusion Core shot it down." : $"The SDI Defense of {shield!.Name} shot it down."));
 					Game.DisbandUnit(this);
 					return true;
 				}
@@ -711,7 +695,8 @@ namespace CivOne.Units
 				int lost = Defender(moveTarget) is IUnit victor ? Original.OriginalTunes.Battle(this, victor, false, Human == victor.Owner) : 0;
 				Movement!.Done += (s, a) =>
 				{
-					if (!Screens.DestroyUnit.ResolveIfUnseen(this, false))
+					if (Escaped) FlyHome();
+					else if (!Screens.DestroyUnit.ResolveIfUnseen(this, false))
 						GameTask.Insert(Show.DestroyUnit(this, false, tune: lost));
 					if (report is not null) GameTask.Insert(Show.CombatAnalysis(report));
 					Movement = null;
@@ -743,7 +728,7 @@ namespace CivOne.Units
 			ITile tile = city.Tile;
 			int killed = 0;
 			var lost = new List<string>();
-			bool alive = true;
+			bool alive = true, beaten = false;
 			void Raze()
 			{
 				// ponytail: the Palace is spared too, so bombing never moves a capital.
@@ -771,7 +756,7 @@ namespace CivOne.Units
 				BattleReport? report = BattleReport.For(this, next);
 				bool won = AttackOutcome(this, next, report);
 				if (report is not null) GameTask.Enqueue(Show.CombatAnalysis(report));
-				if (!won) { alive = false; break; }
+				if (!won) { beaten = true; alive = Escaped; break; }
 				Game.DisbandUnit(next);
 				killed++;
 				Raze();
@@ -782,7 +767,7 @@ namespace CivOne.Units
 				GameTask.Enqueue(Message.Newspaper(city,
 					$"{Player.TribeNamePlural} bombers struck {city.Name}.",
 					$"{killed} defender{(killed == 1 ? "" : "s")} and {lost.Count} building{(lost.Count == 1 ? "" : "s")} lost.",
-					alive ? "The bombers returned to base." : $"The {victim.TribeName} defences shot one down."));
+					beaten && alive ? "Driven off, the bombers flew home." : alive ? "The bombers returned to base." : $"The {victim.TribeName} defences shot one down."));
 
 			if (!alive)
 			{
@@ -790,6 +775,11 @@ namespace CivOne.Units
 					GameTask.Insert(Show.DestroyUnit(this, false));
 				return;
 			}
+			FlyHome();
+		}
+
+		private void FlyHome()
+		{
 			// Back to the Carrier it flew from, wherever that has sailed since, if it is still
 			// afloat and ours: the one it struck from, or the one it took off from earlier.
 			// Otherwise home, or the nearest city if home is gone.

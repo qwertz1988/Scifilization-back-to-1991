@@ -153,10 +153,26 @@ namespace CivOne.Tests
 			Assert.NotEqual(port.X, nuke.X);
 		}
 
+		// As a deterrent it goes to sea in peace too: what lies there survives a first strike.
+		[Fact]
+		public void InABalanceOfTerrorTheBoatKeepsStationInPeace()
+		{
+			(Game g, Player p, City port, City target) = ARivalAcrossTheSea();
+			p.MakePeace(target.Player);
+			byte own = g.PlayerNumber(p);
+			var boat = (Submarine)g.CreateUnit(UnitType.Submarine, port.X, port.Y, own)!;
+			IUnit nuke = g.CreateUnit(UnitType.Nuclear, port.X, port.Y, own)!;
+			for (int turn = 0; turn < 25 && Common.DistanceToTile(boat.X, boat.Y, target.X, target.Y) > AI.LaunchRange; turn++) OneTurn(p, boat);
+			Assert.InRange(Common.DistanceToTile(boat.X, boat.Y, target.X, target.Y), 1, AI.LaunchRange);
+			Assert.True(Game.AtSea(nuke));
+			Assert.False(p.IsAtWar(target.Player));
+		}
+
 		[Fact]
 		public void InPeaceTheWarheadStaysInItsSilo()
 		{
 			(Game g, Player p, City port, City target) = ARivalAcrossTheSea();
+			g.Choices &= ~Choices.NuclearBalance;
 			p.MakePeace(target.Player);
 			byte own = g.PlayerNumber(p);
 			var boat = (Submarine)g.CreateUnit(UnitType.Submarine, port.X, port.Y, own)!;

@@ -39,7 +39,7 @@ namespace CivOne.Units
 		internal readonly Side Attacker, Defender;
 		internal readonly ITile Tile;
 		internal readonly List<(int Attack, int Defence)> Rolls = new();
-		internal bool AttackerWins, Promoted;
+		internal bool AttackerWins, AttackerEscapes, Promoted;
 
 		internal BattleReport(IUnit attacker, IUnit defender)
 		{

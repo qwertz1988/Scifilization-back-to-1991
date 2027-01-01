@@ -131,6 +131,9 @@ namespace CivOne.Persistence
 		// "nobody is under condemnation" and is the correct answer for those games.
 		public List<int[]> NuclearPariah { get; set; } = null!;
 
+		// [avenger, striker, missiles, last turn] (Game.RevengeOwed); null = nobody is owed any.
+		public List<int[]>? RevengeOwed { get; set; }
+
 		// Turn on which the Scavenger harvest ends; 0 or absent means no harvest is running.
 		public int ScavengerExtractionUntil { get; set; }
 		// Gozira: 0 = egg sleeps, 1 = rampaging, 2 = slain.

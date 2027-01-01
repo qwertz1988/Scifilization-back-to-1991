@@ -19,7 +19,8 @@ namespace CivOne.Enums
 		NewTerrains = 64,       // wooded hills
 		NewImprovements = 128,  // terraces, moisture farms, sea tubes, terraforming
 		AllNations = 256,       // without it the fourteen of 1991
-		All = 511,
+		NuclearBalance = 512,   // arsenals, deterrence and revenge (Game.Nuclear)
+		All = 1023,
 		Default = All & ~ProductionPenalty
 	}
 }

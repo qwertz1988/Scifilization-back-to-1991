@@ -146,7 +146,7 @@ namespace CivOne.Tests
 				}
 				foreach (var (name, open) in new (string, Func<IScreen>)[]
 				{
-					("military", () => new MilitaryStatus()), ("science", () => new ScienceReport()), ("trade", () => new TradeReport()),
+					("military", () => new MilitaryStatus()), ("agency", () => new AtomicAgency()), ("science", () => new ScienceReport()), ("trade", () => new TradeReport()),
 					("mood", () => new AttitudeSurvey()), ("cities", () => new CityStatus()), ("spies", () => new IntelligenceReport()),
 				})
 				{

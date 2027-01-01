@@ -1230,7 +1230,7 @@ namespace CivOne
 		// is pest control and costs nothing. The barbarians ARE people — late in a game they are
 		// whole cities that broke away (the user, Oct 2026) — but they keep no embassies, so
 		// they are struck-at, never witnesses (CondemnNuclearStrike).
-		private static bool IsPeople(Player? p)
+		internal static bool IsPeople(Player? p)
 			=> p is not null && p.Civilization is not (Civilizations.TheThing
 			                                        or Civilizations.TheOthers
 			                                        or Civilizations.Skynet);
@@ -4057,6 +4057,7 @@ namespace CivOne
 				case UnitType.MachineGunners: unit = new MachineGunners(); break;
 				case UnitType.MobileSam: unit = new MobileSam(); break;
 				case UnitType.AttackHelicopter: unit = new AttackHelicopter(); break;
+				case UnitType.StealthBomber: unit = new StealthBomber(); break;
 				default: return null;
 			}
 			unit.X = x;
@@ -6050,8 +6051,13 @@ namespace CivOne
 				: "open ground."));
 
 			DecisionLogger.LogNuclearStrike(detonator, hit, struck, "detonated");
-			NuclearStrikes.Add(new[] { (int)_gameTurn, PlayerNumber(detonator) });
-			CondemnNuclearStrike(detonator, hit);
+			// An answer to a strike is no crime of its own (Game.Nuclear), or it would never end.
+			if (!SpendRevenge(detonator, hit))
+			{
+				NuclearStrikes.Add(new[] { (int)_gameTurn, PlayerNumber(detonator) });
+				CondemnNuclearStrike(detonator, hit);
+				OweRevenge(detonator, hit);
+			}
 
 			// A strike touching grey goo sterilizes the whole connected region.
 			SterilizeGoo(cx, cy);

@@ -301,18 +301,19 @@ namespace CivOne.Tiles
 				int unitCount = tile.Units.Count(u => settings.Units || player is null || u.Owner != Game!.PlayerNumber(player));
 				if (unitCount > 0)
 				{
-					output.AddLayer(tile.UnitsToPicture(), dispose: true);
+					output.AddLayer(tile.UnitsToPicture(player), dispose: true);
 				}
 			}
 
 			return output;
 		}
 
-		public static IBitmap? UnitsToPicture(this ITile tile)
+		// `viewer`: who looks, and sees no stealth bomber further off than the next square.
+		public static IBitmap? UnitsToPicture(this ITile tile, Player? viewer = null)
 		{
 			if (tile is null || tile.Units.Length == 0 || (tile.Units.Length == 1 && tile.Units[0] == Game.MovingUnit)) return null;
 			
-			IUnit[] units = tile.Units.OrderBy(x => (tile.IsOcean && x.Class == UnitClass.Water) ? 1 : 0).Where(x => x != Game.MovingUnit).ToArray();
+			IUnit[] units = tile.Units.OrderBy(x => (tile.IsOcean && x.Class == UnitClass.Water) ? 1 : 0).Where(x => x != Game.MovingUnit && !StealthBomber.HiddenFrom(x, viewer)).ToArray();
 			if (units.Length == 0) return null;
 
 			bool stack = (units.Length > 1);

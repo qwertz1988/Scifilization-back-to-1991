@@ -1581,6 +1581,8 @@ namespace CivOne
 			AI?.ConsiderWar();
 			AI?.ConsiderDiplomacy();
 			AI?.ConsiderUltimatum();
+			AI?.ConsiderRevenge();
+			AI?.ConsiderDeterrent();
 			AI?.ConsiderMapTrade();
 			AI?.ConsiderAmbassadors();
 		}

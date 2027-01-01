@@ -312,6 +312,7 @@ namespace CivOne
 			{
 				_choices = value & Choices.All;
 				SetSetting("Choices", ((int)_choices).ToString());
+				SetSetting("ChoicesKnown", ((int)Choices.All).ToString());
 				Common.ReloadSettings = true;
 			}
 		}
@@ -618,7 +619,10 @@ namespace CivOne
 			_aliens = GetSetting("Aliens") != "0";
 			_newAdvances = GetSetting("NewAdvances") != "0";
 			_victories = int.TryParse(GetSetting("Victories"), out int victories) ? (Victories)victories & Victories.All : Victories.All;
-			if (int.TryParse(GetSetting("Choices"), out int choices)) _choices = (Choices)choices & Choices.All;
+			// A choice that came after the settings were written has its default, not "no".
+			if (int.TryParse(GetSetting("Choices"), out int choices))
+				_choices = (Choices)choices & Choices.All
+					| Choices.Default & ~(Choices)(int.TryParse(GetSetting("ChoicesKnown"), out int known) ? known : 511);
 			else
 			{
 				// Settings of their own before Dec 2026.
