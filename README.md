@@ -293,17 +293,34 @@ The numbers are attack/defense/move and the cost in shields. The win chances are
 ![Attack Helicopter](docs/images/icon_attackhelicopter.png) **Attack Helicopter** (8/3/6, 80 shields, Robotics): a fast tank hunter.
 
 - **Why:** Armor had little to fear except other Armor.
-- **Benefit:** it attacks Armor, Mech. Inf. and Hover Tanks with 12 instead of 8, and beats Armor in the open 79% of the time. It flies 6 squares over any terrain, attacks up to twice a turn, can use its remaining moves to fly away, and lands on any ground without a city or Carrier.
-- **Limits:** city walls work against it, and it can't take a city. Fighters are twice as strong against it and win 80% of the time. Once it has landed, ground units can attack it, and Armor wins 84%.
+- **Flying:** 6 moves over any land or water. Unlike a Fighter or Bomber it needs no city or Carrier: at the end of the turn it just lands where it is. Only at sea it must reach a city or a Carrier, or it is lost.
+- **Attacking:** twice a turn. Each attack it wins costs 1 move, and it may use the rest to fly away again. An attack it loses destroys it.
+- **Against tanks:** Armor, Mech. Inf. and Hover Tanks are attacked with 12 instead of 8.
+- **Terrain and walls count:** it comes in low, so the defender keeps the bonus for hills, a fortress or city walls. A Bomber ignores them.
+- **What stops it:** Fighters and Reaper Drones attack it with double strength, and a Mobile SAM defends against it with 10. Once it has landed, any ground unit can attack it, and it defends with only 3.
+- **What it cannot do:** take a city, or attack aeroplanes.
+
+**A turn with it:** fly 2 squares to the enemy column, destroy one Armor (1 move), destroy a second one (1 move), then fly
+2 squares back behind your own lines. Land it beside your infantry rather than alone in front of the enemy.
+
+| Battle | Chance to win |
+|---|---|
+| Helicopter attacks Armor in the open | 79% |
+| Armor attacks a landed helicopter | 84% |
+| Fighter attacks a helicopter | 80% |
 
 ### Combat Analysis
 
 After each of your battles a window shows every bonus, the chance and the two numbers that were rolled. These
 battles were set up for the pictures.
 
-<a href="docs/images/combat_hover.png"><img src="docs/images/combat_hover.png" width="32%" alt="A Hover Tank against Fusion Infantry" title="A Hover Tank against Fusion Infantry"></a>
-<a href="docs/images/combat_analysis.png"><img src="docs/images/combat_analysis.png" width="32%" alt="An Attack Helicopter against tanks" title="An Attack Helicopter against tanks"></a>
-<a href="docs/images/combat_sam.png"><img src="docs/images/combat_sam.png" width="32%" alt="A Mobile SAM against a Bomber" title="A Mobile SAM against a Bomber"></a>
+<a href="docs/images/combat_analysis.png"><img src="docs/images/combat_analysis.png" width="100%" alt="An Attack Helicopter against tanks" title="An Attack Helicopter against tanks"></a>
+
+*An Attack Helicopter hits tanks in the desert: 8, doubled on the easiest level, and half as much again against tanks.
+The columns show the strength; the filled part is the number rolled. The higher one wins.*
+
+<a href="docs/images/combat_hover.png"><img src="docs/images/combat_hover.png" width="49%" alt="A Hover Tank against Fusion Infantry" title="A Hover Tank against Fusion Infantry"></a>
+<a href="docs/images/combat_sam.png"><img src="docs/images/combat_sam.png" width="49%" alt="A Mobile SAM against a Bomber" title="A Mobile SAM against a Bomber"></a>
 
 ## What is different
 
