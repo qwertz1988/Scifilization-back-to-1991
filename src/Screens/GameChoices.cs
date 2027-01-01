@@ -182,7 +182,7 @@ namespace CivOne.Screens
 						Continue("Go on with what is marked.", War),
 						Switch("War until a treaty", "As in 1991: nations that meet are at war until they sign a treaty. Without it they start in peace.", Choices.WarUntilTreaty, War),
 						Switch("Civil war", "As in 1991: when a large empire loses its capital, half of its cities can break away as a new nation.", Choices.CivilWar, CivilWar),
-						Switch("Nuclear deterrence", "Nations build large arsenals, and fear those of others. Whoever uses the bomb is answered with two missiles by every nation that has them.", Choices.NuclearBalance, Arsenal),
+						Switch("Nuclear deterrence", "Nations build large arsenals, and fear those of others. Whoever uses the bomb is answered with two missiles each by the victim and its allies, and three or more at once with all they have.", Choices.NuclearBalance, Arsenal),
 						Switch("Changes lose shields", "A city that changes what it builds loses the shields collected so far. In 1991 it kept them.", Choices.ProductionPenalty, Workshop)
 					}
 				},

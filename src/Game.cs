@@ -6043,7 +6043,19 @@ namespace CivOne
 			// Who struck whom. The detonation art says only "Nuclear bomb detonated!", and the
 			// condemnation notice that follows names the detonator but never the target — so a
 			// strike anywhere but on your own city was unattributable.
-			GameTask.Enqueue(Message.Newspaper(null!,
+			// An answer to a strike is no crime of its own (Game.Nuclear), or it would never end. The
+			// first bomb of the game is a headline, and so is a full retaliation: its dozens of
+			// other strikes make news only where they hit us.
+			bool everything = hit is not null && OwedEverything(detonator, hit), answer = SpendRevenge(detonator, hit, cx, cy);
+			if (answer && everything && NuclearWarBegins()) GameTask.Enqueue(Message.NuclearNews("NuclearWar",
+				"NUCLEAR WAR!",
+				$"The {detonator.TribeNamePlural} strike back at",
+				$"the {hit!.TribeNamePlural} with all they have."));
+			else if (NuclearBalance && NuclearStrikes.Count == 0 && !answer) GameTask.Enqueue(Message.NuclearNews("NuclearStrike",
+				"FIRST NUCLEAR STRIKE!",
+				$"The {detonator.TribeNamePlural} bomb",
+				struck is not null ? $"{struck.Name}." : hit is not null ? $"{hit.TribeName} forces." : "open ground."));
+			else if (!(answer && everything) || hit == HumanPlayer) GameTask.Enqueue(Message.Newspaper(null!,
 				$"The {detonator.TribeNamePlural} have fired",
 				"a nuclear weapon at",
 				struck is not null ? $"{struck.Name}."
@@ -6051,10 +6063,9 @@ namespace CivOne
 				: "open ground."));
 
 			DecisionLogger.LogNuclearStrike(detonator, hit, struck, "detonated");
-			// An answer to a strike is no crime of its own (Game.Nuclear), or it would never end.
-			if (!SpendRevenge(detonator, hit))
+			if (!answer)
 			{
-				NuclearStrikes.Add(new[] { (int)_gameTurn, PlayerNumber(detonator) });
+				NuclearStrikes.Add(new[] { (int)_gameTurn, PlayerNumber(detonator), hit is null ? -1 : PlayerNumber(hit) });
 				CondemnNuclearStrike(detonator, hit);
 				OweRevenge(detonator, hit);
 			}

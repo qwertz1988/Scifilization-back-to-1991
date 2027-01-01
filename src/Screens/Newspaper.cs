@@ -81,7 +81,7 @@ namespace CivOne.Screens
 		public override bool KeyDown(KeyboardEventArgs args) { Close(); return true; }
 		public override bool MouseDown(ScreenEventArgs args) { Close(); return true; }
 
-		public Newspaper(City? city, string[] message, bool showGovernment = false)
+		public Newspaper(City? city, string[] message, bool showGovernment = false, string? picture = null)
 		{
 			_message = message;
 			_date    = $"January 1, {Common.YearString(Game.GameTurn)}";
@@ -90,7 +90,7 @@ namespace CivOne.Screens
 			using (Palette cassette = CassetteTheme.CreatePalette())
 				p.MergePalette(cassette, 1, 17);
 			Palette = p;
-			OpenPress(city, showGovernment);
+			OpenPress(city, showGovernment, picture);
 
 			Render();
 			OnResize += (s, a) => { Render(); _update = true; };

@@ -101,7 +101,7 @@ namespace CivOne
 
 		// ── revenge ─────────────────────────────────────────────────────────
 
-		// Two missiles at whoever used the bomb on people; and in a last stand all there is, at the
+		// Two missiles at whoever used the bomb on people, or one at each city after a salvo; and in a last stand all there is, at the
 		// enemies among the nations. The human is hit for a strike of its own, or after an
 		// ultimatum (ConsiderUltimatum), and never out of the blue.
 		internal void ConsiderRevenge()
@@ -128,7 +128,7 @@ namespace CivOne
 				if (ready.Length == 0) return;
 				// Silos first, then the largest cities; never where others would burn as well.
 				City? target = enemy.Cities.Where(c => c.Tile is not null && c.Size > 0
-						&& SdiDefense.Over(c.X, c.Y, own) is null
+						&& SdiDefense.Over(c.X, c.Y, own) is null && Game.MayAnswerAt(Player, enemy, c.X, c.Y)
 						&& struck.All(s => Common.DistanceToTile(s.X, s.Y, c.X, c.Y) > 1)
 						&& ready.Any(m => Common.DistanceToTile(m.X, m.Y, c.X, c.Y) <= Game.MissileRange)
 						&& Map.QueryMapPart(c.X - 1, c.Y - 1, 3, 3).All(t => t is null

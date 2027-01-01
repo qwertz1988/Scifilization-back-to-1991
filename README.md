@@ -318,10 +318,15 @@ The numbers are attack/defense/move and the cost in shields. The win chances are
 - **Arsenals.** Computer players build up to one missile for every enemy city, and keep some of them on submarines.
 - **Deterrence.** They don't attack a nation that could answer with enough missiles. Missiles at sea count in full, those
   in cities by half, because a first strike can destroy them. This protects you too.
-- **Revenge.** Whoever uses the bomb on people gets two missiles back from the victim and from every other nation in range.
+- **Revenge.** Whoever uses the bomb on people gets two missiles back from the victim, and two from each of its allies in range. Nations that are not allied with the victim don't fire.
+- **Full retaliation.** More than two bombs on the same nation in one turn, and the victim and its allies fire everything they have, up to one missile at each of the attacker's cities.
+- **Headlines.** The first bomb of a game and every full retaliation get a newspaper with a picture of their own.
 - **A last stand.** A nation that has lost half its cities fears nothing any more.
 - **The aliens have no missiles**, so nobody has to fear an answer from them.
 - **Atomic Agency.** This report in the Advisors menu shows everybody's missiles, and how many would come back if you fired first.
+
+<a href="docs/images/news_strike.png"><img src="docs/images/news_strike.png" width="49%" alt="The newspaper on the first nuclear strike" title="The first nuclear strike"></a>
+<a href="docs/images/news_war.png"><img src="docs/images/news_war.png" width="49%" alt="The newspaper on a nuclear war" title="Full retaliation"></a>
 
 **Bombers fly home.** A Bomber that loses its attack is shot down in only 20% of cases, or 80% where a SAM Battery, a
 Mobile SAM or a Fighter stands. Otherwise it flies home.
@@ -368,7 +373,7 @@ The columns show the strength; the filled part is the number rolled. The higher 
 | Nations | 24 to play, about 7 in a game on the standard map | Four more: Germans, French, Americans and Inca. Up to 15 in one game |
 | Capital falls | The empire goes on | A large empire can split in a civil war |
 | Nuclear missiles | End the turn in a city or on a Carrier | Also on a Submarine, up to 16 |
-| Nuclear war | Computer players hardly build missiles | They build arsenals, fear the answer, and everybody takes revenge (optional) |
+| Nuclear war | Computer players hardly build missiles | They build arsenals, fear the answer, and the victim and its allies strike back (optional) |
 | A beaten Bomber | Is lost | Usually flies home |
 | New game | Difficulty and number of rivals | Also asks for the look, nations, units, land, story, rules, ways to win and the palace |
 | Rules | Scifilization's | The same, or those of 1991 with "Only 1991" |

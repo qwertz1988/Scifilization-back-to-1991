@@ -396,6 +396,10 @@ namespace CivOne
 					RevengeOwed             = RevengeOwed.Count > 0
 					                          ? RevengeOwed.Select(kv => new[] { kv.Key.Avenger, kv.Key.Striker, kv.Value.Count, kv.Value.Until }).ToList()
 					                          : null,
+					NuclearWarUntil         = NuclearWarUntil < 0 ? null : NuclearWarUntil,
+					AnsweredCities          = Answered.Count > 0
+					                          ? Answered.Select(kv => new[] { kv.Key.Striker, kv.Key.X, kv.Key.Y, kv.Value }).ToList()
+					                          : null,
 					NuclearPariah           = NuclearPariah.Count > 0
 					                          ? NuclearPariah.Select(kv => new[] { (int)kv.Key, kv.Value }).ToList()
 					                          : null!,
@@ -731,7 +735,7 @@ namespace CivOne
 					if (triple.Length == 3)
 						OlvirImprovements[(triple[0], triple[1])] = (Enums.OlvirImprovementType)triple[2];
 			if (g.NuclearStrikes is not null)
-				NuclearStrikes.AddRange(g.NuclearStrikes.Where(s => s.Length == 2));
+				NuclearStrikes.AddRange(g.NuclearStrikes.Where(s => s.Length is 2 or 3));
 			if (g.Conquests is not null)
 				Conquests.AddRange(g.Conquests.Where(c => c.Length == 3));
 			Quarantined             = g.Quarantined;
@@ -775,6 +779,9 @@ namespace CivOne
 			ScavengerExtractionUntil = (uint)Math.Max(0, g.ScavengerExtractionUntil);
 			foreach (int[] owed in (g.RevengeOwed ?? new()).Where(o => o.Length == 4 && o[0] >= 0 && o[0] < _players.Count && o[1] >= 0 && o[1] < _players.Count))
 				RevengeOwed[((byte)owed[0], (byte)owed[1])] = (owed[2], owed[3]);
+			NuclearWarUntil = g.NuclearWarUntil ?? -1;
+			foreach (int[] city in (g.AnsweredCities ?? new()).Where(o => o.Length == 4 && o[0] >= 0 && o[0] < _players.Count))
+				Answered[((byte)city[0], city[1], city[2])] = city[3];
 			if (g.NuclearPariah is not null)
 				foreach (int[] pair in g.NuclearPariah)
 					if (pair.Length == 2 && pair[0] >= 0 && pair[0] < _players.Count && pair[1] > 0)

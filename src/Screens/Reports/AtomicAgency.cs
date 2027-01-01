@@ -46,7 +46,7 @@ namespace CivOne.Screens.Reports
 				y += fh + 1;
 			}
 			y += 4;
-			foreach (string text in new[] { "ANSWER: the missiles that would come back at us", "if we struck that nation first." })
+			foreach (string text in new[] { "ANSWER: the missiles that nation and its allies", "would fire back if we struck it first." })
 			{
 				this.DrawText(text, 0, CassetteTheme.INK_MID, name, y);
 				y += fh;

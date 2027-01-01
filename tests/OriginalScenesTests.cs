@@ -282,6 +282,9 @@ namespace CivOne.Tests
 					typeof(NewGame).GetMethod("SetTribe", Any)!.Invoke(n, new object?[] { null, new MenuItemEventArgs<int>(3) }); });
 				Shot("custom", () => { var c = new CustomizeWorld(); foreach (int answer in new[] { 2, 0, 2 }) typeof(CustomizeWorld).GetMethod("Confirm", Any)!.Invoke(c, new object[] { answer }); Until(c, 2); });
 				Shot("news", () => Until(new Newspaper(null, new[] { "Romans complete the", "Hanging Gardens." }), 2));
+				foreach (string war in new[] { "NuclearStrike", "NuclearWar" }) Assert.Equal((320, 200), (NewArt.Scene(war)!.Width, NewArt.Scene(war)!.Height));
+				Shot("strike", () => Until(new Newspaper(null, new[] { "FIRST NUCLEAR STRIKE!", "The Babylonians bomb", "Constantinople." }, picture: "NuclearStrike"), 2));
+				Shot("war", () => Until(new Newspaper(null, new[] { "NUCLEAR WAR!", "The Babylonians strike back at", "the Babylonians with all they have." }, picture: "NuclearWar"), 2));
 				Shot("longnews", () => Until(new Newspaper(null, new[] { "The Zulus fired a nuclear", "weapon at Constantinople, but the engineers", "of the Fusion Core shot it down.", "Nobody was hurt." }), 2));
 				Shot("cabinet", () => Until(new Newspaper(null, new[] { "Roman government", "changed to Monarchy!" }, showGovernment: true), 2));
 				Shot("discovery", () => Until(new Discovery(new Pottery()), 2));

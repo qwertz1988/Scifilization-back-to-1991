@@ -5,6 +5,15 @@ Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
 
 ## Unreleased
 
+### Changed after beta 2
+
+- Nuclear revenge: only the victim and its allies fire back, two missiles each, no longer every nation in range. Computer
+  players know it, so a nation without missiles and without an armed ally is no longer safe.
+- Full retaliation: more than two bombs on the same nation in one turn, and the victim and its allies fire all they have
+  within ten turns, up to one missile at each city of the striker together. Missiles that are shot down do not count as a bomb.
+- The first bomb of a game and a full retaliation are headlines in the newspaper, with a picture each in the graphics
+  of 1991. The other strikes of a full retaliation make news only where they hit the player.
+
 ### Added
 
 - Nuclear deterrence, a new choice on the Rules page (on by default, never in "Only 1991", and off in games saved

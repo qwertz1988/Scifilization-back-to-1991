@@ -47,6 +47,8 @@ namespace CivOne.Tasks
 
 		public static Message Newspaper(City? city, params string[] message) => new Message(new Newspaper(city, message, showGovernment: false));
 
+		internal static Message NuclearNews(string picture, params string[] message) => new Message(new Newspaper(null, message, picture: picture));
+
 		public static Message General(params string[] message) => new Message(new MessageBox(message));
 
 		public static Message Guide(GuideMessage note) => new Message(note);

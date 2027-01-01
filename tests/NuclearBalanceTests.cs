@@ -57,7 +57,7 @@ namespace CivOne.Tests
 		}
 
 		[Fact]
-		public void AStrikeIsAnsweredWithTwoMissilesByEveryNationAndTheAnswerIsNoCrime()
+		public void AStrikeIsAnsweredWithTwoMissilesByTheVictimAndItsAlliesAndTheAnswerIsNoCrime()
 		{
 			Player[] p = AWorld();
 			City struck = ACity(p[1], 30, 25);
@@ -65,6 +65,7 @@ namespace CivOne.Tests
 			ACity(p[2], 36, 25);
 			Arm(p[1], 30, 25, 3);   // burnt in their silo, but for these three...
 			Arm(p[2], 36, 25, 5);
+			Ally(p[1], p[2]);
 
 			_g.ApplyNuclearStrike(30, 25, p[0]);
 			Sim.Settle();
@@ -84,11 +85,109 @@ namespace CivOne.Tests
 			Assert.Equal(4, struck.Size);
 		}
 
+		private static void Ally(Player a, Player b) { a.SetDefensePact(b, 50); b.SetDefensePact(a, 50); }
+
+		[Theory]
+		[InlineData(2, false)]
+		[InlineData(3, false)]
+		[InlineData(3, true)]    // saved and loaded before the third
+		public void MoreThanTwoInATurnAreAnsweredAtEveryCityOnce(int bombs, bool saved)
+		{
+			Player[] p = AWorld();
+			City[] struck = { ACity(p[1], 46, 20), ACity(p[1], 50, 25), ACity(p[1], 46, 30) };
+			for (int i = 0; i < 6; i++) ACity(p[0], 34 + 3 * (i % 2), 17 + 3 * i);
+			ACity(p[1], 49, 33); ACity(p[2], 44, 25); ACity(p[3], 50, 18);
+			Arm(p[1], 49, 33, 4); Arm(p[2], 44, 25, 9); Arm(p[3], 50, 18, 9);
+			Ally(p[1], p[2]);
+			for (int i = 0; i < bombs; i++)
+			{
+				if (saved && i == 2)
+				{
+					byte[] numbers = p.Select(q => _g.PlayerNumber(q)).ToArray();
+					string path = System.IO.Path.Combine(Settings.Instance.SavesDirectory, "salvo.cos");
+					_g.SaveCos(path);
+					Sim.ResetState();
+					Assert.True(Game.LoadCos(path));
+					_g = Game.Instance;
+					Settings.Instance.Autopilot = true;
+					p = numbers.Select(n => _g.GetPlayer(n)).ToArray();
+				}
+				_g.ApplyNuclearStrike(struck[i].X, struck[i].Y, p[0]);
+				Sim.Settle();
+			}
+			if (bombs == 2) { Assert.Equal((4, 4), (_g.Owed(p[1], p[0]), _g.Owed(p[2], p[0]))); return; }
+			Assert.Equal((6, 6, 0), (_g.Owed(p[1], p[0]), _g.Owed(p[2], p[0]), _g.Owed(p[3], p[0])));
+
+			AI.Instance(p[1]).ConsiderRevenge();
+			Sim.Settle();
+			Assert.Equal((0, 2), (_g.Missiles(p[1]).Count(), _g.Owed(p[2], p[0])));
+			AI.Instance(p[2]).ConsiderRevenge();
+			AI.Instance(p[3]).ConsiderRevenge();
+			Sim.Settle();
+			Assert.Equal((7, 9), (_g.Missiles(p[2]).Count(), _g.Missiles(p[3]).Count()));
+			Assert.All(p[0].Cities, c => Assert.Equal(4, c.Size));   // each halved once
+			Assert.Equal((0, 0), (_g.Owed(p[1], p[0]), _g.Owed(p[2], p[0])));
+			Assert.False(_g.IsNuclearPariah(p[1]) || _g.IsNuclearPariah(p[2]));
+		}
+
+		private static string[][] News() => ((System.Collections.IEnumerable)typeof(GameTask)
+				.GetField("_tasks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!)
+			.OfType<Tasks.Message>()
+			.Select(m => typeof(Tasks.Message).GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+				.Select(f => f.GetValue(m)).OfType<Screens.Newspaper>().FirstOrDefault())
+			.Where(n => n is not null)
+			.Select(n => (string[])typeof(Screens.Newspaper).GetField("_message", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(n)!)
+			.ToArray();
+
+		[Fact]
+		public void TheFirstBombAndAFullRetaliationAreHeadlines()
+		{
+			Player[] p = AWorld().OrderBy(q => q == _g.HumanPlayer).ToArray();   // the human is the last
+			City first = ACity(p[1], 46, 20); ACity(p[1], 50, 25);
+			ACity(p[0], 34, 17); ACity(p[0], 37, 20); ACity(p[0], 34, 23);
+			bool Headline(string s) => News().Any(n => n[0] == s);
+			for (int i = 0; i < 3; i++)
+			{
+				_g.ApplyNuclearStrike(46, 20, p[0]);
+				Assert.Equal((i == 0, false), (Headline("FIRST NUCLEAR STRIKE!"), Headline("NUCLEAR WAR!")));
+				if (i == 0) Assert.Contains(News(), n => n[2] == first.Name + ".");
+				else Assert.Contains(News(), n => n[0].EndsWith("have fired"));
+				Sim.Settle();
+			}
+			_g.ApplyNuclearStrike(34, 17, p[1]);
+			Assert.Equal(new[] { "NUCLEAR WAR!", $"The {p[1].TribeNamePlural} strike back at", $"the {p[0].TribeNamePlural} with all they have." }, Assert.Single(News(), n => n[0] == "NUCLEAR WAR!"));
+			Sim.Settle();
+			int until = _g.NuclearWarUntil;
+			string path = System.IO.Path.Combine(Settings.Instance.SavesDirectory, "war.cos");
+			byte second = _g.PlayerNumber(p[1]);
+			_g.SaveCos(path); Sim.ResetState(); Assert.True(Game.LoadCos(path));
+			_g = Game.Instance;
+			Assert.Equal(until, _g.NuclearWarUntil);
+			_g.ApplyNuclearStrike(37, 20, _g.GetPlayer(second));
+			Assert.DoesNotContain(News(), n => n[0] == "NUCLEAR WAR!" || n[0].EndsWith("have fired"));
+			Sim.Settle();
+		}
+
+		[Fact]
+		public void WhoIsNotAnAllyOfTheVictimDoesNotAnswer()
+		{
+			Player[] p = AWorld();
+			ACity(p[1], 30, 25); ACity(p[0], 24, 25); ACity(p[2], 36, 25);
+			Arm(p[2], 36, 25, 5);
+			Ally(p[2], p[0]);
+			Assert.Equal(0, _g.ExpectedRevenge(p[0], p[1]));
+			_g.ApplyNuclearStrike(30, 25, p[0]);
+			Sim.Settle();
+			AI.Instance(p[2]).ConsiderRevenge();
+			Assert.Equal((2, 0, 5), (_g.Owed(p[1], p[0]), _g.Owed(p[2], p[0]), _g.Missiles(p[2]).Count()));
+		}
+
 		[Fact]
 		public void WhatIsOwedIsSavedWithTheGame()
 		{
 			Player[] p = AWorld();
 			ACity(p[1], 30, 25); ACity(p[0], 24, 25); ACity(p[2], 36, 25);
+			Ally(p[1], p[2]);
 			_g.ApplyNuclearStrike(30, 25, p[0]);
 			Sim.Settle();
 			(byte avenger, byte striker) = (_g.PlayerNumber(p[2]), _g.PlayerNumber(p[0]));
@@ -107,6 +206,7 @@ namespace CivOne.Tests
 			Player[] p = AWorld(Choices.Default & ~Choices.NuclearBalance);
 			ACity(p[1], 30, 25); ACity(p[0], 24, 25); ACity(p[2], 36, 25);
 			Arm(p[2], 36, 25, 5);
+			Ally(p[1], p[2]);
 			_g.ApplyNuclearStrike(30, 25, p[0]);
 			Sim.Settle();
 			AI.Instance(p[2]).ConsiderRevenge();
@@ -120,6 +220,7 @@ namespace CivOne.Tests
 			Player[] p = AWorld();
 			ACity(p[1], 30, 25); ACity(p[0], 22, 25); ACity(p[2], 58, 25);
 			Arm(p[2], 58, 25, 2);
+			Ally(p[1], p[2]);
 			_g.ApplyNuclearStrike(30, 25, p[0]);
 			Sim.Settle();
 			AI.Instance(p[2]).ConsiderRevenge();
@@ -158,16 +259,17 @@ namespace CivOne.Tests
 		[Theory]
 		[InlineData(false, 0)]
 		[InlineData(true, 1)]
-		public void AMissileStaysInItsSiloWhileOthersWouldAnswer(bool others, int left)
+		public void AMissileStaysInItsSiloWhileAnAllyOfTheTargetWouldAnswer(bool allied, int left)
 		{
 			Player[] p = AWorld();
 			ACity(p[0], 24, 25); City target = ACity(p[1], 32, 25); ACity(p[2], 24, 32);
-			if (others) Arm(p[2], 24, 32, 4);
+			Arm(p[2], 24, 32, 4);
+			if (allied) Ally(p[1], p[2]);
 			p[0].DeclareWar(p[1]);
 			_g.CreateUnit(UnitType.Militia, target.X, target.Y, _g.PlayerNumber(p[1]));
 			IUnit missile = Arm(p[0], 24, 25, 1)[0];
 			AI ai = AI.Instance(p[0]);
-			Assert.Equal(others, ai.Restrained(p[1]));
+			Assert.Equal(allied, ai.Restrained(p[1]));
 			typeof(AI).GetField("_attackTarget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(ai, target);
 			for (int i = 0; i < 20 && _g.GetUnits().Contains(missile) && missile.MovesLeft > 0; i++) { ai.Move(missile); Sim.Settle(); }
 			Assert.Equal(left, _g.Missiles(p[0]).Count());

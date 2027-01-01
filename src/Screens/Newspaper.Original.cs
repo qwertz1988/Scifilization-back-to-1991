@@ -15,9 +15,9 @@ namespace CivOne.Screens
 	{
 		private string _title = "", _flash = "", _shout = "";
 		private OriginalStage? _stage;
-		private OriginalPicture? _ministers;
+		private OriginalPicture? _ministers, _photo;
 
-		private void OpenPress(City? city, bool showGovernment)
+		private void OpenPress(City? city, bool showGovernment, string? picture)
 		{
 			if (!OriginalTheme.Active || OriginalArt.Fonts!.Length < 6) return;
 			var dice = new Random();   // the screen's own dice; see ScreenDiceTests
@@ -26,6 +26,13 @@ namespace CivOne.Screens
 			_shout = dice.Next(2) == 0 ? "FLASH" : "EXTRA!";
 			if (OriginalArt.Texts(OriginalFiles.KingTexts) is { } texts && texts.TryGetValue($"NEWS{(char)dice.Next('A', 'O')}", out string flash)) _flash = flash.Trim('^', ' ');
 
+			if (picture is not null && (_photo = NewArt.Scene(picture)) is not null)
+			{
+				using Palette colours = Palette.Copy();
+				_stage = OriginalStage.Open(colours, true, _photo);
+				if (_stage is not null) Palette = colours;
+				return;
+			}
 			if (!showGovernment) return;
 			_ministers = OriginalPeople.Advisors(Human.Government, Human.HasAdvance<Advances.Invention>());
 			using Palette palette = Palette.Copy();
@@ -59,6 +66,15 @@ namespace CivOne.Screens
 			int step = large ? 17 : Math.Min(10, 54 / Math.Max(1, _message.Length));
 			for (int i = 0; i < _message.Length; i++) Text(large ? 3 : 0, _message[i], 16, 41 + i * step);
 
+			using Picture hint = OriginalText.Panel("Press any key.");
+			if (_stage is not null && _photo is not null)
+			{
+				using Bytemap photo = _stage.Cut(_photo, 8, 61, 304, 84);
+				this.AddLayer(photo, x + 8, y + 101);
+				this.AddLayer(hint, x + (320 - hint.Width) / 2, y + 199 - hint.Height);
+				return true;
+			}
+
 			if (_stage is not null)
 			{
 				Text(5, "New Cabinet:", 160, 102, TextAlign.Center);
@@ -79,7 +95,6 @@ namespace CivOne.Screens
 				for (int xx = 0; xx < 320; xx++)
 					if (yy < 16) Bitmap[x + xx, y + 100 + yy] = OriginalPalette.Slot(print[xx % 32, yy]);
 			}
-			using Picture hint = OriginalText.Panel("Press any key.");
 			this.AddLayer(hint, x + (320 - hint.Width) / 2, y + 140);
 			return true;
 		}

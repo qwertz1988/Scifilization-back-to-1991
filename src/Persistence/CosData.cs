@@ -96,7 +96,7 @@ namespace CivOne.Persistence
 		// The Evaluators' observation window (Game.EvaluationStartTurn/EndTurn); 0 = none.
 		public uint EvaluationStartTurn { get; set; }
 		public uint EvaluationEndTurn { get; set; }
-		// Every nuclear detonation as [turn, player number] (Game.NuclearStrikes). Null in
+		// Every nuclear detonation as [turn, player number, victim or -1] (Game.NuclearStrikes; older saves have no victim). Null in
 		// older saves, which the loader reads as none.
 		public List<int[]> NuclearStrikes { get; set; } = null!;
 		// Cities taken by force as [turn, taker, victim] (Game.Conquests); null = none.
@@ -133,6 +133,12 @@ namespace CivOne.Persistence
 
 		// [avenger, striker, missiles, last turn] (Game.RevengeOwed); null = nobody is owed any.
 		public List<int[]>? RevengeOwed { get; set; }
+
+		// [striker, x, y, last turn] (Game.Answered); null = no city was fired at in answer.
+		public List<int[]>? AnsweredCities { get; set; }
+
+		// Game.NuclearWarUntil; null = no full retaliation yet.
+		public int? NuclearWarUntil { get; set; }
 
 		// Turn on which the Scavenger harvest ends; 0 or absent means no harvest is running.
 		public int ScavengerExtractionUntil { get; set; }
