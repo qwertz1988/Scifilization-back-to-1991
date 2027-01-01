@@ -30,7 +30,7 @@ namespace CivOne.Screens
 
 		private static readonly (string Question, string[] Options)[] Steps =
 		[
-			("MAP SIZE",    MapSizes.Select(m => $"{m.Label}: {Common.LengthFor(m.Size.Width)} turns").ToArray()),
+			("MAP SIZE",    MapSizes.Select(m => m.Label).ToArray()),
 			("LAND MASS",   ["Small", "Normal", "Large"]),
 			("TEMPERATURE", ["Cool", "Temperate", "Warm"]),
 			("CLIMATE",     ["Arid", "Normal", "Wet"]),
@@ -88,8 +88,7 @@ namespace CivOne.Screens
 			Map.Instance.Generate(answers[1], answers[2], answers[3], answers[4], size.Width, size.Height);
 		}
 
-		// Without the turns, for which the narrow line has no room.
-		private string Answer(int step) => Steps[step].Options[_confirmed[step]].Split(':')[0];
+		private string Answer(int step) => Steps[step].Options[_confirmed[step]];
 
 		private void Draw()
 		{

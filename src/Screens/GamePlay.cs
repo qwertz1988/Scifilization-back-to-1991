@@ -201,7 +201,7 @@ namespace CivOne.Screens
 				return true;
 			}
 
-			if (_gameMap.MustUpdate(gameTick)) _update = true;
+			if (_gameMap.MustUpdate(gameTick) || GamePlayPanels.GameMap.Gliding) _update = true;
 			if (_sideBar.Update(gameTick)) _update = true;
 			if (gameTick % (GameTask.Fast ? 6 : 3) == 0)
 			{
@@ -464,8 +464,8 @@ namespace CivOne.Screens
 				if (mouseX < 80) return null;
 				mapPxX = mouseX - 80;
 			}
-			int tileX = _gameMap.X + (mapPxX / 16);
-			int tileY = _gameMap.Y + (mapPxY / 16);
+			int tileX = _gameMap.X + (mapPxX / TilePixelSize);
+			int tileY = _gameMap.Y + (mapPxY / TilePixelSize);
 			while (tileX < 0) tileX += Map.WIDTH;
 			while (tileX >= Map.WIDTH) tileX -= Map.WIDTH;
 			if (tileY < 0 || tileY >= Map.HEIGHT) return null;

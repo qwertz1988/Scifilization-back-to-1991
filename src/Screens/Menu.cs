@@ -42,6 +42,9 @@ namespace CivOne.Screens
 		public int IndentTitle { get; set; }
 		public int RowHeight { get; set; }
 
+		// The marked row goes with the mouse, for a menu that explains it.
+		public bool FollowsMouse { get; set; }
+
 		// Number of side-by-side columns, filled top-to-bottom (items 0..n-1 down
 		// the first column, then the next). Long lists — the 24-tribe picker — do
 		// not fit one column on a 200px screen at any legible row height.
@@ -242,6 +245,8 @@ namespace CivOne.Screens
 			_change = true;
 			return true;
 		}
+
+		public override bool MouseMove(ScreenEventArgs args) => FollowsMouse && MouseDrag(args);
 
 		public void ForceUpdate()
 		{

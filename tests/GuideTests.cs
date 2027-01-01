@@ -16,6 +16,7 @@ using CivOne.Events;
 using CivOne.Governments;
 using CivOne.Tasks;
 using CivOne.Units;
+using CivOne.Screens;
 using CivOne.Screens.Dialogs;
 using Xunit;
 
@@ -50,6 +51,66 @@ namespace CivOne.Tests
 				Assert.True(left >= 0 && left + width + 2 <= 320, $"{n} is {width} px wide");
 				Assert.True(bottom <= 200, $"{n} runs to y={bottom}");
 			}
+		}
+
+		// In the 1991 look she is one of the advisors, with a portrait of their size; the notes still fit.
+		// Her note and a minister's window share one palette, whichever lies on top (the user, Jan 2027).
+		[OriginalFilesTheory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void BesideAMinisterBothKeepTheirColours(bool noteOnTop)
+		{
+			string folder = Settings.Instance.OriginalFolder;
+			try
+			{
+				Sim.EnsureRuntime();
+				Settings.Instance.OriginalFolder = OriginalFilesFactAttribute.Folder!;
+				Sim.NewGame();
+				using var note = new GuideMessage(Guide.Text(GuideNote.Welcome));
+				using var tech = new ChooseTech();
+				note.Update(0);
+				tech.Update(0);
+				using var frame = RuntimeHandler.ColoursOf(noteOnTop ? new IScreen[] { tech, note } : new IScreen[] { note, tech });
+				foreach (IScreen window in new IScreen[] { note, tech })
+					foreach (byte pixel in window.Bitmap.ToByteArray().Distinct().Where(p => p >= 19))
+						Assert.Equal((window.Palette[pixel].R, window.Palette[pixel].G, window.Palette[pixel].B), (frame[pixel].R, frame[pixel].G, frame[pixel].B));
+			}
+			finally { Settings.Instance.OriginalFolder = folder; }
+		}
+
+		[OriginalFilesFact]
+		public void InTheLookOf1991SheHasAPortrait()
+		{
+			bool was = Settings.Instance.OriginalGraphics;
+			string folder = Settings.Instance.OriginalFolder;
+			try
+			{
+				Sim.EnsureRuntime();
+				Settings.Instance.OriginalFolder = OriginalFilesFactAttribute.Folder!;
+				Settings.Instance.OriginalGraphics = false;
+				Sim.NewGame();
+				string[] text = Guide.Text(GuideNote.Welcome);
+				int narrow = GuideMessage.WidthFor(text);
+				Settings.Instance.OriginalGraphics = true;
+				Assert.NotEqual(narrow, GuideMessage.WidthFor(text));
+				EveryNoteFitsOnTheScreen();
+				Assert.Equal(AdvisorMessage.Top, GuideMessage.TopFor);
+				Assert.Equal(AdvisorMessage.Left, GuideMessage.LeftFor(["Short."]));
+				using var note = new GuideMessage(text);
+				note.Update(0);
+				// Her colours, not the nearest of the sixteen: many of them in the left 42 columns.
+				var seen = new System.Collections.Generic.HashSet<byte>();
+				int left = GuideMessage.LeftFor(text), top = GuideMessage.TopFor;
+				for (int y = 3; y < 60; y++) for (int x = 3; x < 40; x++) seen.Add(note.Bitmap[left + x, top + y]);
+				Assert.True(seen.Count > 30, $"{seen.Count} colours");
+				if (Environment.GetEnvironmentVariable("CIVONE_RENDER") is string render)
+				{
+					using var f = new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(render, "vesta.ppm")));
+					f.Write(System.Text.Encoding.ASCII.GetBytes($"P6 {note.Bitmap.Width} {note.Bitmap.Height} 255\n"));
+					f.Write(note.Bitmap.ToByteArray().SelectMany(i => new[] { note.Palette[i].R, note.Palette[i].G, note.Palette[i].B }).ToArray());
+				}
+			}
+			finally { (Settings.Instance.OriginalGraphics, Settings.Instance.OriginalFolder) = (was, folder); }
 		}
 
 		// Her badge ([guide] in advisor_badges.txt) is held by TileSectionCoverageTests, which
@@ -240,9 +301,9 @@ namespace CivOne.Tests
 			Assert.Contains(GuideNote.Treasury, g.GuideNotesShown);
 		}
 
-		// On top of the choice it explains: it is added after the ChooseTech screen.
+		// Before the choice it explains: both stand in the same place, so one would cover the other.
 		[Fact]
-		public void TheFirstResearchChoiceIsExplainedOnTopOfIt()
+		public void TheFirstResearchChoiceIsExplainedBeforeIt()
 		{
 			Sim.NewGame(width: 40, height: 30, competition: 4);
 			Player human = Game.Instance.HumanPlayer;
@@ -254,7 +315,11 @@ namespace CivOne.Tests
 			try
 			{
 				Assert.Contains(GuideNote.Research, Game.Instance.GuideNotesShown);
-				Assert.IsType<GuideMessage>(Common.Screens.Last());
+				var note = Assert.IsType<GuideMessage>(Common.Screens.Last());
+				Assert.DoesNotContain(Common.Screens, s => s is CivOne.Screens.ChooseTech);
+				note.KeyDown(new CivOne.Events.KeyboardEventArgs(CivOne.Enums.Key.Enter));
+				Assert.DoesNotContain(Common.Screens, s => s is GuideMessage);
+				Assert.IsType<CivOne.Screens.ChooseTech>(Common.Screens.Last());
 			}
 			finally
 			{

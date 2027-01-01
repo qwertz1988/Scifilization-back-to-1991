@@ -115,6 +115,69 @@ namespace CivOne.Tests
 			Click(screen, r.X + r.Width / 2, r.Y + r.Height / 2);
 		}
 
+		private static object PageOnTop()
+		{
+			var page = Assert.IsType<Civilopedia>(Common.TopScreen);
+			object shown = typeof(Civilopedia).GetField("_singlePage", Any)!.GetValue(page)!;
+			// The release that follows does not close it, a click does.
+			page.MouseUp(new ScreenEventArgs(1, 1, MouseButton.Right));
+			Assert.Same(page, Common.TopScreen);
+			Common.DestroyScreen(page);
+			return shown;
+		}
+
+		// Every row opens its own page, the mark to sell included, and nothing is sold by it.
+		[OriginalFilesTheory]
+		[InlineData(true, 320, 200)]
+		[InlineData(true, 640, 400)]
+		[InlineData(false, 640, 400)]
+		public void ARightClickOnABuildingOpensItsPage(bool original, int width, int height)
+		{
+			bool was = Settings.Instance.OriginalGraphics;
+			try
+			{
+				Settings.Instance.OriginalGraphics = original;
+				Canvas(width, height);
+				City city = ACity(5, true);
+				CityManager screen = Open(city);
+				var items = (IProduction[])typeof(CityManager).GetProperty("Improvements", Any)!.GetValue(screen)!;
+				Rectangle box = Area(screen, original ? "BuildingBox" : "BuildingsRect");
+				int rows = (int)typeof(CityManager).GetProperty(original ? "BuildingRows" : "BuildingPageSize", Any)!.GetValue(screen)!;
+				int top = box.Y + (original ? 2 : 8), high = original ? 6 : 9;
+				Assert.True(rows > 3);
+				for (int i = 0; i < Math.Min(rows, items.Length); i++)
+				foreach (int x in new[] { box.X + 30, box.Right - 6 })
+				{
+					screen.MouseDown(new ScreenEventArgs(x, top + i * high + 3, MouseButton.Right));
+					Assert.Same(items[i], PageOnTop());
+				}
+				Assert.Same(screen, Common.TopScreen);
+			}
+			finally { Settings.Instance.OriginalGraphics = was; }
+		}
+
+		[OriginalFilesFact]
+		public void ARightClickInTheProductionMenuOpensThePageAndChoosesNothing()
+		{
+			City city = ACity(5, false);
+			var before = city.CurrentProduction;
+			var menu = new CityChooseProduction(city);
+			Common.AddScreen(menu);
+			menu.Update(0);
+			int Number(string name) => (int)typeof(CityChooseProduction).GetProperty(name, Any)!.GetValue(menu)!;
+			var items = (IProduction[])typeof(CityChooseProduction).GetProperty("Filtered", Any)!.GetValue(menu)!;
+			int top = Number("PanelY") + Number("HeaderH") + 2;
+			// Twice on the same row: a second left click there would choose it.
+			for (int i = 0; i < Math.Min(items.Length, Number("MaxVisible")); i++)
+			for (int twice = 0; twice < 2; twice++)
+			{
+				menu.MouseDown(new ScreenEventArgs(Number("PanelX") + 20, top + i * Number("RowH") + 2, MouseButton.Right));
+				Assert.Same(items[i], PageOnTop());
+			}
+			Assert.Same(menu, Common.TopScreen);
+			Assert.Same(before, city.CurrentProduction);
+		}
+
 		[OriginalFilesFact]
 		public void ThePanelsStandWhereTheOriginalHadThem()
 		{

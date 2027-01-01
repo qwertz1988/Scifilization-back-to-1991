@@ -149,6 +149,7 @@ namespace CivOne.Tests
 			["popup"] = () => new PopupMessage(4, "Civil disorder", new[] { "Riots in Rome", "The mayor flees" }),
 			["king"] = () => new King(Game.Instance.Players.First(p => p != Game.Instance.HumanPlayer && !(p.Civilization is CivOne.Civilizations.Barbarian))),
 			["setup"] = () => new Setup(),
+			["shortcut"] = () => new ShortcutQuestion(),
 			["pedia"] = () => new Civilopedia(new Temple()),
 			["sdi"] = () => new Civilopedia(new SdiDefense()),
 			["civilwar"] = () => new Civilopedia(new CivOne.Concepts.CivilWar()),

@@ -34,6 +34,9 @@ namespace CivOne
 		int CanvasHeight { get; }
 		void Log(string text, params object[] parameters);
 		string BrowseFolder(string caption = "");
+		// Whether the desktop has a shortcut to the game; null where there can be none.
+		bool? DesktopShortcut { get; }
+		bool CreateDesktopShortcut();
 		string WindowTitle { set; }
 		// The tune to play; null stops it.
 		IMusic? Music { set; }

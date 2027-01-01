@@ -209,22 +209,25 @@ namespace CivOne.Tiles
 				output.AddLayer(tile.ToBitmap(settings, player), x, y, dispose: true);
 			}
 
-			if (settings.CityLabels)
-			{
-				for (int yy = 0; yy < tiles.GetLength(1) - 1; yy++)
-				for (int xx = 0; xx < tiles.GetLength(0); xx++)
-				{
-					ITile tile = tiles[xx, yy];
-					if (tile is null || tile.City is null || player is not null && !player.Visible(tile)) continue;
-					int x = (xx == 0) ? 0 : (xx * 16) - 8;
-					int y = (yy * 16) + 16;
-					string label = tile.City.Name;
-					if (OriginalSprites.CityName(label) is Bytemap name) output.AddLayer(name, x, y, dispose: true);
-					else output.DrawText(label, x, y, CityLabel);
-				}
-			}
+			if (settings.CityLabels) output.DrawCityLabels(tiles, player);
 
 			return output;
+		}
+
+		// The cities' names below them, on a map with `px` pixels a tile.
+		internal static void DrawCityLabels(this IBitmap output, ITile[,] tiles, Player? player, int px = 16)
+		{
+			for (int yy = 0; yy < tiles.GetLength(1) - 1; yy++)
+			for (int xx = 0; xx < tiles.GetLength(0); xx++)
+			{
+				ITile tile = tiles[xx, yy];
+				if (tile is null || tile.City is null || player is not null && !player.Visible(tile)) continue;
+				int x = (xx == 0) ? 0 : (xx * px) - 8;
+				int y = (yy + 1) * px;
+				string label = tile.City.Name;
+				if (OriginalSprites.CityName(label) is Bytemap name) output.AddLayer(name, x, y, dispose: true);
+				else output.DrawText(label, x, y, CityLabel);
+			}
 		}
 
 		public static IBitmap ToBitmap(this ITile tile, TileSettings? settings = null, Player? player = null)

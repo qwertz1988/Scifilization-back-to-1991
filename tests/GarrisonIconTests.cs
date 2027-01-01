@@ -26,19 +26,19 @@ namespace CivOne.Tests
 		[InlineData(typeof(Settlers))]
 		[InlineData(typeof(Armor))]
 		[InlineData(typeof(Battleship))]
-		public void TheGarrisonDrawsTheMapSpriteDoubled(System.Type unitType)
+		public void TheGarrisonDrawsTheMapSpriteHalfAsLargeAgain(System.Type unitType)
 		{
 			IUnit unit = (IUnit)System.Activator.CreateInstance(unitType)!;
 
 			Bytemap garrison = CityManager.GarrisonIcon(unit);
 			Bytemap map = unit.ToBitmap();
 
-			Assert.Equal(32, garrison.Width);
-			Assert.Equal(32, garrison.Height);
-			for (int y = 0; y < 32; y++)
-			for (int x = 0; x < 32; x++)
-				Assert.True(garrison[x, y] == map[x / 2, y / 2],
-					$"{unitType.Name}: garrison pixel ({x},{y}) is {garrison[x, y]}, map sprite has {map[x / 2, y / 2]}");
+			Assert.Equal(24, garrison.Width);
+			Assert.Equal(24, garrison.Height);
+			for (int y = 0; y < 24; y++)
+			for (int x = 0; x < 24; x++)
+				Assert.True(garrison[x, y] == map[x * 2 / 3, y * 2 / 3],
+					$"{unitType.Name}: garrison pixel ({x},{y}) is {garrison[x, y]}, map sprite has {map[x * 2 / 3, y * 2 / 3]}");
 		}
 	}
 }

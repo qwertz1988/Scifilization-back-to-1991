@@ -31,12 +31,12 @@ namespace CivOne.Screens
 		private readonly int _mapW;   // width of left-hand map area  (= Width - _panW)
 
 		// ── map geometry (relative to _mapW) ─────────────────────────────────
-		// Use a single uniform tile size so the map aspect ratio is preserved.
-		private int TileSize => Math.Max(1, Math.Min(_mapW / Map.WIDTH, Height / Map.HEIGHT));
-		private int TileW => TileSize;
-		private int TileH => TileSize;
-		private int OX    => (_mapW - Map.WIDTH  * TileSize) / 2;
-		private int OY    => (Height - Map.HEIGHT * TileSize) / 2;
+		// Whole pixels per square where they fit, and always the map's own proportions.
+		private int MapW => Math.Min(_mapW, Map.WIDTH * Math.Max(1, Math.Min(_mapW / Map.WIDTH, MapSpace / Map.HEIGHT)));
+		private int MapH => MapW * Map.HEIGHT / Map.WIDTH;
+		private int MapSpace => Height - Resources.GetFontHeight(0) - 4;   // above the hint
+		private int OX   => (_mapW - MapW) / 2;
+		private int OY   => Math.Max(0, (MapSpace - MapH) / 2);
 
 		// ── replay state ─────────────────────────────────────────────────────
 		private readonly int[] _eventTurns;
@@ -49,10 +49,6 @@ namespace CivOne.Screens
 		// city dot state: map position → (ownerIndex, cityName)
 		private readonly Dictionary<(int x, int y), (byte owner, string name)> _cities
 			= new();
-
-		// territory ownership
-		private const byte NO_OWNER = 255;
-		private readonly byte[,] _territory = new byte[Map.WIDTH, Map.HEIGHT];
 
 		// event log (most-recent last)
 		// (text, colour): milestones are drawn highlighted, everything else in INK_MID.
@@ -78,38 +74,38 @@ namespace CivOne.Screens
 
 		private void BuildTerrain()
 		{
-			int tw = TileW, th = TileH, ox = OX, oy = OY;
 			for (int x = 0; x < Map.WIDTH; x++)
 			for (int y = 0; y < Map.HEIGHT; y++)
 			{
 				ITile tile = Map[x, y];
-				byte colour = MiniMap.TerrainColour(tile);
-				_terrain.FillRectangle(ox + x * tw, oy + y * th, tw, th, colour);
+				byte colour = tile.IsOcean ? MiniMap.TerrainColour(tile) : Land;
+				PaintTile(_terrain, x, y, colour);
 			}
 		}
 
-		private void PaintTerritory(int cx, int cy, byte owner)
+		// All land in one colour, after the original's replay: the colours of the nations are
+		// those of rivers, plains and the sea, and a blue nation's land looked like water.
+		private static byte Land => Original.OriginalTheme.Active ? Original.OriginalTheme.Land(ocean: false) : CassetteTheme.INK_LOW;
+
+		// A city and the land right beside it, never the sea. It was five squares wide, water
+		// and all, so a dozen cities hid the map (the user, Jan 2027).
+		private void PaintLand(int cx, int cy, byte owner)
 		{
-			for (int dy = -2; dy <= 2; dy++)
-			for (int dx = -2; dx <= 2; dx++)
+			byte colour = Common.ColourLight[owner % Common.ColourLight.Length];
+			for (int dy = -1; dy <= 1; dy++)
+			for (int dx = -1; dx <= 1; dx++)
 			{
-				int tx = (cx + dx + Map.WIDTH) % Map.WIDTH;
-				int ty = cy + dy;
-				if (ty >= 0 && ty < Map.HEIGHT)
-					_territory[tx, ty] = owner;
+				int x = (cx + dx + Map.WIDTH) % Map.WIDTH, y = cy + dy;
+				if (dx != 0 && dy != 0 || y < 0 || y >= Map.HEIGHT || Map[x, y].IsOcean) continue;
+				PaintTile(this, x, y, colour);
 			}
 		}
 
-		private void ClearTerritory(int cx, int cy)
+		// On a map with more squares than the column has pixels, several share one.
+		private void PaintTile(IBitmap map, int x, int y, byte colour)
 		{
-			for (int dy = -2; dy <= 2; dy++)
-			for (int dx = -2; dx <= 2; dx++)
-			{
-				int tx = (cx + dx + Map.WIDTH) % Map.WIDTH;
-				int ty = cy + dy;
-				if (ty >= 0 && ty < Map.HEIGHT)
-					_territory[tx, ty] = NO_OWNER;
-			}
+			int px = x * MapW / Map.WIDTH, py = y * MapH / Map.HEIGHT;
+			map.FillRectangle(OX + px, OY + py, Math.Max(1, (x + 1) * MapW / Map.WIDTH - px), Math.Max(1, (y + 1) * MapH / Map.HEIGHT - py), colour);
 		}
 
 		private void Draw(uint gameTick)
@@ -121,25 +117,9 @@ namespace CivOne.Screens
 			// ── map column ───────────────────────────────────────────────────
 			this.AddLayer(_terrain, 0, 0);
 
-			int tw = TileW, th = TileH, ox = OX, oy = OY;
-
-			for (int x = 0; x < Map.WIDTH; x++)
-			for (int y = 0; y < Map.HEIGHT; y++)
-			{
-				if (_territory[x, y] == NO_OWNER) continue;
-				int dx = ox + x * tw;
-				int dy = oy + y * th;
-				byte col = Common.ColourDark[_territory[x, y] % Common.ColourDark.Length];
-				this.FillRectangle(dx, dy, tw, th, col);
-			}
-
-			foreach (var kv in _cities)
-			{
-				int dx = ox + kv.Key.x * tw;
-				int dy = oy + kv.Key.y * th;
-				byte col = Common.ColourLight[kv.Value.owner % Common.ColourLight.Length];
-				this.FillRectangle(dx, dy, tw, th, col);
-			}
+			foreach (var city in _cities) PaintLand(city.Key.x, city.Key.y, city.Value.owner);
+			foreach (var city in _cities)
+				PaintTile(this, city.Key.x, city.Key.y, MapW >= 2 * Map.WIDTH ? CassetteTheme.BG0 : Common.ColourLight[city.Value.owner % Common.ColourLight.Length]);
 
 			// ── log column ───────────────────────────────────────────────────
 			int panX = _mapW;
@@ -211,7 +191,6 @@ namespace CivOne.Screens
 					{
 						string cname = cb.CityNameId < Game.CityNames.Length ? Game.CityNames[cb.CityNameId] : "?";
 						_cities[(cb.X, cb.Y)] = (cb.OwnerId, cname);
-						PaintTerritory(cb.X, cb.Y, cb.OwnerId);
 						string tribe = PlayerTribeName(cb.OwnerId);
 						_log.Add(($"{tribe}: {cname} founded", CassetteTheme.INK_MID));
 						break;
@@ -221,7 +200,6 @@ namespace CivOne.Screens
 						string cname = cc.CityNameId < Game.CityNames.Length ? Game.CityNames[cc.CityNameId] : "?";
 						if (_cities.ContainsKey((cc.X, cc.Y)))
 							_cities[(cc.X, cc.Y)] = (cc.NewOwnerId, cname);
-						PaintTerritory(cc.X, cc.Y, cc.NewOwnerId);
 						string tribe = PlayerTribeName(cc.NewOwnerId);
 						_log.Add(($"{tribe} captures {cname}", CassetteTheme.INK_MID));
 						break;
@@ -229,7 +207,6 @@ namespace CivOne.Screens
 					case ReplayData.CityDestroyed cd:
 					{
 						string cname = cd.CityNameId < Game.CityNames.Length ? Game.CityNames[cd.CityNameId] : "?";
-						ClearTerritory(cd.X, cd.Y);
 						_cities.Remove((cd.X, cd.Y));
 						string tribe = PlayerTribeName(cd.OwnerId);
 						_log.Add(($"{cname} ({tribe}) destroyed", CassetteTheme.INK_MID));
@@ -353,9 +330,6 @@ namespace CivOne.Screens
 						_seenTechs.Clear();
 						_seenUnits.Clear();
 						_seenBuildings.Clear();
-						for (int xi = 0; xi < Map.WIDTH; xi++)
-						for (int yi = 0; yi < Map.HEIGHT; yi++)
-							_territory[xi, yi] = NO_OWNER;
 						_turnIdx = -1;
 						while (_turnIdx < target)
 							AdvanceTurn();
@@ -393,9 +367,6 @@ namespace CivOne.Screens
 			_mapW = Width - _panW;
 
 			_terrain = new Picture(_mapW, Height, Palette);
-			for (int x = 0; x < Map.WIDTH; x++)
-			for (int y = 0; y < Map.HEIGHT; y++)
-				_territory[x, y] = NO_OWNER;
 			BuildTerrain();
 
 			ReplayData[] allData = Game.GetReplayData();

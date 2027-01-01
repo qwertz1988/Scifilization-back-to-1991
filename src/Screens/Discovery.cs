@@ -7,6 +7,8 @@
 // You should have received a copy of the CC0 legalcode along with this
 // work. If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
+using System;
+using System.Linq;
 using CivOne.Advances;
 using CivOne.Enums;
 using CivOne.Events;
@@ -51,10 +53,39 @@ namespace CivOne.Screens
 
 		private readonly Picture? _scene;
 
+		// As in 1991: the drawing is there from the start, in the white of the board, and its
+		// colours come out of it in three seconds (TransformPalette(30), 300 steps of a hundredth).
+		internal const int AppearMilliseconds = 3000;
+		internal static Func<long> Clock = () => System.Diagnostics.Stopwatch.GetTimestamp() * 1000 / System.Diagnostics.Stopwatch.Frequency;
+		private readonly (byte Slot, Colour Colour)[] _drawn = [];
+		private readonly Colour _board;
+		private long? _appearing;
+		private bool _complete = true;
+
+		private void Appear()
+		{
+			_appearing ??= Clock();
+			_fadeStep = Math.Min(1.0F, (Clock() - _appearing.Value) / (float)AppearMilliseconds);
+			if (_complete) _fadeStep = 1.0F;
+			_complete = _fadeStep >= 1.0F;
+			using Palette palette = Palette.Copy();
+			foreach ((byte slot, Colour colour) in _drawn) palette[slot] = _complete ? colour : FadeColour(_board, colour);
+			Palette = palette;
+		}
+
+		// The first key or click brings the whole drawing, the next one closes.
+		private bool Finish()
+		{
+			if (_scene is null || _complete) return false;
+			_complete = true;
+			return true;
+		}
+
 		protected override bool HasUpdate(uint gameTick)
 		{
 			if (_scene is not null)
 			{
+				if (!_complete || _fadeStep < 1.0F) Appear();
 				this.FillRectangle(0, 0, Width, Height, OriginalPalette.Slot(5)).AddLayer(_scene, OX, OY);
 				return true;
 			}
@@ -72,6 +103,7 @@ namespace CivOne.Screens
 
 		public override bool KeyDown(KeyboardEventArgs args)
 		{
+			if (Finish()) return true;
 			if (_fadeStep >= 1.0F)
 				Destroy();
 			return true;
@@ -79,6 +111,7 @@ namespace CivOne.Screens
 
 		public override bool MouseDown(ScreenEventArgs args)
 		{
+			if (Finish()) return true;
 			if (_fadeStep >= 1.0F)
 				Destroy();
 			return true;
@@ -95,10 +128,13 @@ namespace CivOne.Screens
 			using Palette palette = Common.DefaultPalette;
 			OriginalPedia.Illustration? picture = OriginalPedia.Picture(advance);
 			OriginalPicture? board = picture is null ? null : OriginalPicture.Of(picture);
-			if (board is not null && OriginalStage.Open(palette, true, room, board) is OriginalStage stage)
+			if (board is not null && OriginalStage.OpenApart(palette, room, board) is (OriginalStage stage, OriginalStage drawn))
 			{
 				Palette = palette;
-				_fadeStep = 1.0f;
+				_drawn = drawn.Places.Select(slot => (slot, palette[slot])).ToArray();
+				_board = room!.Colours[86];
+				_complete = !Game.Started || !Game.Animations;
+				_fadeStep = _complete ? 1.0F : 0.0F;
 				_scene = new Picture(stage.Whole(room!), palette);
 				// Dark on the bright wall, white over the blue sky.
 				string[] lines = { $"{Human.TribeName} {scientistName}", "discover the secret", $"of {advance.Name}!" };
@@ -106,7 +142,7 @@ namespace CivOne.Screens
 					if (_modern) OriginalText.Draw(_scene, 0, lines[i], OriginalPalette.Slot(5), 100, 28 + 8 * i);
 					else OriginalText.Shadowed(_scene, 5, lines[i], 101, 6 + 15 * i, TextAlign.Left);
 				(int left, int top, int width, int height) = _modern ? (80, 53, 182, 66) : (119, 61, 125, 68);
-				using Bytemap drawing = stage.Cut(board, 0, 0, board.Width, board.Height, 0);
+				using Bytemap drawing = drawn.Cut(board, 0, 0, board.Width, board.Height, 0);
 				_scene.AddLayer(drawing, left + (width - board.Width) / 2, top + (height - board.Height) / 2);
 				return;
 			}

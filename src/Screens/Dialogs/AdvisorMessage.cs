@@ -40,6 +40,9 @@ namespace CivOne.Screens.Dialogs
 
 		private const int BadgeMargin = 4;
 
+		// Vesta's note stands there too (GuideMessage).
+		internal const int Left = 58, LeftAligned = 38, Top = 72;
+
 		// The minister of 1991 instead of the badge.
 		private static bool HasPortrait(Advisor advisor)
 		{
@@ -68,7 +71,7 @@ namespace CivOne.Screens.Dialogs
 			return textHeight < badgeHeight ? badgeHeight : textHeight;
 		}
 
-		public AdvisorMessage(Advisor advisor, string[] message, bool leftAlign) : base((leftAlign ? 38 : 58), 72, DialogWidth(message, advisor), DialogHeight(message, advisor))
+		public AdvisorMessage(Advisor advisor, string[] message, bool leftAlign) : base(leftAlign ? LeftAligned : Left, Top, DialogWidth(message, advisor), DialogHeight(message, advisor))
 		{
 			string[] advisorNames = ["Defense Minister", "Domestic Advisor", "Foreign Minister", "Science Advisor"];
 

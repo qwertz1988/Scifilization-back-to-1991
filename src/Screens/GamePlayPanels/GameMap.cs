@@ -23,26 +23,24 @@ using CivOne.Units;
 
 namespace CivOne.Screens.GamePlayPanels
 {
-	// Ten preset zoom levels expressed in basis points. 1000 = 100% (the default,
-	// 16 pixels per tile). Stops descend by 100 down to 200, then 125 — chosen by
-	// testing in ChrisWi's fork; preserving the same scale keeps muscle memory
-	// portable for anyone who plays both forks. NormalizeBasisPoints clamps
-	// values loaded from save files into the allowed range.
+	// Zoom levels in basis points: 1000 = 100% (16 pixels a tile). Small steps, each a whole
+	// number of pixels a tile; the map glides from one to the next (GameMap.Glide.cs).
+	// NormalizeBasisPoints clamps values loaded from save files.
 	public static class MapZoomSettings
 	{
 		public const int DefaultBasisPoints = 1000;
 		public const int MinBasisPoints     = 125;
-		public const int MaxBasisPoints     = 1000;
-		public static readonly int[] Presets = [DefaultBasisPoints, 900, 800, 700, 600, 500, 400, 300, 200, MinBasisPoints];
+		public const int MaxBasisPoints     = 3000;
+		public static readonly int[] Presets = new[] { 48, 40, 32, 28, 24, 20, 16, 14, 12, 10, 8, 6, 5, 4, 3, 2 }.Select(px => (px * 1000 + 8) / 16).ToArray();
 
 		public static int NormalizeBasisPoints(int basisPoints)
 		{
 			if (basisPoints <= 0) return DefaultBasisPoints;
-			return Math.Max(MinBasisPoints, Math.Min(MaxBasisPoints, basisPoints));
+			return Presets.OrderBy(p => Math.Abs(p - basisPoints)).First();
 		}
 	}
 
-	internal class GameMap : BaseScreen
+	internal partial class GameMap : BaseScreen
 	{
 		private IUnit? ActiveUnit => Game.ActiveUnit;
 
@@ -59,8 +57,8 @@ namespace CivOne.Screens.GamePlayPanels
 		private bool _viewOnEnemy;
 
 		// Tile pixel size at 100% zoom. All hardcoded "16" multipliers in the
-		// rendering path were replaced with _tilePixelSize to support Ctrl+wheel
-		// cursor-focused zoom; this constant is the upper bound (100%).
+		// rendering path were replaced with _tilePixelSize to support
+		// cursor-focused zoom.
 		private const int BaseTilePixelSize = 16;
 
 		private Point _helperDirection = new Point(0, 0);
@@ -92,22 +90,84 @@ namespace CivOne.Screens.GamePlayPanels
 		private static int TilePixelSizeFromBasisPoints(int basisPoints)
 			=> Math.Max(1, (BaseTilePixelSize * basisPoints + 500) / 1000);
 
-		// Nearest-neighbour downscale into a destination Bytemap. Used to render the
-		// 16-pixel-per-tile bitmap returned by Tiles.ToBitmap() at the active zoom.
+		// Larger: whole pixels. Smaller: of the pixels that fall together, the one closest to
+		// their mean colour. Dropping the others blindly tore lines and outlines apart; mixing
+		// them would need colours the palette does not have, and would stop the water's.
 		internal static Bytemap ScaleBitmap(Bytemap source, int targetWidth, int targetHeight)
 		{
 			Bytemap output = new Bytemap(Math.Max(1, targetWidth), Math.Max(1, targetHeight));
 			if (source is null) return output;
+			if (targetWidth >= source.Width && targetHeight >= source.Height)
+			{
+				for (int y = 0; y < targetHeight; y++)
+				for (int x = 0; x < targetWidth; x++)
+					output[x, y] = source[x * source.Width / targetWidth, y * source.Height / targetHeight];
+				return output;
+			}
+
+			(int R, int G, int B)[] colours = MapColours();
+			int width = source.Width, height = source.Height;
+			byte[] pixels = source.ToByteArray();
 			for (int y = 0; y < targetHeight; y++)
 			{
-				int sy = (y * source.Height) / targetHeight;
+				int top = y * height / targetHeight, bottom = Math.Max(top + 1, ((y + 1) * height + targetHeight - 1) / targetHeight);
 				for (int x = 0; x < targetWidth; x++)
 				{
-					int sx = (x * source.Width) / targetWidth;
-					output[x, y] = source[sx, sy];
+					int left = x * width / targetWidth, right = Math.Max(left + 1, ((x + 1) * width + targetWidth - 1) / targetWidth);
+					int r = 0, g = 0, b = 0, count = 0;
+					for (int yy = top; yy < bottom; yy++)
+					for (int xx = left; xx < right; xx++)
+					{
+						byte pixel = pixels[yy * width + xx];
+						if (pixel == 0) continue;
+						r += colours[pixel].R; g += colours[pixel].G; b += colours[pixel].B;
+						count++;
+					}
+					if (count * 2 < (bottom - top) * (right - left)) continue;
+					long best = long.MaxValue;
+					for (int yy = top; yy < bottom; yy++)
+					for (int xx = left; xx < right; xx++)
+					{
+						byte pixel = pixels[yy * width + xx];
+						if (pixel == 0) continue;
+						long dr = colours[pixel].R * count - r, dg = colours[pixel].G * count - g, db = colours[pixel].B * count - b;
+						long distance = dr * dr + dg * dg + db * db;
+						if (distance >= best) continue;
+						best = distance;
+						output[x, y] = pixel;
+					}
 				}
 			}
 			return output;
+		}
+
+		private static Palette? _coloursOf;
+		private static (int R, int G, int B)[] _colours = [];
+
+		// What the map's colours look like, without the turning water. Read anew when the look changes.
+		private static (int R, int G, int B)[] MapColours()
+		{
+			Palette source = Common.GetPalette256;
+			if (_coloursOf == source) return _colours;
+			using Palette palette = source.Copy();
+			CassetteTheme.ApplyTo(palette);
+			_colours = palette.Entries.Select(c => ((int)c.R, (int)c.G, (int)c.B)).ToArray();
+			_coloursOf = source;
+			return _colours;
+		}
+
+		// A stretch of the map at the present zoom. Names are written afterwards, in their own
+		// size: made smaller they cannot be read. Far out there is no room for them.
+		private Bytemap DrawTiles(ITile[,] tiles, Player? player)
+		{
+			int px = _tilePixelSize;
+			using IBitmap map = tiles.ToBitmap(px >= BaseTilePixelSize ? null : TileSettings.Unnamed, player);
+			Bytemap scaled = ScaleBitmap(map.Bitmap, tiles.GetLength(0) * px, tiles.GetLength(1) * px);
+			if (px >= BaseTilePixelSize || px < 8) return scaled;
+			using IBitmap named = new Picture(scaled.Width, scaled.Height, Common.GetPalette256);
+			named.AddLayer(scaled, 0, 0, dispose: true);
+			named.DrawCityLabels(tiles, player, px);
+			return Bytemap.Copy(named.Bitmap);
 		}
 
 		private void DrawScaledBitmap(IBitmap source, int left, int top, int width, int height)
@@ -163,36 +223,31 @@ namespace CivOne.Screens.GamePlayPanels
 			}
 		}
 
+		// Arrows round the tile at (x, y), on the three sides the unit is being sent to.
 		private void DrawHelperArrows(int x, int y)
 		{
 			if (_helperDirection.X == 0 && _helperDirection.Y == 0) return;
-			
-			if (_helperDirection.X < 0)
+			int px = _tilePixelSize;
+			void Arrow(Direction direction, int dx, int dy)
 			{
-				this.AddLayer(Icons.HelperArrow(Direction.North), x - 16, y - 16)
-					.AddLayer(Icons.HelperArrow(Direction.West), x - 16, y)
-					.AddLayer(Icons.HelperArrow(Direction.South), x - 16, y + 16);
+				if (Icons.HelperArrow(direction) is IBitmap arrow) DrawScaledBitmap(arrow, x + dx * px, y + dy * px, px, px);
 			}
-			if (_helperDirection.X > 0)
+			if (_helperDirection.X != 0)
 			{
-				this.AddLayer(Icons.HelperArrow(Direction.North), x + 16, y - 16)
-					.AddLayer(Icons.HelperArrow(Direction.East), x + 16, y)
-					.AddLayer(Icons.HelperArrow(Direction.South), x + 16, y + 16);
+				int dx = Math.Sign(_helperDirection.X);
+				Arrow(Direction.North, dx, -1);
+				Arrow(dx < 0 ? Direction.West : Direction.East, dx, 0);
+				Arrow(Direction.South, dx, 1);
 			}
-			if (_helperDirection.Y < 0)
+			if (_helperDirection.Y != 0)
 			{
-				this.AddLayer(Icons.HelperArrow(Direction.West), x - 16, y - 16)
-					.AddLayer(Icons.HelperArrow(Direction.North), x, y - 16)
-					.AddLayer(Icons.HelperArrow(Direction.East), x + 16, y - 16);
-			}
-			if (_helperDirection.Y > 0)
-			{
-				this.AddLayer(Icons.HelperArrow(Direction.West), x - 16, y + 16)
-					.AddLayer(Icons.HelperArrow(Direction.South), x, y + 16)
-					.AddLayer(Icons.HelperArrow(Direction.East), x + 16, y + 16);
+				int dy = Math.Sign(_helperDirection.Y);
+				Arrow(Direction.West, -1, dy);
+				Arrow(dy < 0 ? Direction.North : Direction.South, 0, dy);
+				Arrow(Direction.East, 1, dy);
 			}
 		}
-		
+
 		public bool MustUpdate(uint gameTick)
 		{
 			IUnit? unit = ActiveUnit;
@@ -250,9 +305,11 @@ namespace CivOne.Screens.GamePlayPanels
 			// zoom hasn't changed; otherwise sets _fullRedraw so the next compose
 			// repaints the entire viewport at the new tile size.
 			SyncZoomState();
+			bool glided = _from is not null;
+			if (DrawGlide()) return true;
 
 			if (!(_update || _fullRedraw)) return false;
-			if (Game.MovingUnit is null && (gameTick % 2 == 1)) return false;
+			if (Game.MovingUnit is null && !glided && (gameTick % 2 == 1)) return false;
 
 			Player? renderPlayer = Settings.RevealWorld ? null : Human;
 			int px = _tilePixelSize;
@@ -272,14 +329,12 @@ namespace CivOne.Screens.GamePlayPanels
 					{
 						_reframeRequired = false;
 						_fullRedraw = false;
-						using IBitmap framePic = Tiles.ToBitmap(player: renderPlayer);
-						using Bytemap scaledFrame = ScaleBitmap(framePic.Bitmap, _tilesX * px, _tilesY * px);
+						using Bytemap scaledFrame = DrawTiles(Tiles, renderPlayer);
 						this.Clear(Unexplored).AddLayer(scaledFrame, 0, 0);
 					}
 
 					MoveUnit movement = movingUnit.Movement!;
-					using (IBitmap movingArea = Map[movingUnit.X - 1, movingUnit.Y - 1, 3, 3].ToBitmap(player: renderPlayer))
-					using (Bytemap scaledMoving = ScaleBitmap(movingArea.Bitmap, 3 * px, 3 * px))
+					using (Bytemap scaledMoving = DrawTiles(Map[movingUnit.X - 1, movingUnit.Y - 1, 3, 3], renderPlayer))
 					{
 						this.FillRectangle(dx - px, dy - px, 3 * px, 3 * px, Unexplored)
 							.AddLayer(scaledMoving, dx - px, dy - px);
@@ -301,8 +356,7 @@ namespace CivOne.Screens.GamePlayPanels
 			if (_fullRedraw)
 			{
 				_fullRedraw = false;
-				using IBitmap fullPic = Tiles.ToBitmap(player: renderPlayer);
-				using Bytemap scaledFull = ScaleBitmap(fullPic.Bitmap, _tilesX * px, _tilesY * px);
+				using Bytemap scaledFull = DrawTiles(Tiles, renderPlayer);
 				this.Clear(Unexplored).AddLayer(scaledFull, 0, 0);
 			}
 
@@ -335,6 +389,7 @@ namespace CivOne.Screens.GamePlayPanels
 		
 		internal void CenterOnPoint(int x, int y)
 		{
+			StopGlide();
 			_x = x - (_tilesX / 2);
 			_y = y - (_tilesY / 2);
 			while (_x < 0) _x += Map.WIDTH;
@@ -610,8 +665,9 @@ namespace CivOne.Screens.GamePlayPanels
 						return true;
 					}
 					return ActivateUnitMenuShortcut("u");
-				// ('W' is not here: KeyDown above claims it for wake-next-sleeping-unit and
-				// always returns, so this case was unreachable. Wait is 'z'.)
+				case 'W':   // Wait; with Shift, KeyDown above wakes the next sleeping unit
+				case 'Z':   // Wait, the key it had before
+					return ActivateUnitMenuShortcut("w");
 				// Settler terraform / auto actions: dispatch to the active unit's own
 				// menu item by its shortcut, so these stay in sync with the unit menu.
 				// (An inapplicable action is simply absent from MenuItems, so the key
@@ -625,7 +681,6 @@ namespace CivOne.Screens.GamePlayPanels
 				case 'K':   // Thaw to Grassland
 				case 'Q':   // Build Canopy Array
 				case 'X':   // Auto-Clean Pollution
-				case 'Z':   // Wait
 					return ActivateUnitMenuShortcut(char.ToLower(args.KeyChar).ToString());
 				case 'Y':
 					// Shift+Y is Build Terrace, plain 'y' is Build Camp. Same arrangement as
@@ -673,7 +728,9 @@ namespace CivOne.Screens.GamePlayPanels
 				case 'T':
 					GameTask.Enqueue(Show.Terrain);
 					return true;
-				case 'W':
+				// W alone is Wait, as in 1991. It used to wake the next sleeper, which pulled the
+				// garrisons out of their cities one by one (the user, Jan 2027).
+				case 'W' when args.Shift:
 				{
 					IUnit sleeping = Game.GetUnits().FirstOrDefault(u => Human == u.Owner && (u.Sentry || u.Fortify));
 					if (sleeping is not null)
@@ -746,8 +803,8 @@ namespace CivOne.Screens.GamePlayPanels
 				}
 				else
 				{
-					_x += x - 8;
-					_y += y - 6;
+					_x += x - (_tilesX + 1) / 2;
+					_y += y - _tilesY / 2;
 					while (_x < 0) _x += Map.WIDTH;
 					while (_x >= Map.WIDTH) _x -= Map.WIDTH;
 					while (_y < 0) _y++;
@@ -761,6 +818,7 @@ namespace CivOne.Screens.GamePlayPanels
 
 		public void Resize(int width, int height)
 		{
+			StopGlide();
 			_tilePixelSize = TilePixelSizeFromBasisPoints(CurrentZoomBasisPoints);
 			_zoomBasisPoints = CurrentZoomBasisPoints;
 			_tilesX = Math.Min((int)Math.Ceiling((double)width / _tilePixelSize), Map.WIDTH);
@@ -828,8 +886,8 @@ namespace CivOne.Screens.GamePlayPanels
 			return true;
 		}
 
-		// Ctrl held → zoom; otherwise pan, so a plain two-finger trackpad swipe scrolls the
-		// map instead of being swallowed.
+		// The wheel zooms (the user, Jan 2027; until then only with Ctrl). Sideways, or with Shift
+		// held, it moves the map.
 		public override bool MouseWheel(ScreenEventArgs args)
 			=> ZoomWheel(args) || PanWheel(args);
 
@@ -841,6 +899,7 @@ namespace CivOne.Screens.GamePlayPanels
 			int relY = -Math.Sign(args.WheelDelta);
 			if (relX == 0 && relY == 0) return false;
 
+			StopGlide();
 			_x += relX;
 			while (_x < 0) _x += Map.WIDTH;
 			while (_x >= Map.WIDTH) _x -= Map.WIDTH;
@@ -854,12 +913,12 @@ namespace CivOne.Screens.GamePlayPanels
 			return true;
 		}
 
-		// Ctrl+wheel up = zoom in (smaller index → larger basis points), wheel down
+		// Wheel up = zoom in (smaller index → larger basis points), wheel down
 		// = zoom out. The cursor position is captured so SyncZoomState can keep the
 		// world tile under the cursor anchored across the zoom step.
 		internal bool ZoomWheel(ScreenEventArgs args)
 		{
-			if ((args.Modifier & KeyModifier.Control) == 0) return false;
+			if ((args.Modifier & KeyModifier.Shift) != 0 || Math.Abs(args.WheelDelta) <= Math.Abs(args.WheelDeltaX)) return false;
 
 			int currentIdx = 0;
 			int closestDist = int.MaxValue;
@@ -874,8 +933,10 @@ namespace CivOne.Screens.GamePlayPanels
 			int nextBp = MapZoomSettings.Presets[nextIdx];
 			if (nextBp == CurrentZoomBasisPoints) return true;
 
+			View from = Shown;
 			if (Game.HumanPlayer is not null) Game.HumanPlayer.MapZoomBasisPoints = nextBp;
 			SyncZoomState(keepFocus: true, focusPixel: args.Location);
+			GlideFrom(from);
 			return true;
 		}
 		

@@ -65,6 +65,7 @@ namespace CivOne.Persistence
 		public int[]? Palace { get; set; }
 		public uint SETISignalTurn { get; set; }
 		public bool SETISignalReceived { get; set; }
+		public uint SETIHeardTurn { get; set; }
 		public bool VisitorsArrived { get; set; }
 		// Nullable: absent in saves written before this was persisted at all. See
 		// Game.Cos LoadCos for what an absent value has to mean.
@@ -192,7 +193,6 @@ namespace CivOne.Persistence
 		public bool CoexistenceFired { get; set; }
 		public bool EconVictoryFired { get; set; }
 		public bool CultVictoryFired { get; set; }
-		public bool ScoreVictoryFired { get; set; }
 		public bool ConquestVictoryFired { get; set; }
 		public bool DiasporaFired { get; set; }
 		// Each inner list: [gameTurn, score0, score1, ..., scoreN]

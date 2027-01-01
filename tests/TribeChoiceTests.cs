@@ -25,7 +25,7 @@ namespace CivOne.Tests
 		[InlineData("Lakota")]          // seat 10
 		[InlineData("Japanese")]        // seat 8
 		[InlineData("Haida")]           // seat 5
-		[InlineData("Haudenosaunee")]   // seat 17
+		[InlineData("Iroquois")]        // seat 17
 		public void AnyTribeCanBePlayedInAThreeCivGame(string name)
 		{
 			Sim.NewGame(competition: 3, human: Tribe(name));
@@ -54,7 +54,7 @@ namespace CivOne.Tests
 		{
 			for (short seed = 1; seed <= 30; seed++)
 			{
-				Sim.NewGame(competition: 16, map: "earth-epic", seed: seed, human: Tribe("Haudenosaunee"));
+				Sim.NewGame(competition: 16, map: "earth-epic", seed: seed, human: Tribe("Iroquois"));
 				int[] seated = Seated(Game.Instance);
 				Assert.True(seated.Length == seated.Distinct().Count(), $"seed {seed}: a tribe was dealt twice");
 			}

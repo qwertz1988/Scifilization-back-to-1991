@@ -33,7 +33,7 @@ namespace CivOne.Tests
 			Game g = Game.Instance;
 			g.Aliens = aliens;
 			g.NewAdvances = false;
-			g.Victories = Victories.Score | Victories.Diaspora;
+			g.Victories = Victories.Diaspora;
 			for (int y = 15; y <= 35; y++)
 			for (int x = 10; x <= 70; x++)
 				Map.Instance.ChangeTileType(x, y, Terrain.Grassland1);
@@ -84,7 +84,7 @@ namespace CivOne.Tests
 		public void TheFirstLandingWins(bool aliens, bool way, int arrival, bool wins)
 		{
 			(Game g, Player rival, _) = Start(aliens);
-			if (!way) g.Victories = Victories.Score;
+			if (!way) g.Victories = Victories.None;
 			g.GameTurn = 450;
 			Ship(rival, arrival);
 			Assert.Equal(wins, Check(g));
@@ -141,7 +141,7 @@ namespace CivOne.Tests
 
 		[Theory]
 		[InlineData(false, 400, true)]
-		[InlineData(false, 640, false)]   // no ship would arrive before 2100
+		[InlineData(false, 640, true)]    // no last year, so never too late
 		[InlineData(true, 400, false)]
 		public void TheBestCityStartsApollo(bool aliens, int turn, bool starts)
 		{

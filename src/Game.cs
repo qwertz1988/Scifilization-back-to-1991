@@ -216,6 +216,15 @@ namespace CivOne
 		// Gates the InterstellarProbe wonder and both response paths (dome / spaceship).
 		internal bool SETISignalReceived;
 
+		// The turn the signal was heard. The visitors' story ends the game so many turns later,
+		// whenever they come (the user, Jan 2027: a signal of 2300 must not end it at once).
+		// Landfall takes 50 turns, and then a ship has to be built, fly for at least 22 and its
+		// colony hold for 20. 0 in a save from before, whose story keeps its end in 2200.
+		internal uint SETIHeardTurn;
+		internal int StoryTurns => 200 * Length / Common.NormalLength;
+		internal int StoryEndTurn => SETIHeardTurn > 0 ? (int)SETIHeardTurn + StoryTurns : Common.YearToTurn(2200);
+		private string StoryEndYear => Common.YearString((ushort)StoryEndTurn);
+
 		// Set permanently when the visitors actually arrive (first contact) — ~80 turns
 		// after the SETI signal. Gates the post-contact tech tree (Xenobiology et al.):
 		// you can detect the signal and prepare, but you can't study alien biology until
@@ -616,7 +625,7 @@ namespace CivOne
 			GameTask.Enqueue(Show.Screen(new Screens.Dialogs.EncoreChoice("YOU WERE THERE", new[]
 			{
 				$"Witness to first contact: +{WitnessBonus} points.",
-				"Play on to Alpha Centauri, or 2200?",
+				$"Play on to Alpha Centauri, or {StoryEndYear}?",
 			}, () => FinishGame(banked))));
 		}
 		internal uint OlvirProximityAlarmTurn; // turn of the last "Olvir settling near you" advisor message
@@ -715,7 +724,7 @@ namespace CivOne
 		// bookkeeping with the identity of the aggressor kept.
 
 
-		// A rival has won. Ends the run the way the 2100 score loss already does: the human
+		// A rival has won. Ends the run as a loss: the human
 		// is told what happened, the outcome is logged as a loss, and the game is over.
 		private void RivalVictory(Player winner, string victory, string headline, string l1, string l2)
 		{
@@ -1451,7 +1460,6 @@ namespace CivOne
 		// they have been quietly locked out of for a hundred turns is the player who most
 		// needs telling.
 		private bool _cultBlockedNotified = false;
-		private bool _scoreVictoryFired = false;
 
 		internal static readonly Wonders.IWonder[] DomeFiveComponents =
 		{
@@ -1637,7 +1645,7 @@ namespace CivOne
 
 		// War with everybody until a treaty is signed, as in 1991 (Emissary.FirstContact). Set for
 		// every new game; games saved before Dec 30 2026 go on in the peace they began with.
-		// The turns until 2100, set by the width of the map when the game begins.
+		// The turns until 2100, set by the width of the map when the game begins. Only the dates go by it, and StoryTurns.
 		internal int Length = Common.NormalLength;
 
 		internal bool WarUntilTreaty
@@ -1967,7 +1975,7 @@ namespace CivOne
 		// turn arrive at different times if one of them took the fuel off the visitors.
 		internal static float SpaceshipFlightYears(int structural, int component, int module, bool hasFuel)
 			// The race of 1991 keeps the older rule: 45 years for the smallest ship, 6 for the largest.
-			// At a fifth of the speed of light hardly anybody would land before the score ends the game.
+			// At a fifth of the speed of light hardly anybody would land in time.
 			=> Started && Instance.SpaceRaceOf1991 ? (4445f + component * 4 + module * 4 + structural) / (100 * Math.Max(1, component / 2))
 			 : MinimumFlightYears * (hasFuel ? 1f : PreFuelFlightMultiplier)
 			 * (_bestThrustToMass / ThrustToMass(structural, component, module));
@@ -2280,7 +2288,7 @@ namespace CivOne
 			//   Global warming → Leonardo upgrade → story-arc events (Apollo intel,
 			//   SETI signal, Tau Ceti approach, probe reports, visitor arrival) →
 			//   VictoryChecks() (Dome, Pax Mercatoria, Cultural Ascendancy, spaceship
-			//   launch and landing, Diaspora, 2100 AD score, coexistence) → autosave →
+			//   launch and landing, Diaspora, coexistence) → autosave →
 			//   the per-round arcs and curses (plagues, the Thing, Skynet, the King in
 			//   Yellow...) → disasters, hurricanes, barbarian spawns.
 			//   Some visitor arrivals and any ending VictoryChecks finds return early, so
@@ -2394,6 +2402,7 @@ namespace CivOne
 				{
 					SETISignalTurn = 0;
 					SETISignalReceived = true;
+					SETIHeardTurn = _gameTurn;
 					if (VisitorType == VisitorArchetype.None)
 						VisitorType = VisitorOverride() ?? SelectVisitorArchetype(); // CIVONE_VISITOR overrides the quality-weighted draw
 					TauCetiEscalationTurn = (uint)(_gameTurn + 20);
@@ -2900,7 +2909,6 @@ namespace CivOne
 			if (CheckSpaceRace()) return true;
 			LandSpaceships();
 			if (CheckDiaspora()) return true;
-			if (CheckScoreEnding()) return true;
 			if (CheckCoexistenceEnding()) return true;
 			return false;
 		}
@@ -2934,14 +2942,14 @@ namespace CivOne
 				else
 				{
 					// SETI arc: the Dome is a milestone, not the end. The game continues
-					// until 2200 AD (Coexistence ending). The Olvir still approach; their
+					// until StoryEndTurn (Coexistence ending). The Olvir still approach; their
 					// arrival and the final score fire on schedule.
 					GameTask.Enqueue(Message.Advisor(Advisor.Science, false,
 						"The Dome is operational.",
 						OlvirArrivalTurn > 0
 							? $"The visitors arrive about {Common.YearString((ushort)OlvirArrivalTurn)}."
 							: "Await the visitors.",
-						"Continue to 2200 CE."));
+						$"Continue to {StoryEndYear}."));
 				}
 			}
 		}
@@ -3511,7 +3519,7 @@ namespace CivOne
 								SETISignalReceived && DomeComplete
 									? "The Dome guards Earth."
 									: "The colony must now hold.",
-								"Continue to 2200 CE."));
+								SETISignalReceived ? $"Continue to {StoryEndYear}." : "Keep Mission Control."));
 						}
 						else
 						{
@@ -3605,48 +3613,15 @@ namespace CivOne
 			return false;
 		}
 
-		// 2100 AD: game ends by score — waived if the SETI storyline is active,
-		// since the alien contact arc has its own endings (dome, probe result).
-		private bool CheckScoreEnding()
-		{
-			if (!CanWinBy(Victories.Score)) return false;
-			if (Common.TurnToYear(_gameTurn) >= 2100 && !SETISignalReceived && !_scoreVictoryFired)
-			{
-				_scoreVictoryFired = true;
-				Player winner = _players
-					.Where(p => !(p.Civilization is Barbarian) && !p.IsDestroyed())
-					.OrderByDescending(p => p.Score)
-					.ThenBy(p => p == HumanPlayer ? 0 : 1)
-					.FirstOrDefault();
-
-				if (winner == HumanPlayer)
-				{
-					DecisionLogger.EndGame(HumanPlayer.Score, "Score", humanWon: true, turns: _gameTurn, HumanPlayer);
-					int scoreFame = EndSequence.SaveAndGetIndex(HumanPlayer, "Score Victory");
-					GameTask.Enqueue(Message.Newspaper(null!, "The year is 2100!", $"Your score: {HumanPlayer.Score}", "You lead the world!"));
-					GameTask scoreFt;
-					GameTask.Enqueue(scoreFt = Show.Screen(new FinalScore("Score Victory")));
-					scoreFt.Done += (s, a) => EndSequence.ChainAfterFinal(scoreFame, () => Runtime.Quit());
-				}
-				else
-				{
-					DecisionLogger.EndGame(HumanPlayer.Score, "Score", humanWon: false, turns: _gameTurn, winner);
-					GameTask.Enqueue(Turn.GameOver(HumanPlayer));
-				}
-				return true;
-			}
-			return false;
-		}
-
-		// 2200 AD: post-contact backstop ending. While the alien-contact arc is active
-		// (SETISignalReceived) the 2100 score ending above is waived, and the only built-in
+		// StoryEndTurn: post-contact backstop ending. While the alien-contact arc is active
+		// (SETISignalReceived), the only built-in
 		// finish is the Dome victory — which may never come if the Olvir struggle or land
 		// somewhere the player can't reach. Without a backstop such a game runs forever.
-		// From 2200 AD, close it out with a "Coexistence" ending that scores the peaceful,
+		// From then on, close it out with a "Coexistence" ending that scores the peaceful,
 		// multi-species Earth the player built and held together.
 		private bool CheckCoexistenceEnding()
 		{
-			if (Common.TurnToYear(_gameTurn) >= 2200 && SETISignalReceived && !_coexistenceFired)
+			if (SETISignalReceived && _gameTurn >= StoryEndTurn && !_coexistenceFired)
 			{
 				_coexistenceFired = true;
 				Player? olvir = _players.FirstOrDefault(p => p.Civilization is Civilizations.Olvir);
@@ -3685,7 +3660,7 @@ namespace CivOne
 
 				DecisionLogger.EndGame(HumanPlayer.Score, ending, humanWon: true, turns: _gameTurn, HumanPlayer);
 				int coexFame = EndSequence.SaveAndGetIndex(HumanPlayer, ending);
-				GameTask.Enqueue(Message.Newspaper(null!, "The year is 2200.",
+				GameTask.Enqueue(Message.Newspaper(null!, $"The year is {Common.TurnToYear(_gameTurn)}.",
 					(olvir?.Cities.Length ?? 0) > 0 ? "Two species share one Earth." : "Earth endures, alone.",
 					$"Your score: {HumanPlayer.Score}"));
 				GameTask coexFt;
@@ -5468,7 +5443,8 @@ namespace CivOne
 		// around it (Oct 2026, unmeasured).
 		private static readonly uint[] HumanHoldTurns = { 50, 60, 75, 90, 100, 110 };
 
-		private uint HumanHold => HumanHoldTurns[Math.Min(Math.Max(Difficulty, 0), HumanHoldTurns.Length - 1)];
+		internal static uint HoldOfLevel(int level) => HumanHoldTurns[Math.Min(Math.Max(level, 0), HumanHoldTurns.Length - 1)];
+		private uint HumanHold => HoldOfLevel(Difficulty);
 		internal uint CultureHoldFor(Player p) => p.IsHuman ? HumanHold : CultureHoldTurns;
 		internal uint EconomicHoldFor(Player p) => p.IsHuman ? HumanHold : EconomicHoldTurns;
 

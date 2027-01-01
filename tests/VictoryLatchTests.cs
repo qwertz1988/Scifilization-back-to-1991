@@ -91,13 +91,12 @@ namespace CivOne.Tests
 
 		// Pax Mercatoria's condition needs half the world's output plus economic bindings on
 		// half the surviving rivals — a fixture heavy enough that it would be testing itself
-		// more than the latch. The 2100 ending awards no milestone at all, so there is no
-		// score to watch. Both are pinned at the source instead, the same way
+		// more than the latch. All are pinned at the source instead, the same way
 		// EconomicHegemonyTests pins the exclusions it cannot cheaply stage.
 		[Theory]
 		[InlineData("Progress(cnum).EconStreak >= EconomicHoldFor(claimant)", "_econVictoryFired")]
 		[InlineData("Progress(cnum).CultureStreak >= CultureHoldFor(claimant)", "_cultVictoryFired")]
-		[InlineData("Common.TurnToYear(_gameTurn) >= 2100", "_scoreVictoryFired")]
+		[InlineData("SETISignalReceived && _gameTurn >= StoryEndTurn", "_coexistenceFired")]
 		public void EveryStandingConditionEndingIsLatched(string condition, string latch)
 		{
 			var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
@@ -121,7 +120,6 @@ namespace CivOne.Tests
 		[Theory]
 		[InlineData("_econVictoryFired")]
 		[InlineData("_cultVictoryFired")]
-		[InlineData("_scoreVictoryFired")]
 		[InlineData("_conquestVictoryFired")]
 		[InlineData("_diasporaFired")]
 		[InlineData("_coexistenceFired")]
@@ -150,13 +148,14 @@ namespace CivOne.Tests
 		{
 			Sim.NewGame(width: 80, height: 50);
 			Game g = Game.Instance;
-			g.GameTurn = Common.YearToTurn(2100);
+			g.SETISignalReceived = true;
+			g.GameTurn = Common.YearToTurn(2200);
 			byte pariah = g.PlayerNumber(g.Players.First(p => p is not null && p != g.HumanPlayer && g.PlayerNumber(p) != 0));
 			g.NuclearPariah[pariah] = 5;
 
 			PlayRounds(g, 1);
 
-			Assert.True(Sim.GameDecided(), "fixture: the 2100 score ending did not fire");
+			Assert.True(Sim.GameDecided(), "fixture: the ending of 2200 did not fire");
 			Assert.Equal(5, g.NuclearPariah[pariah]);
 		}
 	}

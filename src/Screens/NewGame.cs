@@ -30,7 +30,7 @@ namespace CivOne.Screens
 		private ICivilization[] _tribesAvailable = null!;
 		private string[] _menuItemsDifficulty = null!, _menuItemsTribes = null!;
 
-		private readonly int _maxCompetition;
+		private readonly int _roomFor;
 		private Picture _background = null!;
 
 		private int OffsetX => ((Width - 320) / 2);
@@ -53,8 +53,8 @@ namespace CivOne.Screens
 		// each line bleeds into the next.
 		private const int MinRowHeight = 8;
 
-		// Wide enough for the two-column tribe list, whose longest name (Haudenosaunee)
-		// is 66px. (The narrow 163/114 geometry fitted the DOS DIFFS.PIC, now gone.)
+		// Wide enough for the two-column tribe list, whose longest name, Haudenosaunee
+		// until Jan 2027, was 66px. (The narrow 163/114 geometry fitted the DOS DIFFS.PIC, now gone.)
 		private const int MenuLeft = 149;
 		private const int MenuSpaceWidth = 140;
 
@@ -101,11 +101,48 @@ namespace CivOne.Screens
 		{
 			Menu menu = CreateMenu("Difficulty Level...", SetDifficulty, _menuItemsDifficulty);
 			if (Settings.Difficulty >= 0 && Settings.Difficulty < menu.Items.Count) menu.ActiveItem = Settings.Difficulty;
+			menu.FollowsMouse = true;
+			_levels = menu;
+			_explained = -1;
 			AddMenu(menu);
+		}
+
+		private Menu? _levels;
+		private int _explained = -1;   // the level whose text is on the page
+
+		// What a level changes, in games with only 1991 and with everything alike. The help the
+		// rivals get is counted differently in the two (City.CostFactor, City.NewTurn), so it has
+		// no number here.
+		internal static string[] Explain(int level)
+		{
+			var lines = new List<string>
+			{
+				$"Content in a city: {6 - level}",
+				level == 0 ? "Research: cheapest" : $"Research: {100 * level / 3}% dearer",
+				"Rivals: " + new[] { "least help", "little help", "some help", "much help", "strong help", "most help" }[level],
+				level == 5 ? "Barbarians from turn 0" : $"Barbarians from turn {(5 - level) * 16}",
+				"  at " + new[] { "1/8", "1/4", "3/4", "full", "5/4", "3/2" }[level] + " strength"
+			};
+			if (level == 0) lines.AddRange(["Your attacks: doubled", "50 gold at the start"]);
+			return lines.ToArray();
+		}
+
+		private bool ExplainLevel()
+		{
+			if (_levels is null || _levels.ActiveItem == _explained) return false;
+			_explained = _levels.ActiveItem;
+			int x = _levels.X + 2, y = OffsetY + 99;
+			this.AddLayer(_background, OffsetX, OffsetY);
+			foreach (string line in Explain(_explained))
+			{
+				this.DrawText(line, 0, _original ? OriginalPalette.Slot(5) : CassetteTheme.INK_MID, x, y);
+				y += 8;
+			}
+			return true;
 		}
 		
 		// Everything else about the game, one question after the other.
-		private void AskChoices() => Common.AddScreen(new GameChoices(_maxCompetition, SetCompetition, () => { ChangeLook(); _difficulty = -1; }));
+		private void AskChoices() => Common.AddScreen(new GameChoices(_roomFor, SetCompetition, () => { ChangeLook(); _difficulty = -1; }));
 
 		// The look may have been changed there.
 		private void ChangeLook()
@@ -301,12 +338,12 @@ namespace CivOne.Screens
 		
 		protected override bool HasUpdate(uint gameTick)
 		{
-			if (HasMenu) return false;
+			if (HasMenu) return _difficulty == -1 && ExplainLevel();
 
 			if (_likeTheLast && _competition == -1)
 			{
 				_difficulty = Math.Min(Math.Max(0, Settings.Difficulty), _menuItemsDifficulty.Length - 1);
-				SetCompetition(Math.Min(Settings.Competition, _maxCompetition));
+				SetCompetition(Math.Min(Settings.Competition, Game.MostCivilizations));
 			}
 			if (_difficulty == -1) MenuDifficulty();
 			else if (_competition == -1) { if (!Common.HasScreenType<GameChoices>()) AskChoices(); return false; }
@@ -498,8 +535,8 @@ namespace CivOne.Screens
 				_menuItemsDifficulty = ["Chieftain (easiest)", "Warlord", "Prince", "King", "Emperor", "Deity (toughest)"];
 			else
 				_menuItemsDifficulty = ["Chieftain (easiest)", "Warlord", "Prince", "King", "Emperor (toughest)"];
-			// Up to fourteen rivals (the user, Dec 2026), on the standard map too.
-			_maxCompetition = Math.Min(15, Math.Max(3, Map.WIDTH * Map.HEIGHT / 266));
+			// More may join on any map (the user, Jan 2027); GameChoices warns beyond this.
+			_roomFor = Math.Min(Game.MostCivilizations, Math.Max(3, Map.WIDTH * Map.HEIGHT / 266));
 		}
 	}
 }

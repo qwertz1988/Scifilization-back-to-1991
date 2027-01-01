@@ -14,7 +14,7 @@ namespace CivOne.Civilizations
 {
 	internal class Iroquois : BaseCivilization<Hiawatha>
 	{
-		public Iroquois() : base(Civilization.Iroquois, "Haudenosaunee", "Haudenosaunee")
+		public Iroquois() : base(Civilization.Iroquois, "Iroquois", "Iroquois")
 		{
 			StartX = 16;
 			StartY = 15;

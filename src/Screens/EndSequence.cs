@@ -55,7 +55,7 @@ namespace CivOne.Screens
 		{
 			SaveFinishedGame();
 
-			var score = new CivilizationScore();
+			var score = new CivilizationScore(final: true);
 			score.Closed += (s, a) =>
 			{
 				var replay = new GameReplay();

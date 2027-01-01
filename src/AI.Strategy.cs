@@ -167,18 +167,18 @@ namespace CivOne
 		// error before was one of kind, not degree.
 		private const int SpaceshipOutputShare = 3;
 
-		// The game's own backstop ending, in turns: 2200 AD, turn 750 on a map of normal width. A colony ship that arrives after this
-		// has achieved nothing at all.
-		internal static int EndOfGameTurn => Common.YearToTurn(2200);
+		// The end of the visitors' story (Game.StoryEndTurn). A colony ship that arrives after this
+		// has achieved nothing at all. Before their signal nobody knows the turn, so plan as if it came now.
+		internal static int EndOfGameTurn => Game.Instance.SETISignalReceived ? Game.Instance.StoryEndTurn
+			: Game.Instance.GameTurn + Game.Instance.StoryTurns;
 
 		// ...and the ship must land early enough to WIN, not merely to arrive. Diaspora needs
 		// Mission Control held for DiasporaStreakTarget turns after the colony is founded, so
 		// a hull that touches down at 749 has achieved precisely nothing.
 		internal static int ArrivalDeadline => EndOfGameTurn - (int)Game.DiasporaStreakTarget;
 
-		// Without the visitors the landing itself wins, but the score may end the game in 2100.
-		private static int Deadline => !Game.Instance.SpaceRaceOf1991 ? ArrivalDeadline
-			: Game.Instance.CanWinBy(Victories.Score) ? Common.YearToTurn(2100) : EndOfGameTurn;
+		// Without the visitors the landing itself wins, and the game has no last year.
+		internal static int Deadline => Game.Instance.SpaceRaceOf1991 ? int.MaxValue : ArrivalDeadline;
 
 		// Returns the (component, module) hull this civ should aim for, or (0, 0) to abandon
 		// the programme entirely.
@@ -346,7 +346,7 @@ namespace CivOne
 			if (!Game.Instance.CanWinBy(Victories.Economy)) commerce = 0;
 			if (!Game.Instance.CanWinBy(Victories.Culture)) culture = 0;
 
-			// The default, and not a failure state: outlasting everyone to 2200 is a way to
+			// The default, and not a failure state: outlasting everyone is a way to
 			// win. Set to beat the builder paths for a civ with almost nothing, so nobody
 			// commits to a trade empire from two cities in 3000 BC, and to lose to them once
 			// there is something to build on.

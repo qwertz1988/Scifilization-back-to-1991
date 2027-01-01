@@ -76,6 +76,8 @@ namespace CivOne
 		int IRuntime.CanvasWidth => CanvasSize.Width;
 		int IRuntime.CanvasHeight => CanvasSize.Height;
 		
+		bool? IRuntime.DesktopShortcut => DesktopShortcut.Present;
+		bool IRuntime.CreateDesktopShortcut() => DesktopShortcut.Create();
 		string IRuntime.BrowseFolder(string caption) => Native.FolderBrowser(caption);
 		string IRuntime.WindowTitle
 		{

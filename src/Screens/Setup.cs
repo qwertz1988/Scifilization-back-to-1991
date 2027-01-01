@@ -56,6 +56,39 @@ namespace CivOne.Screens
 				}));
 		}
 
+		protected void AskForShortcut() => CreateMenu("Put a shortcut on the desktop?",
+			MenuItem.Create("Yes").OnSelect((s, a) =>
+			{
+				if (Runtime.CreateDesktopShortcut()) { Destroy(); return; }
+				CloseMenus();
+				ShortcutFailed(Destroy);
+			}),
+			MenuItem.Create("Not now").OnSelect(CloseScreen()),
+			MenuItem.Create("No, do not ask again").OnSelect((s, a) =>
+			{
+				Settings.NoShortcut = true;
+				Destroy();
+			})
+		);
+
+		private void ShortcutFailed(Action next) => CreateMenu("The shortcut could not be made",
+			MenuItem.Create("OK").OnSelect((s, a) => next()));
+
+		private void MakeShortcut(object sender, MenuItemEventArgs<int> args)
+		{
+			bool made = Runtime.CreateDesktopShortcut();
+			CloseMenus();
+			if (made) SettingsMenu(4);   // the row has nothing left to do
+			else ShortcutFailed(() => { CloseMenus(); SettingsMenu(3); });
+		}
+
+		private static string ShortcutStatus => RuntimeHandler.Runtime.DesktopShortcut switch
+		{
+			true => "yes",
+			false => "create",
+			null => "not possible here"
+		};
+
 		protected void AskForOriginal(string title) => CreateMenu(title,
 			MenuItem.Create("Yes, choose its folder").OnSelect((s, a) =>
 			{
@@ -98,7 +131,7 @@ namespace CivOne.Screens
 		private void CreateMenu(string title, int activeItem, MenuItemEventHandler<int>? always, params MenuItem<int>[] items) =>
 			AddMenu(new Menu("Setup", Palette)
 			{
-				Title = $"{title.ToUpper()}:",
+				Title = title.ToUpper() + (title.EndsWith("?") ? "" : ":"),
 				TitleColour = 15,
 				ActiveColour = CassetteTheme.PHOS_FAINT,
 				TextColour = CassetteTheme.INK_HIGH,
@@ -161,6 +194,7 @@ namespace CivOne.Screens
 			MenuItem.Create($"Window Title: {Settings.WindowTitle}").OnSelect(GotoScreen<WindowTitle>(ChangeWindowTitle)),
 			MenuItem.Create($"Full Screen: {Settings.FullScreen.YesNo()}").OnSelect(GotoMenu(FullScreenMenu)),
 			MenuItem.Create($"Window Scale: {Settings.Scale}x").OnSelect(GotoMenu(WindowScaleMenu)),
+			MenuItem.Create($"Desktop shortcut: {ShortcutStatus}").SetEnabled(Runtime.DesktopShortcut == false).OnSelect(MakeShortcut),
 			MenuItem.Create($"Back").OnSelect(GotoMenu(MainMenu, 0))
 		);
 

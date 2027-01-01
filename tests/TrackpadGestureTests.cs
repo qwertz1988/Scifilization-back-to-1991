@@ -64,15 +64,30 @@ namespace CivOne.Tests
 			return map;
 		}
 
-		// A plain vertical swipe scrolls; it must not be mistaken for a zoom request, or
-		// two-finger scrolling would jump zoom levels instead of moving the view.
+		// The plain wheel zooms, one step a notch, in and out again (the user, Jan 2027).
 		[Fact]
-		public void APlainVerticalSwipePansWithoutZooming()
+		public void ThePlainWheelZoomsInAndOut()
+		{
+			GameMap map = AMap();
+			int zoom = Game.Instance.HumanPlayer.MapZoomBasisPoints, px = map.TilePixelSize;
+
+			Assert.True(map.MouseWheel(AWheelEvent(deltaY: -1)));
+			Assert.Equal(875, Game.Instance.HumanPlayer.MapZoomBasisPoints);
+			Assert.True(map.TilePixelSize < px);
+
+			Assert.True(map.MouseWheel(AWheelEvent(deltaY: 1)));
+			Assert.Equal(zoom, Game.Instance.HumanPlayer.MapZoomBasisPoints);
+			Assert.Equal(px, map.TilePixelSize);
+		}
+
+		// With Shift it moves the map instead.
+		[Fact]
+		public void WithShiftTheWheelPansWithoutZooming()
 		{
 			GameMap map = AMap();
 			int y = map.Y, zoom = Game.Instance.HumanPlayer.MapZoomBasisPoints;
 
-			Assert.True(map.MouseWheel(AWheelEvent(deltaY: -1)));
+			Assert.True(map.MouseWheel(AWheelEvent(deltaY: -1, mod: KeyModifier.Shift)));
 
 			Assert.Equal(y + 1, map.Y);
 			Assert.Equal(zoom, Game.Instance.HumanPlayer.MapZoomBasisPoints);
@@ -109,7 +124,7 @@ namespace CivOne.Tests
 		public void PanningStopsAtThePole()
 		{
 			GameMap map = AMap();
-			for (int i = 0; i < 60; i++) map.MouseWheel(AWheelEvent(deltaY: 1));
+			for (int i = 0; i < 60; i++) map.MouseWheel(AWheelEvent(deltaY: 1, mod: KeyModifier.Shift));
 
 			Assert.Equal(0, map.Y);
 		}

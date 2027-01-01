@@ -33,11 +33,12 @@ namespace CivOne.Screens
 		{
 			internal string Title = "", Question = "";
 			internal Func<Row[]> Rows = null!;
+			internal int HelpLines = 4;   // more take their room from the answers
 			internal Func<int> Current = () => 0;
 			internal Func<string> Answer = () => "";
 		}
 
-		private readonly int _maxCivilizations;
+		private readonly int _roomFor;   // civilizations that the map holds in comfort
 		private readonly Action<int> _done;
 		private readonly Action _back;
 		private Page[] _pages;
@@ -58,7 +59,7 @@ namespace CivOne.Screens
 		private bool Has(Choices choice) => (_choices & choice) != 0;
 		private void Set(Choices choice, bool on) => _choices = on ? _choices | choice : _choices & ~choice;
 
-		private int MostCivilizations => Math.Min(_maxCivilizations,
+		private int MostCivilizations => Math.Min(Game.MostCivilizations,
 			Common.Civilizations.Count(c => c.PreferredPlayerNumber > 0 && !Game.EarthMapExcludes(c) && Joins(_choices, c)));
 
 		// Whether a tribe can be in the game that these choices make.
@@ -90,14 +91,27 @@ namespace CivOne.Screens
 			return on.Length == 0 ? "none" : on.Length == all.Length ? "all" : string.Join(", ", on);
 		}
 
-		private static readonly (Victories Way, string Name, string Help)[] Ways =
+		// Each says what to do and when it counts, for the level and the map just chosen; the
+		// numbers are those of the rules (Game.CheckPaxMercatoria and its neighbours).
+		private (Victories Way, string Name, string Help)[] Ways
 		{
-			(Victories.Score, "Score in 2100", "The game ends in 2100, and the highest score wins. Once the aliens have been heard, their story decides the ending instead."),
-			(Victories.Economy, "World economy", "Lead the world's markets for many turns and bind your rivals by trade or tribute."),
-			(Victories.Culture, "Culture", "Let your culture reach far beyond your borders and outshine every neighbour for many turns."),
-			(Victories.Diaspora, "Colony in space", "Build the Apollo Program and a spaceship. As in 1991, the first to land wins. With aliens the ship needs their fuel, and the colony must hold for 20 turns."),
-			(Victories.Dome, "The Dome", "The nations build the Dome together against the visitors. This needs aliens.")
-		};
+			get
+			{
+				uint hold = Game.HoldOfLevel(Settings.Difficulty);
+				const string Standing = "Three rivals must still stand, or two in a game of up to five.";
+				return new[]
+				{
+					(Victories.Economy, "World economy", $"Learn Banking and earn {Game.EconomicLeadMargin.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} times as much as the next largest economy, {hold} turns in a row at your level. Begin no war, and tie half of your rivals to you by trade routes, tribute or defense pacts. {Standing}"),
+					(Victories.Culture, "Culture", $"Learn Philosophy and have the most culture per citizen, a tenth ahead of every rival, {hold} turns in a row at your level. It counts once half the world's people know Electronics. Half of your rivals must know you by trade, embassy or pact. Begin no war. Three rivals must still stand, two in a game of up to five."),
+					(Victories.Diaspora, "Colony in space", _aliens
+						? $"Build the Apollo Program and a spaceship; its fuel comes only through the aliens. After landing, supply the colony {Game.DiasporaStreakTarget} turns in a row from a city with Mission Control. If that city or building is lost, the count begins again. Landing alone does not win."
+						: "Build the Apollo Program, then structurals, components and modules (Space Flight, Plastics, Robotics), and launch. The flight takes 6 to 45 years, less with more engines. The first to land wins. Whoever loses the capital loses the ship, even in flight."),
+					(Victories.Dome, "The Dome", _aliens
+						? "Five wonders together shield the Earth: Sensor Net, Kinetic Ring, Power Core, Emitter Array and Command Hub. It does not matter who builds them or where. Complete before the aliens' signal is heard, they win the game. After it they protect the Earth, and the story goes on."
+						: "The nations build the Dome together against the visitors. This needs aliens.")
+				};
+			}
+		}
 
 		private bool CanWin(Victories way) => _aliens || (way & WithAliens) == 0;
 
@@ -134,9 +148,10 @@ namespace CivOne.Screens
 				{
 					Title = "Civilizations", Question = "How many civilizations?",
 					Current = () => MostCivilizations - _civilizations,
-					Answer = () => $"{_civilizations}",
-					Rows = () => Enumerable.Range(3, MostCivilizations - 2).Reverse().Select(n => Answer($"{n} civilizations",
-						(n == 7 ? "The most there could be in 1991." : n > 7 ? "More than in 1991: the world fills up early, and turns take longer." : "Much room for everyone.") + " Your own is counted.",
+					Answer = () => _civilizations > _roomFor ? $"{_civilizations}, crowded" : $"{_civilizations}",
+					Rows = () => Enumerable.Range(3, MostCivilizations - 2).Reverse().Select(n => Answer($"{n} civilizations{(n > _roomFor ? " !" : "")}",
+						(n > _roomFor ? $"Warning, too crowded: this map has room for about {_roomFor}. Some will start only a few steps apart, with land for one or two cities each."
+							: n == 7 ? "The most there could be in 1991." : n > 7 ? "More than in 1991: the world fills up early, and turns take longer." : "Much room for everyone.") + " Your own is counted.",
 						() => _civilizations = n, () => Units(0, n))).ToArray()
 				},
 				new()
@@ -188,11 +203,11 @@ namespace CivOne.Screens
 				},
 				new()
 				{
-					Title = "Ways to win", Question = "How can the game be won?",
+					HelpLines = 6, Title = "Ways to win", Question = "How can the game be won?",
 					Answer = () => Ways.Count(w => CanWin(w.Way) && _victories.HasFlag(w.Way)) is int n && n == 0 ? "conquest only" : $"conquest and {n} more",
 					Rows = () => new[]
 						{
-							Continue("Go on with what is marked. Conquest always wins: be the last one standing.", Conquest)
+							Continue("Go on with what is marked. Conquest always wins: be the last one standing. The first to reach any marked goal wins, you or a rival, and that ends the game. No year ends it. " + (_aliens ? $"Only the aliens' story does, {200 * Common.LengthFor(Map.WIDTH) / Common.NormalLength} turns after their signal is heard." : "With none marked, only conquest is left."), Conquest)
 						}
 						.Concat(Ways.Select(w => new Row
 						{
@@ -325,12 +340,12 @@ namespace CivOne.Screens
 			Palette = palette;
 		}
 
-		public GameChoices(int maxCivilizations, Action<int> done, Action back) : base(MouseCursor.Pointer)
+		public GameChoices(int roomFor, Action<int> done, Action back) : base(MouseCursor.Pointer)
 		{
-			(_maxCivilizations, _done, _back) = (maxCivilizations, done, back);
+			(_roomFor, _done, _back) = (roomFor, done, back);
 			_look = Settings.OriginalGraphics;
 			(_choices, _aliens, _newAdvances, _victories) = (Settings.Choices, Settings.Aliens, Settings.NewAdvances, Settings.Victories);
-			_civilizations = Math.Min(Settings.Competition, MostCivilizations);
+			_civilizations = Math.Min(Settings.Competition, Math.Min(_roomFor, MostCivilizations));
 			Dress();
 			OnResize += (s, a) => _update = true;
 			_pages = MakePages();

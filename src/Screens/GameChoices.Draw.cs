@@ -57,8 +57,9 @@ namespace CivOne.Screens
 
 			int x = left + 116, y = top + 20, width = 198;
 			int columns = _rows.Length > 10 ? 2 : 1, deep = (_rows.Length + columns - 1) / columns;
-			int rowHeight = Math.Min(line + 3, (118 - line - 8) / deep), rowWidth = (width - 8) / columns;
-			Panel(x, y, width, 122);
+			int height = page.HelpLines > 4 ? 104 : 122;
+			int rowHeight = Math.Min(line + 3, (height - 4 - line - 8) / deep), rowWidth = (width - 8) / columns;
+			Panel(x, y, width, height);
 			this.DrawText(page.Question, 0, head, x + 7, y + 5);
 			_rowRects = new Rectangle[_rows.Length];
 			for (int i = 0; i < _rows.Length; i++)
@@ -76,8 +77,9 @@ namespace CivOne.Screens
 				this.DrawText(row.Text, 0, colour, r.X + (row.State is null ? 4 : 15), textY);
 			}
 
-			Panel(left + 6, top + 145, 308, 4 * line + 7);
-			int helpY = top + 149;
+			int helpTop = top + 145 - (page.HelpLines - 4) * line;
+			Panel(left + 6, helpTop, 308, page.HelpLines * line + 7);
+			int helpY = helpTop + 4;
 			foreach (string text in NewGame.WrapToWidth(marked.Help, 296))
 			{
 				this.DrawText(text, 0, ink, left + 12, helpY);

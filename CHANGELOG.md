@@ -16,6 +16,33 @@ Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
 
 ### Added
 
+- The levels of difficulty are explained: content citizens, price of research, the rivals, barbarians.
+- Small maps allow as many nations as large ones. A "!" and a warning show when it gets crowded.
+- The page "Ways to win" explains each way in full, with its numbers.
+- No year ends the game any more: the ending by score in 2100 is gone, and play goes on until somebody wins or you lose.
+  Only the aliens' story has an end, 200 turns after their signal (more on wider maps) instead of the year 2200.
+- Moving units and explosions are a quarter shorter.
+- Explosions are seen everywhere on the map. In a larger window only those at the top left were.
+- Units on the city screen are drawn smaller, at three quarters of their size.
+- The mouse wheel zooms the map. With Shift, or sideways, it moves the map.
+  It zooms to the square under the mouse, and now also in, up to three times the normal size. The map glides from
+  one size to the next, in small steps, instead of jumping.
+- In the graphics of 1991 the picture of a discovery comes slowly out of the white board, as it did then. The first
+  key shows it whole, the next one goes on. Without "Animations" it is there at once.
+- Zoomed out, the map keeps its look: terrain, units and cities no longer lose every other line, and
+  the cities' names stay readable.
+- Vesta's portrait keeps its colours beside another advisor's window.
+- In the graphics of 1991 Vesta is an advisor with a portrait of her own, in the same place as the others.
+  She explains research before the Science Advisor asks, not on top of his question.
+- A right click on a building or wonder in the city, or on anything in the production menu, opens its page in the Civilopedia.
+- W is Wait, as in 1991, and goes only through units that still have moves and no orders. It used to wake the next
+  fortified or sentried unit, which is now Shift+W. Z still waits too.
+- The Haudenosaunee are called Iroquois.
+- Started without a shortcut on the Windows desktop, the game offers to make one: yes, not now, or do
+  not ask again. Setup, Settings has it too. A shortcut to any copy of the game counts, whatever its name.
+- The history playback shows plain land with small cities in the colours of their nations. A city covered five by five
+  squares before, sea included, and the land of a blue nation looked like water. Epic maps fit a small window.
+- The score at the end of a game lists the destroyed nations too, each with its best score and its line up to its fall.
 - Nuclear deterrence, a new choice on the Rules page (on by default, never in "Only 1991", and off in games saved
   before it): computer players build the Manhattan Project and then up to one missile for every enemy city, and keep
   some of them on submarines. Nobody starts a war against a nation that could answer with enough missiles, and peace
@@ -46,9 +73,9 @@ Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
   World" asks everything, and the very first new game begins there too. The Earth maps are fixed, so
   they ask everything but the world. Escape in "Customize World" leads back to the menu instead of an
   empty screen.
-- Wider maps have more turns until 2100, because the ways are longer: 975 on a large map, 1300 on a
-  huge one and 2600 on an epic one, with fewer years to a turn. Normal and smaller maps keep their 650.
-  Research, building and growth take as many turns as before, and older saves keep their calendar.
+- On wider maps the years pass more slowly, because the ways are longer: 2100 comes after 975 turns on a large
+  map, 1300 on a huge one and 2600 on an epic one. Normal and smaller maps keep their 650. Research, building
+  and growth take as many turns as before, and older saves keep their calendar.
 - A new game asks its questions one page after the other, each with a picture and a help text: the
   style, the nations and their number, units and technologies, land, story, rules, ways to win and the
   palace. The style, "Scifilization by Werneburg" or "Scifilization 1991", is only the look and changes
@@ -84,8 +111,8 @@ Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
   computer players mostly sign at once), an empire with four or more other cities splits in a civil
   war when its capital falls, a barbarian leader caught alone pays 100 gold, and the SDI Defense
   (Superconductor) shoots down nuclear weapons over one city and the squares beside it.
-- "Ways to win" for a new game: the colony in space, the Dome, the world economy, culture
-  and the score in 2100 can each be left out. Conquest always counts. The choice is saved with the game.
+- "Ways to win" for a new game: the colony in space, the Dome, the world economy
+  and culture can each be left out. Conquest always counts. The choice is saved with the game.
 - The Germans, French, Americans and Inca are back beside the nations that had replaced them. Up to
   14 rivals on every map size, each with a nation and a colour of its own.
 - "Credits" in the start menu: the people behind this game, from 1991 over CivOne, CivOneX and

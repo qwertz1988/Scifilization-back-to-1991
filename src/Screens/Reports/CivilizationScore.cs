@@ -110,7 +110,14 @@ namespace CivOne.Screens.Reports
 			// rows on the economic page were not struggling empires, they were corpses, and
 			// they made a standings list read as though a dozen rivals were still in play.
 			// The chronicle and the decision log still hold their history.
-			var players = Plotted(culturePage: _page == Page.Culture);
+			//
+			// At the end of the game they are all there, each line up to its fall: after a conquest
+			// the winner stood alone on the page (the user, Jan 2027).
+			var players = Plotted(culturePage: _page == Page.Culture, fallen: _final);
+			var fell = players.Where(p => p.IsDestroyed()).ToDictionary(p => p, FellOn);
+			int Value(Player p) => fell.TryGetValue(p, out int turn)
+				? history.Where(s => s[0] < turn).Select(s => Game.PlayerNumber(p) + 1 is int c && c < s.Length ? s[c] : 0).DefaultIfEmpty(0).Max()
+				: LiveValue(p);
 
 			// ── layout ──────────────────────────────────────────────────────
 
@@ -163,7 +170,7 @@ namespace CivOne.Screens.Reports
 						if (pi < snap.Length && snap[pi] > maxScore) maxScore = snap[pi];
 			}
 			foreach (var p in players)
-				if (LiveValue(p) > maxScore) maxScore = LiveValue(p);
+				if (Value(p) > maxScore) maxScore = Value(p);
 
 			// The economic victory target belongs on the axis, because reading the distance to
 			// it is the whole point of this page.
@@ -404,7 +411,7 @@ namespace CivOne.Screens.Reports
 			//
 			// Story factions are excluded from CLAIMING either streak (Game.cs runs the same
 			// exclusion on both loops), so they are scenery on both pages. The Score page
-			// greys nobody: the 2100 ending ranks every civilization alive.
+			// greys nobody: it ranks every civilization alive.
 			bool InTheRunning(Player p)
 			{
 				if (_page == Page.Score) return true;
@@ -441,6 +448,7 @@ namespace CivOne.Screens.Reports
 				int  pIdx = (byte)players[pi];
 				byte col  = TraceColour(players[pi]);
 				byte acc  = TraceAccent(players[pi]);
+				bool gone = fell.TryGetValue(players[pi], out int fall);
 
 				int lastX = int.MinValue, lastY = int.MinValue;
 				int prevX = int.MinValue, prevY = int.MinValue;
@@ -452,6 +460,7 @@ namespace CivOne.Screens.Reports
 					if (screenX > GraphRight + 1) break;
 
 					var snap   = history[t];
+					if (gone && snap[0] >= fall) break;
 					int score  = (pIdx + 1 < snap.Length) ? snap[pIdx + 1] : 0;
 					int screenY = GraphBottom - (int)(score * pxPerScore);
 					screenY = Math.Max(GraphTop, Math.Min(GraphBottom, screenY));
@@ -468,7 +477,7 @@ namespace CivOne.Screens.Reports
 				// If no history yet, plot current score as a single point
 				if (n == 0)
 				{
-					int score   = LiveValue(players[pi]);
+					int score   = Value(players[pi]);
 					lastX = GraphLeft + GraphW / 2;
 					lastY = GraphBottom - (int)(score * pxPerScore);
 					lastY = Math.Max(GraphTop, Math.Min(GraphBottom, lastY));
@@ -483,7 +492,7 @@ namespace CivOne.Screens.Reports
 				// snapshot to the point. The tip label has always printed the live score, so
 				// the number floated 1345 points clear of its own line and the two leaders
 				// appeared to be plotted in the wrong order.
-				if (lastX != int.MinValue)
+				if (lastX != int.MinValue && !gone)
 				{
 					int liveY = GraphBottom - (int)(LiveValue(players[pi]) * pxPerScore);
 					liveY = Math.Max(GraphTop, Math.Min(GraphBottom, liveY));
@@ -498,7 +507,7 @@ namespace CivOne.Screens.Reports
 				if (lastX != int.MinValue)
 				{
 					this.FillRectangle(lastX - 1, lastY - 1, 3, 3, col);
-					lineTips.Add((LiveValue(players[pi]), lastY, col));
+					if (!gone) lineTips.Add((LiveValue(players[pi]), lastY, col));
 				}
 			}
 
@@ -531,7 +540,7 @@ namespace CivOne.Screens.Reports
 			int lx = GraphLeft + 4;
 			int ly = GraphTop + 4;
 			int rank = 1;
-			foreach (var p in players.OrderByDescending(LiveValue))
+			foreach (var p in players.OrderBy(p => fell.ContainsKey(p)).ThenByDescending(Value))
 			{
 				// Same colour as the trace, including the grey — the legend is how a line is
 				// matched to a name, so a row that disagreed with its own curve would be worse
@@ -539,7 +548,7 @@ namespace CivOne.Screens.Reports
 				byte col = TraceColour(p);
 				// A swatch in the trace's 2:1 mix; the text alone carries only the primary.
 				this.FillRectangle(lx, ly + 1, 4, 4, col).FillRectangle(lx + 4, ly + 1, 2, 4, TraceAccent(p));
-				this.DrawText($"{rank++}. {p.TribeNamePlural}: {LiveValue(p)}", 0, col, lx + 8, ly, TextAlign.Left);
+				this.DrawText($"{rank++}. {p.TribeNamePlural}: {Value(p)}{(fell.ContainsKey(p) ? " at best, destroyed" : "")}", 0, col, lx + 8, ly, TextAlign.Left);
 				ly += fh + 1;
 			}
 
@@ -604,10 +613,14 @@ namespace CivOne.Screens.Reports
 		// arrived mid-game as a vertical stroke up from zero and redrew it every turn (the
 		// user, Oct 2026). They stay on the score and output pages: they are scored, and an
 		// occupier's economy is one Pax Mercatoria must out-earn.
-		internal static Player[] Plotted(bool culturePage) => Game.Instance.Players
-			.Where(p => !(p.Civilization is Barbarian) && !p.IsDestroyed())
+		internal static Player[] Plotted(bool culturePage, bool fallen = false) => Game.Instance.Players
+			.Where(p => !(p.Civilization is Barbarian) && (fallen || !p.IsDestroyed()))
 			.Where(p => !culturePage || !(p.Civilization is TheOthers or TheThing or Skynet or Federation))
 			.ToArray();
+
+		// The turn a civilization was destroyed, from the chronicle of the game.
+		private static int FellOn(Player p) => Game.Instance.GetReplayData().OfType<ReplayData.CivilizationDestroyed>()
+			.Where(r => r.DestroyedId == p.Civilization.Id).Select(r => r.Turn).DefaultIfEmpty(int.MaxValue).Last();
 
 		// History snapshots are [turn, player 0 (barbarians), player 1, ...].
 
@@ -754,8 +767,11 @@ namespace CivOne.Screens.Reports
 
 		// ── constructor ───────────────────────────────────────────────────────
 
-		public CivilizationScore() : base("CIVILIZATION SCORE", 3)
+		private readonly bool _final;   // the game is over
+
+		public CivilizationScore(bool final = false) : base("CIVILIZATION SCORE", 3)
 		{
+			_final = final;
 			// Start at the right edge so the most recent scores are visible
 			int n = Game.ScoreHistory.Count;
 			_scrollX = Math.Max(0, n - 1 - (Width - GRAPH_LEFT - 4));

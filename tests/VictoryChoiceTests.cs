@@ -44,19 +44,75 @@ namespace CivOne.Tests
 			Assert.Equal(on, Check(g, "CheckDiaspora"));
 		}
 
+		// Real rounds over both dates: only the aliens' story has a last year.
 		[Theory]
-		[InlineData(true)]
-		[InlineData(false)]
-		public void TheScoreDecidesIn2100OnlyWhenChosen(bool on)
+		[InlineData(2100, false, false)]
+		[InlineData(2100, true, false)]
+		[InlineData(2200, false, false)]
+		[InlineData(2200, true, true)]
+		[InlineData(3000, false, false)]
+		public void NoYearEndsTheGameButTheAliens(int year, bool heard, bool ends)
 		{
 			Sim.NewGame(width: 80, height: 50);
 			Game g = Game.Instance;
-			g.Victories = Without(Victories.Score, on);
-			ushort turn = 0;
-			while (Common.TurnToYear(turn) < 2100) turn++;
-			typeof(Game).GetField("_gameTurn", Any)!.SetValue(g, turn);
+			g.Victories = Victories.All;
+			g.SETISignalReceived = heard;
+			typeof(Game).GetField("_gameTurn", Any)!.SetValue(g, Common.YearToTurn(year));
 
-			Assert.Equal(on, Check(g, "CheckScoreEnding"));
+			Assert.Equal(ends, Check(g, "VictoryChecks"));
+		}
+
+		// However late the signal comes, the story gets its time.
+		[Theory]
+		[InlineData(1900)]
+		[InlineData(2300)]
+		public void TheAliensStoryEndsSoManyTurnsAfterTheSignal(int year)
+		{
+			Sim.NewGame(width: 80, height: 50);
+			Game g = Game.Instance;
+			g.Victories = Victories.All;
+			int heard = Common.YearToTurn(year);
+			g.SETISignalReceived = true;
+			g.SETIHeardTurn = (uint)heard;
+			string path = Path.Combine(Settings.Instance.SavesDirectory, "heard.cos");
+			g.SaveCos(path);
+			Sim.ResetState();
+			Assert.True(Game.LoadCos(path));
+			g = Game.Instance;
+			foreach ((int after, bool ends) in new[] { (0, false), (199, false), (200, true) })
+			{
+				g.GameTurn = (ushort)(heard + after);
+				Assert.Equal(ends, Check(g, "CheckCoexistenceEnding"));
+			}
+		}
+
+		// The signal itself notes its turn.
+		[Fact]
+		public void TheSignalNotesWhenItWasHeard()
+		{
+			Sim.NewGame(width: 80, height: 50);
+			Game g = Game.Instance;
+			g.Aliens = true;
+			g.GameTurn = Common.YearToTurn(2300);
+			g.SETISignalTurn = g.GameTurn;
+			Sim.ClearTasks();
+			for (int i = 0; i < 400 && !g.SETISignalReceived; i++) g.EndTurn();
+			Assert.True(g.SETISignalReceived);
+			Assert.InRange((int)g.SETIHeardTurn, Common.YearToTurn(2300), Common.YearToTurn(2300) + 2);
+			Assert.False((bool)Check(g, "CheckCoexistenceEnding")!);
+		}
+
+		// 16 was the score in 2100. A game or a setting that still has it goes on without.
+		[Fact]
+		public void TheOldScoreEndingIsForgotten()
+		{
+			Sim.NewGame(width: 80, height: 50);
+			Game.Instance.Victories = (Victories)16 | Victories.Dome;
+			string path = Path.Combine(Settings.Instance.SavesDirectory, "oldscore.cos");
+			Game.Instance.SaveCos(path);
+			Sim.ResetState();
+			Assert.True(Game.LoadCos(path));
+			Assert.Equal(Victories.Dome, Game.Instance.Victories);
 		}
 
 		// Finished either way, and either way the player hears of it; only the ending differs.

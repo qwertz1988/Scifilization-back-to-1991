@@ -340,6 +340,7 @@ namespace CivOne
 					Palace                  = Palace.Save(),
 					SETISignalTurn          = SETISignalTurn,
 					SETISignalReceived      = SETISignalReceived,
+					SETIHeardTurn           = SETIHeardTurn,
 					VisitorsArrived         = VisitorsArrived,
 					VisitorsArrivedTurn     = VisitorsArrivedTurn,
 					VisitorArchetype        = (int)VisitorType,
@@ -442,7 +443,6 @@ namespace CivOne
 					CoexistenceFired        = _coexistenceFired,
 					EconVictoryFired        = _econVictoryFired,
 					CultVictoryFired        = _cultVictoryFired,
-					ScoreVictoryFired       = _scoreVictoryFired,
 					ConquestVictoryFired    = _conquestVictoryFired,
 					DiasporaFired           = _diasporaFired,
 					ScoreHistory         = _scoreHistory.Select(s => s.ToList()).ToList(),
@@ -695,6 +695,7 @@ namespace CivOne
 			Palace                = PalaceData.Load(g.Palace);
 			SETISignalTurn        = g.SETISignalTurn;
 			SETISignalReceived    = g.SETISignalReceived;
+			SETIHeardTurn         = g.SETIHeardTurn;
 			VisitorsArrived       = g.VisitorsArrived;
 			// The turn the visitors landed was set in memory and never written to the save,
 			// so every reload zeroed it — and the Olvir's gift of the exotic fuel is gated on
@@ -830,7 +831,6 @@ namespace CivOne
 			_coexistenceFired     = g.CoexistenceFired;
 			_econVictoryFired     = g.EconVictoryFired;
 			_cultVictoryFired     = g.CultVictoryFired;
-			_scoreVictoryFired    = g.ScoreVictoryFired;
 			_conquestVictoryFired = g.ConquestVictoryFired;
 			_diasporaFired        = g.DiasporaFired;
 			if (g.DomeAssignments is not null)

@@ -81,6 +81,9 @@ namespace CivOne.Original
 			return OriginalStage.Open(palette, false, portrait)?.Whole(portrait!);
 		}
 
+		// Vesta, the guide, painted by us in the size of the ministers. Null in the other look.
+		public static OriginalPicture? Vesta => OriginalTheme.Active ? NewArt.Person("vesta") : null;
+
 		// A portrait of Scifilization's, for a leader the original did not have: an old
 		// photograph or painting in a gold frame instead of an amber one.
 		public static OriginalPicture? Framed(string? path, bool inColour)

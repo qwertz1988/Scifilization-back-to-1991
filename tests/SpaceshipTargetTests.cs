@@ -35,6 +35,7 @@ namespace CivOne.Tests
 		private static (Game g, Player p) AnEmpire(int cities, int size)
 		{
 			Sim.NewGame(width: 80, height: 50);
+			(Game.Instance.SETISignalReceived, Game.Instance.SETIHeardTurn) = (true, 550);   // time enough for any hull
 			Game g = Game.Instance;
 			Player p = g.Players.First(x => x is not null && x != g.HumanPlayer && g.PlayerNumber(x) != 0);
 			p.Government = new Governments.Monarchy();

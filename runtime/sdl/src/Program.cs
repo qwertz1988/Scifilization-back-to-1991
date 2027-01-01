@@ -92,7 +92,7 @@ Try 'civone-sdl --help' for more information.
 							{
 								case Platform.Windows:
 									Console.Write("Creating desktop icon... ");
-									Console.WriteLine(Native.CreateDesktopIcon("CivOne", "An open source implementation of Sid Meier's Civilization") ? "done" : "failed");
+									Console.WriteLine(DesktopShortcut.Create() ? "done" : "failed");
 									break;
 								default:
 									Console.WriteLine($"Creating a desktop icon is not implemented on {Native.Platform.Name()}.");

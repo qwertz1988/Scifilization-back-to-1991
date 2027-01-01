@@ -28,7 +28,7 @@ namespace CivOne.Concepts
 	{
 		private static readonly string[] _page1 =
 		{
-			"CIVILIZATION can be won six ways.",
+			"CIVILIZATION can be won five ways.",
 			"A new game may leave some out:",
 			"",
 			"CONQUEST — be the last civ",
@@ -37,15 +37,15 @@ namespace CivOne.Concepts
 			"and keep the colony supplied.",
 			"THE DOME — finish all five",
 			"components.",
-			"SCORE — lead the world in 2100.",
 			"PAX MERCATORIA — own the world's",
 			"economy.",
 			"CULTURAL ASCENDANCY — be the most",
 			"admired. See its own page.",
 			"",
-			"If the signal is answered, 2100",
-			"is not the end. What follows is",
-			"not written here.",
+			"No year ends the game: it runs",
+			"until somebody wins. If the",
+			"signal is answered, the rules",
+			"change. How is not written here.",
 		};
 
 		private static readonly string[] _page2 =

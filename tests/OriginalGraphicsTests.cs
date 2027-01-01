@@ -268,7 +268,7 @@ namespace CivOne.Tests
 		}
 
 		[OriginalFilesFact]
-		public void TheExplosionShowsAllEightPicturesInAboutASecond()
+		public void TheExplosionShowsAllEightPicturesInTwelveUpdates()
 		{
 			Scene();
 			var screen = new GamePlay();
@@ -285,17 +285,49 @@ namespace CivOne.Tests
 				boom.Update(tick++);
 				if (!Game.Instance.GetUnits().Contains(victim)) break;
 				seen.Add(boom.Bitmap.ToByteArray());
-				if (tick % 2 == 1)
-				{
-					using Bytemap both = Bytemap.Copy(screen.Bitmap);
-					both.AddLayer(boom.Bitmap);
-					Write($"boom{seen.Count / 2}", both, screen.Palette);
-				}
+				using Bytemap both = Bytemap.Copy(screen.Bitmap);
+				both.AddLayer(boom.Bitmap);
+				Write($"boom{seen.Count}", both, screen.Palette);
 			}
-			Assert.Equal(16, seen.Count);   // at 15 updates a second
+			Assert.Equal(12, seen.Count);   // at 15 updates a second
 			Assert.Equal(8, seen.Select(Convert.ToBase64String).Distinct().Count());
 			Common.DestroyScreen(boom);
 			Common.DestroyScreen(screen);
+		}
+
+		// The user, Jan 2027: "I don't see any explosion". In a window larger than 320x200 only
+		// battles at its top left were drawn.
+		[OriginalFilesTheory]
+		[InlineData(1000)]
+		[InlineData(2000)]
+		public void AnExplosionIsSeenEverywhereInALargeWindow(int zoom)
+		{
+			var runtime = (TestRuntime)RuntimeHandler.Runtime;
+			(int w, int h) = (runtime.CanvasWidth, runtime.CanvasHeight);
+			OriginalInterfaceTests.Canvas(576, 360);
+			try
+			{
+				Scene();
+				Game.Instance.HumanPlayer.MapZoomBasisPoints = zoom;
+				var screen = new GamePlay();
+				Common.AddScreen(screen);
+				screen.Update(2);
+				screen.CenterOnPoint(30, 18);
+				int tilesX = screen.TilesX - 2, tilesY = screen.TilesY - 2;
+				IUnit victim = Game.Instance.CreateUnit(UnitType.Militia, screen.X + tilesX, screen.Y + tilesY, 2)!;
+				var boom = new DestroyUnit(victim, false);
+				Common.AddScreen(boom);
+				boom.Update(100);
+				boom.Update(104);
+				int px = screen.TilePixelSize, left = (Settings.Instance.RightSideBar ? 0 : 80) + tilesX * px, top = 8 + tilesY * px;
+				int drawn = 0;
+				for (int y = top; y < Math.Min(top + px, boom.Bitmap.Height); y++)
+				for (int x = left; x < Math.Min(left + px, boom.Bitmap.Width); x++) if (boom.Bitmap[x, y] != 0) drawn++;
+				Assert.True(drawn > 20, $"{drawn} pixels");
+				Common.DestroyScreen(boom);
+				Common.DestroyScreen(screen);
+			}
+			finally { OriginalInterfaceTests.Canvas(w, h); }
 		}
 
 		[OriginalFilesFact]

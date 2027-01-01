@@ -145,13 +145,12 @@ namespace CivOne
 			],
 			GuideNote.Victory => [
 				"Four cities! The peoples in my",
-				"archive are remembered six ways:",
+				"archive are remembered five ways:",
 				"conquest, commerce, culture, the",
-				"Dome, the stars, or leading the",
-				"world in 2100. Temples, libraries",
-				"and wonders build CULTURE. The",
-				"Civipedia's WINNING THE GAME",
-				"tells the rest.",
+				"Dome, or the stars. Temples,",
+				"libraries and wonders build",
+				"CULTURE. WINNING THE GAME in the",
+				"Civipedia tells the rest.",
 			],
 			_ => [],
 		};

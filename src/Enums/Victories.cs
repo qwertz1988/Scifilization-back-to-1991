@@ -21,7 +21,7 @@ namespace CivOne.Enums
 		Economy = 2,
 		Culture = 4,
 		Diaspora = 8,
-		Score = 16,
-		All = Dome | Economy | Culture | Diaspora | Score
+		// 16 was the highest score in 2100, until Jan 2027: no game ends at a date of its own.
+		All = Dome | Economy | Culture | Diaspora
 	}
 }

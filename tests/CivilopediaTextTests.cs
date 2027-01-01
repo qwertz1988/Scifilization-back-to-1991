@@ -53,7 +53,6 @@ namespace CivOne.Tests
 		[InlineData("CONQUEST")]
 		[InlineData("DIASPORA")]
 		[InlineData("THE DOME")]
-		[InlineData("SCORE")]
 		[InlineData("PAX MERCATORIA")]
 		[InlineData("CULTURAL ASCENDANCY")]
 		public void TheVictoryPageNamesEveryEndingTheCodeCanFire(string ending)

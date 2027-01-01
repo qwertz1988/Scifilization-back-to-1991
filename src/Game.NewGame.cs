@@ -236,7 +236,7 @@ namespace CivOne
 					if (_units.Any(u => u.X == x && u.Y == y)) continue; // Is there already a unit on this exact tile? (|| would reject whole rows/columns and starve placement)
 					if (tile.LandValue < (12 - (loopCounter / 32))) continue; // Is the land value high enough?
 					if (_cities.Any(c => Common.DistanceToTile(x, y, c.X, c.Y) < (baseSeparation - (loopCounter / 64)))) continue; // Distance to other cities
-					if (_units.Any(u => (u is Settlers) && Common.DistanceToTile(x, y, u.X, u.Y) < (baseSeparation - (loopCounter / 64)))) continue; // Distance to other settlers
+					if (_units.Any(u => (u is Settlers) && Common.DistanceToTile(x, y, u.X, u.Y) < Math.Max(3, baseSeparation - (loopCounter / 64)))) continue; // Distance to other settlers; on a crowded map the fallback below
 					if (Map.ContinentTiles(tile.ContinentId).Count(t => Map.TileIsType(t, Terrain.Plains, Terrain.Grassland1, Terrain.Grassland2, Terrain.River)) < (baseContinentFloor - (GameTurn / 16))) continue; // Check buildable tiles on continent
 					
 					// After 0 AD, don't spawn a Civilization on a continent that already contains cities.
@@ -276,6 +276,7 @@ namespace CivOne
 						.Select(u => Common.DistanceToTile(xx, yy, u.X, u.Y))
 						.DefaultIfEmpty(999).Min();
 					int score = t.LandValue + Math.Min(nearest, 24);
+					if (nearest < 3) score -= 100;   // next door only if there is nowhere else
 					if (score > bestScore) { bestScore = score; best = t; }
 				}
 				if (best is not null)

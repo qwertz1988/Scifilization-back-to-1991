@@ -72,12 +72,12 @@ namespace CivOne.Tests
 		public void TheLastGameIsRepeatedWithAllItsAnswers()
 		{
 			Settings s = Settings.Instance;
-			(s.World, s.Difficulty, s.Competition, s.Aliens, s.Victories, s.Choices) = ("3,0,2,1,2", 3, 5, false, Victories.Score, Choices.CivilWar);
+			(s.World, s.Difficulty, s.Competition, s.Aliens, s.Victories, s.Choices) = ("3,0,2,1,2", 3, 5, false, Victories.Culture, Choices.CivilWar);
 			Assert.Equal(new[] { "New Game (as last)", "Load a Saved Game", "EARTH", "EARTH (EPIC)", "Customize World", "View Hall of Fame", "Credits" }, MainMenu());
 			Press(Key.Enter);
 			PlayFromTheTribes();
 			Game g = Game.Instance;
-			Assert.Equal((120, 75, 3, false, Victories.Score, Choices.CivilWar), (Map.WIDTH, Map.HEIGHT, g.Difficulty, g.Aliens, g.Victories, g.Choices));
+			Assert.Equal((120, 75, 3, false, Victories.Culture, Choices.CivilWar), (Map.WIDTH, Map.HEIGHT, g.Difficulty, g.Aliens, g.Victories, g.Choices));
 			Assert.Equal(975, g.Length);
 			Assert.Equal(5, g.Players.Count(p => g.PlayerNumber(p) != 0));
 		}

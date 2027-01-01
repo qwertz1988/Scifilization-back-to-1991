@@ -44,7 +44,8 @@ namespace CivOne.Concepts
 			"score with it.",
 			"",
 			"F9 draws every rival's score, turn",
-			"by turn. The leader in 2100 wins.",
+			"by turn. Points alone win nothing:",
+			"see WINNING THE GAME.",
 		};
 
 		public override string[] GetPageText(byte pageNumber) => pageNumber == 1 ? _page1 : _page2;

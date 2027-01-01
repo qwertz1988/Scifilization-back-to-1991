@@ -229,11 +229,24 @@ These meetings were set up for the pictures.
 - **Civil war.** A large empire can split in two when its capital falls.
 - **Late alliances.** From Industrialization on, computer players form alliances. Who attacks one of them meets the other.
 - **SDI Defense** protects a city against nuclear weapons.
-- **Advisors** ask what to research and report disorder and money trouble.
-- **Up to 14 rivals** in one game. The Germans, French, Americans and Inca are back.
+- **Advisors** ask what to research and report disorder and money trouble. In the look of 1991, Vesta is one of them.
+- **Up to 14 rivals** in one game, on small maps too, with a warning when it gets crowded. The Germans, French, Americans and Inca are back.
 - **The race to space.** Without the aliens it is the race of 1991: the first ship to land wins, and the computer
   players race too.
-- **Longer games on wide maps.** A large map has 975 turns until 2100, a huge one 1300 and an epic one 2600.
+- **No year ends the game.** You play until somebody wins or you lose. Only the aliens' story has an end, 200 turns
+  after their signal (more on wider maps).
+- **Longer games on wide maps.** The years pass more slowly there: 2100 comes after 650 turns on a normal map, 975 on
+  a large one, 1300 on a huge one and 2600 on an epic one.
+
+### Map, keys and screens
+
+- **Smooth zoom.** The mouse wheel zooms to the square under the mouse, in up to three times the normal size and out
+  until the whole world fits. With Shift the wheel moves the map.
+- **Discoveries appear as in 1991.** The picture comes slowly out of the white board. A key shows it at once.
+- **W is Wait,** as in 1991, and goes only through units that still need orders. Shift+W wakes the next sleeping unit.
+- **Right-click** a building or wonder in a city, or anything you can build, to open its page in the Civilopedia.
+- **The end of a game** lists the destroyed nations too, and the history playback shows every city in the colour of its nation.
+- **Desktop shortcut.** On Windows the game offers to make one if there is none.
 
 <a href="docs/images/advisor_science.png"><img src="docs/images/advisor_science.png" width="32%" alt="The Science Advisor" title="The Science Advisor"></a>
 <a href="docs/images/advisor_domestic.png"><img src="docs/images/advisor_domestic.png" width="32%" alt="The Domestic Advisor" title="The Domestic Advisor"></a>
@@ -244,7 +257,8 @@ These meetings were set up for the pictures.
 
 Each question has its own page with a picture and a help text. You can mix everything as you like, or answer
 "Only 1991" and get the units, buildings, wonders and rules of 1991, such as Despotism's penalty and three trade
-routes for a city. "New Game (as last)" starts again with the same answers.
+routes for a city. The levels of difficulty and the ways to win are explained with their numbers. "New Game (as last)"
+starts again with the same answers.
 
 <a href="docs/images/q_style.png"><img src="docs/images/q_style.png" width="32%" alt="The look: 1991 or Scifilization" title="The look: 1991 or Scifilization"></a>
 <a href="docs/images/q_nations.png"><img src="docs/images/q_nations.png" width="32%" alt="Which nations" title="Which nations"></a>
@@ -377,10 +391,13 @@ The columns show the strength; the filled part is the number rolled. The higher 
 | A beaten Bomber | Is lost | Usually flies home |
 | New game | Difficulty and number of rivals | Also asks for the look, nations, units, land, story, rules, ways to win and the palace |
 | Rules | Scifilization's | The same, or those of 1991 with "Only 1991" |
+| End of the game | By score in 2100 at the latest | When somebody wins, whatever the year |
+| Map | Zooms out in steps, with Ctrl and the wheel | Glides in and out with the wheel, to the square under the mouse |
 | Race to space | The aliens' fuel makes ships twice as fast, and the colony must hold for a while | The same, or the race of 1991 in a game without aliens |
 
 The look, the music and the palace need your own files. Every change is listed in the
-[changelog](CHANGELOG.md).
+[changelog](CHANGELOG.md). This page and the changelog
+describe the newest source code, which can be ahead of the latest download.
 
 ## How it works
 

@@ -337,6 +337,13 @@ namespace CivOne.Screens
 				int idx = _scrollTop + row;
 				if (idx >= 0 && idx < filtered.Length)
 				{
+					if ((args.Buttons & MouseButton.Right) > 0)
+					{
+						_selection = idx;
+						_update = true;
+						if (filtered[idx] is ICivilopedia page) Common.AddScreen(new Civilopedia(page));
+						return true;
+					}
 					if (idx == _selection)
 						Confirm();
 					else

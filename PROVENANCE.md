@@ -58,7 +58,7 @@ project; no stronger claim is intended.
 
 ## Pictures of the original-graphics fork
 
-`resources/new_art.png`, `resources/scenes/` and the visitors in `resources/people/` are drawn by the
+`resources/new_art.png`, `resources/scenes/`, Vesta (`vesta`) and the visitors in `resources/people/` are drawn by the
 Python scripts in `tools/new_art/`. The event scenes and the five visitors
 (`skynet`, `the_*`) start from this project's own plates in `event_art` and
 `leader_art`. None contains pixels of the 1991 game.

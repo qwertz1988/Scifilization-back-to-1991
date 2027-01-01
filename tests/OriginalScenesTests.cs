@@ -287,18 +287,82 @@ namespace CivOne.Tests
 				Shot("war", () => Until(new Newspaper(null, new[] { "NUCLEAR WAR!", "The Babylonians strike back at", "the Babylonians with all they have." }, picture: "NuclearWar"), 2));
 				Shot("longnews", () => Until(new Newspaper(null, new[] { "The Zulus fired a nuclear", "weapon at Constantinople, but the engineers", "of the Fusion Core shot it down.", "Nobody was hurt." }), 2));
 				Shot("cabinet", () => Until(new Newspaper(null, new[] { "Roman government", "changed to Monarchy!" }, showGovernment: true), 2));
-				Shot("discovery", () => Until(new Discovery(new Pottery()), 2));
+				Shot("discovery", () => Until(Whole(new Discovery(new Pottery())), 2));
 				Shot("photo", () => Until(new EventArtScreen(Path.Combine(events, "pollution.png"), "Pollution in Rome!", "pollution"), 2));
 				Shot("arrived", () => Until(new EventArtScreen(Path.Combine(events, "spaceshiparrived.png"), "The Romans reach Alpha Centauri!", "spaceshiparrived"), 2));
 				Shot("defeat", () => Until(new GameOver(), 61));
 			}
 			foreach (IAdvance advance in Common.Advances.Where(a => a.Id < 60)) me.AddAdvance(advance, false);
 			Canvas(320, 200);
-			Until(new Discovery(new SpaceFlight()), 2);
+			Until(Whole(new Discovery(new SpaceFlight())), 2);
 			Write("scene320_modern");
 			CloseAll();
-			Until(new Discovery(Common.Advances.First(a => a is CivOne.Advances.BasePostContactAdvance)), 2);
+			Until(Whole(new Discovery(Common.Advances.First(a => a is CivOne.Advances.BasePostContactAdvance))), 2);
 			Write("scene320_his");
+		}
+
+		// The first key shows the whole drawing at once.
+		private static Discovery Whole(Discovery screen)
+		{
+			screen.KeyDown(new CivOne.Events.KeyboardEventArgs(Key.Enter));
+			return screen;
+		}
+
+		// As in 1991: the drawing is the white of the board at first and comes out of it, while the
+		// room stays as it is. A key brings it whole, and only the next one closes.
+		[OriginalFilesTheory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void ADiscoveryAppearsOnTheBoard(bool modern)
+		{
+			var clock = Discovery.Clock;
+			string folder = Settings.Instance.OriginalFolder;
+			long now = 5000;
+			try
+			{
+				Settings.Instance.OriginalFolder = OriginalFilesFactAttribute.Folder!;
+				Discovery.Clock = () => now;
+				Sim.NewGame();
+				if (modern) foreach (IAdvance advance in Common.Advances.Where(a => a.Id < 60)) Game.Instance.HumanPlayer.AddAdvance(advance, false);
+				OriginalInterfaceTests.Canvas(320, 200);
+				var screen = new Discovery(modern ? new SpaceFlight() : new Pottery());
+				Common.AddScreen(screen);
+				(int R, int G, int B)[] Look()
+				{
+					screen.Update(1);
+					if (Environment.GetEnvironmentVariable("CIVONE_RENDER") is string render)
+					{
+						using var f = new BinaryWriter(File.Create(Path.Combine(render, $"appear_{modern}_{now}.ppm")));
+						f.Write(System.Text.Encoding.ASCII.GetBytes("P6 320 200 255\n"));
+						f.Write(screen.Bitmap.ToByteArray().SelectMany(i => new[] { screen.Palette[i].R, screen.Palette[i].G, screen.Palette[i].B }).ToArray());
+					}
+					return screen.Bitmap.ToByteArray().Select(i => ((int)screen.Palette[i].R, (int)screen.Palette[i].G, (int)screen.Palette[i].B)).ToArray();
+				}
+				int Colours((int, int, int)[] look) => Enumerable.Range(75, 30).SelectMany(y => Enumerable.Range(150, 50).Select(x => look[y * 320 + x])).Distinct().Count();
+				var blank = Look();
+				now += Discovery.AppearMilliseconds / 3; var faint = Look();
+				now += Discovery.AppearMilliseconds; var whole = Look();
+				Assert.Equal(1, Colours(blank));
+				Assert.True(Colours(whole) > 10, $"{Colours(whole)}");
+				Assert.NotEqual(faint, whole);
+				// Nothing outside the board moves.
+				(int left, int top, int width, int height) = modern ? (80, 53, 182, 66) : (119, 61, 125, 68);
+				for (int y = 0; y < 200; y++) for (int x = 0; x < 320; x++)
+					if (x < left || y < top || x >= left + width || y >= top + height) Assert.Equal(whole[y * 320 + x], blank[y * 320 + x]);
+				screen.KeyDown(new CivOne.Events.KeyboardEventArgs(Key.Enter));
+				Assert.DoesNotContain(Common.Screens, s => s == screen);
+
+				var skipped = new Discovery(modern ? new SpaceFlight() : new Pottery());
+				Common.AddScreen(skipped);
+				skipped.Update(1);
+				skipped.KeyDown(new CivOne.Events.KeyboardEventArgs(Key.Enter));
+				Assert.Contains(Common.Screens, s => s == skipped);
+				screen = skipped;
+				Assert.Equal(whole, Look());
+				skipped.KeyDown(new CivOne.Events.KeyboardEventArgs(Key.Enter));
+				Assert.DoesNotContain(Common.Screens, s => s == skipped);
+			}
+			finally { (Discovery.Clock, Settings.Instance.OriginalFolder) = (clock, folder); }
 		}
 
 		[OriginalFilesFact]

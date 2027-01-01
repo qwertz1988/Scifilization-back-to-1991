@@ -1006,10 +1006,10 @@ namespace CivOne.Units
 		protected void MovementTo(int relX, int relY)
 		{
 			MovementStart(Tile);
-			// Free steps get a quicker slide — see MoveUnit.StepSizeFor. Read before the move,
+			// Free steps get a quicker slide — see MoveUnit.StepsFor. Read before the move,
 			// where MovementDone's identical test is read after it.
 			Movement = new MoveUnit(relX, relY, MoveIsVisible,
-				MoveUnit.StepSizeFor(Class, Tile, Tile[relX, relY]));
+				MoveUnit.StepsFor(Class, Tile, Tile[relX, relY]));
 			Movement!.Done += MoveEnd;
 			GameTask.Insert(Movement!);
 		}
@@ -1431,7 +1431,7 @@ namespace CivOne.Units
 		// 'z', not 'w': GameMap.KeyDown claims 'w' for waking the next sleeping unit — the
 		// key that walks an obsolete army one unit at a time for upgrading — and it returns
 		// before any unit order is dispatched. Tab still waits too.
-		protected MenuItem<int> MenuWait() => MenuItem<int>.Create("Wait").SetShortcut("z").OnSelect((s, a) => Game.UnitWait());
+		protected MenuItem<int> MenuWait() => MenuItem<int>.Create("Wait").SetShortcut("w").OnSelect((s, a) => Game.UnitWait());
 		
 		protected MenuItem<int> MenuSentry() => MenuItem<int>.Create("Sentry").SetShortcut("s").OnSelect((s, a) => Sentry = true);
 		

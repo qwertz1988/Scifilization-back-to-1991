@@ -195,7 +195,7 @@ namespace CivOne.Tests
 					p.Screen.Update(0);
 					Render(p.Screen, $"choices_{(original ? "1991" : "his")}_{shots++:00}");
 					string help = (string)Help(p);
-					Assert.True(NewGame.WrapToWidth(help, 296).Length <= 4, $"{p.Title}: {help}");
+					Assert.True(NewGame.WrapToWidth(help, 296).Length <= (p.Title == "Ways to win" ? 6 : 4), $"{p.Title}: {help}");
 					foreach (string row in p.Rows) Assert.True(Graphics.Resources.Instance.GetTextSize(0, row).Width <= 182, $"{row}: {Graphics.Resources.Instance.GetTextSize(0, row).Width}");
 					p.Press(Key.Down);
 				} while (p.Marked != first);
@@ -235,7 +235,7 @@ namespace CivOne.Tests
 		{
 			Sim.ResetState();
 			Map.Instance.Generate(width: 80, height: 50);
-			(Settings.Instance.Choices, Settings.Instance.Aliens, Settings.Instance.NewAdvances, Settings.Instance.Victories) = (Of1991, false, false, Victories.Score | Victories.Diaspora);
+			(Settings.Instance.Choices, Settings.Instance.Aliens, Settings.Instance.NewAdvances, Settings.Instance.Victories) = (Of1991, false, false, Victories.Economy | Victories.Diaspora);
 			Sim.ClearTasks();
 			var screen = new NewGame();
 			Common.AddScreen(screen);
@@ -267,7 +267,7 @@ namespace CivOne.Tests
 			Enter();
 			Until(() => Game.Started, "the game");
 			Game g = Game.Instance;
-			Assert.Equal((Of1991, false, false, Victories.Score | Victories.Diaspora), (g.Choices, g.Aliens, g.NewAdvances, g.Victories));
+			Assert.Equal((Of1991, false, false, Victories.Economy | Victories.Diaspora), (g.Choices, g.Aliens, g.NewAdvances, g.Victories));
 			Assert.True(g.WarUntilTreaty);
 			Assert.Equal(7, g.Players.Count(p => g.PlayerNumber(p) != 0));
 			Assert.DoesNotContain(Map.Instance.AllTiles(), t => t is ForestedHills);

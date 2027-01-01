@@ -261,23 +261,27 @@ namespace CivOne.Screens
 			int scale = MapScale, columns, room;
 			while (true)
 			{
-				columns = Math.Max(1, (r.Width - 6) / (16 * scale));
-				room = columns * Math.Max(1, (r.Height - 4) / (16 * scale));
+				columns = Math.Max(1, (r.Width - 6) / UnitSize(scale));
+				room = columns * Math.Max(1, (r.Height - 4) / UnitSize(scale));
 				if (units.Length <= room || scale == 1) break;
 				scale--;
 			}
 			for (int i = 0; i < units.Length && i < room; i++)
 			{
 				if (i == room - 1 && units.Length > room) { Say($"+{units.Length - i}", r.Right - 3, r.Bottom - 8, White, TextAlign.Right); break; }
-				DrawUnit(units[i].ToBitmap(false), r.X + 4 + i % columns * 16 * scale, r.Y + 2 + i / columns * 16 * scale, scale);
+				DrawUnit(units[i].ToBitmap(false), r.X + 4 + i % columns * UnitSize(scale), r.Y + 2 + i / columns * UnitSize(scale), scale);
 			}
 		}
+
+		// Three quarters of the map beside them, which at its full size made them too big (the user,
+		// Jan 2027). The small canvas of 1991 keeps the sprite as it is.
+		private static int UnitSize(int scale) => scale == 1 ? 16 : 12 * scale;
 
 		// The sprite is shared with the map: it must not be disposed here.
 		private void DrawUnit(Bytemap sprite, int x, int y, int scale)
 		{
 			if (scale == 1) this.AddLayer(sprite, x, y);
-			else using (Bytemap large = sprite.Scale(scale)) this.AddLayer(large, x, y);
+			else using (Bytemap large = Sized(sprite, UnitSize(scale))) this.AddLayer(large, x, y);
 		}
 
 		private void DrawOriginalMap()
@@ -385,7 +389,7 @@ namespace CivOne.Screens
 			Rectangle page = InfoPage;
 			for (int scale = MapScale; ; scale--)
 			{
-				int size = 16 * scale, across = scale == 1 ? (page.Width > 200 ? 22 : 18) : size + 4;
+				int size = UnitSize(scale), across = scale == 1 ? (page.Width > 200 ? 22 : 18) : size + 4;
 				int down = page.Height > 100 ? size + 8 : 16, columns = Math.Max(1, (page.Width + across - size) / across);
 				var places = Enumerable.Range(0, count)
 					.Select(i => new Rectangle(page.X + i % columns * across, page.Y + i / columns * down, size, size))

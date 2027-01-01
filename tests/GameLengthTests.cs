@@ -60,23 +60,13 @@ namespace CivOne.Tests
 
 		private const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
-		private static bool ScoreEndsAt(int turn)
-		{
-			Game g = Game.Instance;
-			g.Victories = Victories.All;
-			typeof(Game).GetField("_gameTurn", Any)!.SetValue(g, (ushort)turn);
-			return (bool)typeof(Game).GetMethod("CheckScoreEnding", Any)!.Invoke(g, null)!;
-		}
-
 		[Fact]
 		public void ALargeMapPlaysLongerAndKeepsItWithTheSave()
 		{
 			Sim.NewGame(width: 120, height: 75);
 			string path = Path.Combine(Settings.Instance.SavesDirectory, "length.cos");
 			Game.Instance.SaveCos(path);
-			Assert.Equal(1125, AI.EndOfGameTurn);
-			Assert.False(ScoreEndsAt(974));
-			Assert.True(ScoreEndsAt(975));
+			Assert.Equal(300, Game.Instance.StoryTurns);
 
 			Sim.ResetState();
 			Assert.True(Game.LoadCos(path));
@@ -89,7 +79,6 @@ namespace CivOne.Tests
 			Sim.ResetState();
 			Assert.True(Game.LoadCos(path));
 			Assert.Equal(650, Game.Instance.Length);
-			Assert.True(ScoreEndsAt(650));
 			Sim.ResetState();
 		}
 

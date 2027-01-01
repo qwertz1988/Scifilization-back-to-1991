@@ -61,25 +61,6 @@ namespace CivOne
 			}
 		}
 
-		internal static bool CreateDesktopIcon(string name, string description, params string[] arguments)
-		{
-			switch (Platform)
-			{
-				case Platform.Windows:
-#if DEBUG
-					string path = "dotnet";
-					arguments = new [] { $@"""{Path.Combine(Resources.BinPath, "CivOne.SDL.dll")}""" }.Union(arguments).ToArray();
-#else
-					// The running exe, whatever the package named it; its icon is embedded (ApplicationIcon).
-					string path = Environment.ProcessPath;
-#endif
-
-					return Win32CreateShortcut(name, description, path, arguments, Environment.CurrentDirectory, Environment.ProcessPath);
-				default:
-					return false;
-			}
-		}
-
 		internal static void Init(IntPtr handle)
 		{
 			_handle = handle;

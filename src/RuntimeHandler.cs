@@ -20,6 +20,7 @@ using CivOne.Graphics;
 using CivOne.Graphics.ImageFormats;
 using CivOne.Original;
 using CivOne.Screens;
+using CivOne.Screens.Dialogs;
 using CivOne.Graphics.Sprites;
 using CivOne.Tasks;
 using CivOne.Tiles;
@@ -82,7 +83,8 @@ namespace CivOne
 			bool taskRan = GameTask.Update();
 			TurnMetrics.AddTaskQueue(__q);
 
-			if (!taskRan && (!GameTask.Fast && (_gameTick % 4) > 0)) return false;
+			// A gliding map wants every frame, not every fourth.
+			if (!taskRan && !Screens.GamePlayPanels.GameMap.Gliding && (!GameTask.Fast && (_gameTick % 4) > 0)) return false;
 
 			long __s = TurnMetrics.Now;
 			try
@@ -116,6 +118,7 @@ namespace CivOne
 				}
 				if (Runtime.Settings.Demo) yield return typeof(Demo);
 				if (Original.OriginalArt.MustAsk(AppContext.BaseDirectory)) yield return typeof(FirstStart);
+				if (Runtime.DesktopShortcut == false && !Settings.NoShortcut) yield return typeof(ShortcutQuestion);
 				if (Runtime.Settings.Setup) yield return typeof(Setup);
 				// The 1991 graphics have a title of their own.
 				if (Resources.SplashRawImage is not null && !Original.OriginalTheme.Active) yield return typeof(Splash);
@@ -332,12 +335,12 @@ namespace CivOne
 			// ...but never over a slide somebody is watching. This loop presents no frame
 			// between Update() calls, which is free speed only while nothing is being drawn —
 			// the premise above, true of AI turns, and false the moment the human's own GoTo
-			// journeys were let in here. At four ticks a tile a single 8 ms batch swallowed
+			// journeys were let in here. At a few ticks a tile a single 8 ms batch swallowed
 			// whole tiles and drew them as one frame, so units leapt instead of travelling.
 			//
 			// An animated move is therefore left to the TickWatch loop above, which advances
 			// it once per presented frame — the HUMAN's slide only; see WatchedHumanSlide. The journey is still four times quicker than it
-			// was — that comes from MoveUnit.RAIL_STEP_SIZE, which shortens the slide in
+			// was — that comes from MoveUnit.RAIL_STEPS, which shortens the slide in
 			// FRAMES and so cannot outrun the display — and everything else in the queue
 			// still drains at full speed.
 			if (FastForwarding)
@@ -347,6 +350,19 @@ namespace CivOne
 				       && budget.ElapsedMilliseconds < FAST_BUDGET_MS)
 					if (Update()) args.HasUpdate = true;
 			}
+		}
+
+		// The top screen's colours. Vesta's note keeps hers beneath another window, and leaves
+		// that window its own when it is the one on top.
+		internal static Palette ColoursOf(IScreen[] screens)
+		{
+			IScreen top = screens[screens.Length - 1];
+			GuideMessage? note = screens.OfType<GuideMessage>().LastOrDefault();
+			if (note is not null && note == top && screens.Length > 1 && screens[screens.Length - 2] is BaseDialog below) top = below;
+			Palette colours = top.Palette.Copy();
+			if (note is not null && note != top && !Common.HasAttribute<Expand>(top) && OriginalTheme.Active)
+				foreach (int slot in OriginalStage.GuideSlots()) colours[slot] = note.Palette[slot];
+			return colours;
 		}
 
 		private void OnDraw(object sender, EventArgs args)
@@ -360,7 +376,7 @@ namespace CivOne
 			//   Cassette-themed [Expand] screen, the dialog's DefaultPalette doesn't have
 			//   Cassette colors at 1-17, so we pull them from the nearest [Expand] screen below.
 			//   Skip this when the TopScreen is itself [Expand] — it owns its palette.
-			Palette composite = Common.TopScreen.Palette.Copy();
+			Palette composite = ColoursOf(Common.Screens);
 			bool skipMerge = Common.HasAttribute<Expand>(Common.TopScreen)
 			              || Common.HasAttribute<OwnPalette>(Common.TopScreen);
 			if (!skipMerge)

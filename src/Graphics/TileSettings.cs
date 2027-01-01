@@ -31,6 +31,17 @@ namespace CivOne.Graphics
 			ActiveUnit = true
 		};
 
+		// The map without the cities' names.
+		public static TileSettings Unnamed
+		{
+			get
+			{
+				TileSettings settings = Default;
+				settings.CityLabels = false;
+				return settings;
+			}
+		}
+
 		public static TileSettings BlinkOn => new TileSettings()
 		{
 			Improvements = true,

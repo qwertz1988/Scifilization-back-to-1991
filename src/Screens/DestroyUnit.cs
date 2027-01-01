@@ -14,6 +14,7 @@ using CivOne.Graphics;
 using CivOne.Graphics.Sprites;
 using CivOne.IO;
 using CivOne.Original;
+using CivOne.Screens.GamePlayPanels;
 using CivOne.Tasks;
 using CivOne.Units;
 
@@ -31,8 +32,8 @@ namespace CivOne.Screens
 	{
 		private const int NOISE_COUNT = 8;
 		internal const int FrameCount = 8;
-		// At 15 updates a second the eight pictures last about a second.
-		internal const int UpdatesPerFrame = 2;
+		// At 15 updates a second the eight pictures last about 0.8 seconds.
+		internal const int Updates = 12;
 
 		private readonly Random _rng = new Random();   // the screen's own dice; see ScreenDiceTests
 		private readonly IUnit _unit;
@@ -40,7 +41,9 @@ namespace CivOne.Screens
 		private readonly Player? _credit;
 		private uint? _firstTick;
 
+		// As large as the window: on the usual 320x200 every battle further right or down was not seen.
 		internal DestroyUnit(IUnit unit, bool stack, Player? credit = null)
+			: base(RuntimeHandler.Instance.CanvasWidth, RuntimeHandler.Instance.CanvasHeight)
 		{
 			_unit = unit;
 			_stack = stack;
@@ -64,7 +67,7 @@ namespace CivOne.Screens
 			bool onScreen = xx < Common.GamePlay.TilesX && yy >= 0 && yy < Common.GamePlay.TilesY;
 
 			_firstTick ??= gameTick;
-			int frame = (int)(gameTick - _firstTick.Value) / UpdatesPerFrame;
+			int frame = (int)(gameTick - _firstTick.Value) * FrameCount / Updates;
 			this.Clear(0);
 			if (frame >= FrameCount)
 			{
@@ -78,10 +81,12 @@ namespace CivOne.Screens
 				int sy = oy + yy * px;
 				using Bytemap? sprite = OriginalSprites.Explosion(frame);
 				// ponytail: crude static block, where the player has no original files
-				using Bytemap picture = new Bytemap(px, px);
-				for (int y = 0; y < px; y++)
-				for (int x = 0; x < px; x++)
-					picture[x, y] = sprite is null ? (byte)_rng.Next(1, NOISE_COUNT) : sprite[x * 16 / px, y * 16 / px];
+				using Bytemap picture = sprite is null ? new Bytemap(px, px) : GameMap.ScaleBitmap(sprite, px, px);
+				if (sprite is null)
+				{
+					for (int y = 0; y < px; y++)
+					for (int x = 0; x < px; x++) picture[x, y] = (byte)_rng.Next(1, NOISE_COUNT);
+				}
 				this.AddLayer(picture, sx, sy);
 			}
 

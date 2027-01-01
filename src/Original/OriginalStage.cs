@@ -37,14 +37,41 @@ namespace CivOne.Original
 			}
 		}
 
+		// Vesta's note can stand beside a minister's window, and a frame has one palette: her
+		// portrait has places of its own, which the other popups leave alone.
+		private const int GuidePlaces = 40;
+		internal static int[] GuideSlots()
+		{
+			int[] free = Free(false).ToArray();
+			return free.Skip(free.Length - GuidePlaces).ToArray();
+		}
+
 		// Null when a picture is missing.
 		public static OriginalStage? Open(Palette palette, bool wholeScreen, params OriginalPicture?[] pictures)
 		{
 			if (!OriginalTheme.Active || pictures.Any(p => p is null)) return null;
-			return new OriginalStage(palette, wholeScreen, pictures!);
+			int[] free = Free(wholeScreen).ToArray();
+			return new OriginalStage(palette, wholeScreen ? free : free.Take(free.Length - GuidePlaces).ToArray(), pictures!);
 		}
 
-		private OriginalStage(Palette palette, bool wholeScreen, OriginalPicture[] pictures)
+		public static OriginalStage? OpenGuide(Palette palette, OriginalPicture? picture) =>
+			!OriginalTheme.Active || picture is null ? null : new OriginalStage(palette, GuideSlots(), new[] { picture });
+
+		// Two stages for one screen whose colours have nothing in common, not even the base ones:
+		// the second picture's can change while the first stays as it is. Its places are in Places.
+		public static (OriginalStage First, OriginalStage Second)? OpenApart(Palette palette, OriginalPicture? first, OriginalPicture? second)
+		{
+			if (!OriginalTheme.Active || first is null || second is null) return null;
+			int[] free = Free(true).ToArray();
+			int share = Math.Min(free.Length / 2, Enumerable.Range(0, first.Width * first.Height)
+				.Select(i => Rgb(first.Colours[first[i % first.Width, i / first.Width]])).Distinct().Count());
+			return (new OriginalStage(palette, free.Take(share).ToArray(), new[] { first }),
+				new OriginalStage(palette, free.Skip(share).ToArray(), new[] { second }, shareBase: false));
+		}
+
+		public IEnumerable<byte> Places => _slots.Values.Distinct();
+
+		private OriginalStage(Palette palette, int[] free, OriginalPicture[] pictures, bool shareBase = true)
 		{
 			var count = new Dictionary<int, (Colour Colour, int Pixels)>();
 			foreach (OriginalPicture picture in pictures.Distinct())
@@ -57,9 +84,8 @@ namespace CivOne.Original
 			}
 			(Colour Colour, int Pixels)[] wanted = count.Values.OrderByDescending(c => c.Pixels).ThenBy(c => Rgb(c.Colour)).ToArray();
 
-			int[] free = Free(wholeScreen).ToArray();
 			var stays = new List<(Colour Colour, byte Slot)>();
-			for (int i = 1; i < 16; i++) stays.Add((palette[OriginalPalette.Slot((byte)i)], OriginalPalette.Slot((byte)i)));
+			for (int i = 1; shareBase && i < 16; i++) stays.Add((palette[OriginalPalette.Slot((byte)i)], OriginalPalette.Slot((byte)i)));
 
 			// All colours exactly if there is room, or else the closest ones share a slot.
 			for (int apart = 0; ; apart++)

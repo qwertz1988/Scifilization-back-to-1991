@@ -662,7 +662,6 @@ namespace CivOne.Screens
 				return;
 			}
 
-			const int IconSize = 32;
 			int ux = px + 2;
 			foreach (IUnit unit in present)
 			{
@@ -679,7 +678,7 @@ namespace CivOne.Screens
 			{
 				if (ux + IconSize > px + pw - 2) break;
 				DrawGarrisonUnit(unit, ux, py + 7);
-				this.FillRectangle(ux + 26, py + 7, 6, 6, CassetteTheme.CYAN);
+				this.FillRectangle(ux + IconSize - 6, py + 7, 6, 6, CassetteTheme.CYAN);
 				ux += IconSize + 1;
 			}
 		}
@@ -696,10 +695,21 @@ namespace CivOne.Screens
 			}
 		}
 
-		// The map sprite, doubled. The garrison panel used to have its own art stack
+		private const int IconSize = 24;
+
+		private static Bytemap Sized(Bytemap sprite, int size)
+		{
+			var sized = new Bytemap(size, size);
+			for (int y = 0; y < size; y++)
+			for (int x = 0; x < size; x++)
+				sized[x, y] = sprite[x * sprite.Width / size, y * sprite.Height / size];
+			return sized;
+		}
+
+		// The map sprite, half as large again. The garrison panel used to have its own art stack
 		// (garrison_icons/*.png, then CustomUnitIcons); the two sets disagreed on screen.
 		// internal so GarrisonIconTests can compare it against the map sprite.
-		internal static Bytemap GarrisonIcon(IUnit unit) => unit.ToBitmap().Scale(2);
+		internal static Bytemap GarrisonIcon(IUnit unit) => Sized(unit.ToBitmap(), IconSize);
 
 		private void DrawGarrisonUnit(IUnit unit, int x, int y)
 		{
@@ -841,9 +851,26 @@ namespace CivOne.Screens
 			return true;
 		}
 
+		// The building or wonder whose row in the list lies under the mouse, in either look.
+		private IProduction? ImprovementAt(Point at)
+		{
+			Rectangle box = Original ? BuildingBox : BuildingsRect;
+			int top = Original ? box.Y + 2 : BuildingsY + 7, height = Original ? BuildingRow : BuildingRowH;
+			int rows = Original ? BuildingRows : BuildingPageSize;
+			if (!box.Contains(at) || at.Y < top) return null;
+			int row = (at.Y - top) / height;
+			return row < rows ? Improvements.ElementAtOrDefault(_buildingsPage * rows + row) : null;
+		}
+
 		public override bool MouseDown(ScreenEventArgs args)
 		{
 			_mouseDown = true;
+			if ((args.Buttons & MouseButton.Right) > 0 && ImprovementAt(args.Location) is ICivilopedia page)
+			{
+				_mouseDown = false;
+				Common.AddScreen(new Civilopedia(page));
+				return true;
+			}
 			if (Original) return OriginalClick(args);
 
 			// Governor field click → cycle

@@ -51,7 +51,7 @@ namespace CivOne.Tests
 			ITile a = Tile(40, 25, Terrain.Grassland1, rail: true);
 			ITile b = Tile(41, 25, Terrain.Grassland1, rail: true);
 
-			Assert.True(MoveUnit.StepSizeFor(UnitClass.Land, a, b) > MoveUnit.StepSizeFor(UnitClass.Land, a, Tile(42, 25, Terrain.Grassland1)));
+			Assert.True(MoveUnit.StepsFor(UnitClass.Land, a, b) < MoveUnit.StepsFor(UnitClass.Land, a, Tile(42, 25, Terrain.Grassland1)));
 		}
 
 		[Fact]
@@ -62,7 +62,7 @@ namespace CivOne.Tests
 			ITile b = Tile(41, 25, Terrain.Ocean, tube: true);
 			ITile plain = Tile(42, 25, Terrain.Grassland1);
 
-			Assert.True(MoveUnit.StepSizeFor(UnitClass.Land, a, b) > MoveUnit.StepSizeFor(UnitClass.Land, a, plain));
+			Assert.True(MoveUnit.StepsFor(UnitClass.Land, a, b) < MoveUnit.StepsFor(UnitClass.Land, a, plain));
 		}
 
 		// Stepping OFF the line is an ordinary move and costs a point, so it keeps the
@@ -75,8 +75,8 @@ namespace CivOne.Tests
 			ITile onRail = Tile(40, 25, Terrain.Grassland1, rail: true);
 			ITile offRail = Tile(41, 25, Terrain.Grassland1);
 
-			Assert.Equal(1, MoveUnit.StepSizeFor(UnitClass.Land, onRail, offRail));
-			Assert.Equal(1, MoveUnit.StepSizeFor(UnitClass.Land, offRail, onRail));
+			Assert.Equal(12, MoveUnit.StepsFor(UnitClass.Land, onRail, offRail));
+			Assert.Equal(12, MoveUnit.StepsFor(UnitClass.Land, offRail, onRail));
 		}
 
 		// A unit that does not ride the network does not get the quick slide either. The
@@ -91,8 +91,8 @@ namespace CivOne.Tests
 			ITile a = Tile(40, 25, Terrain.Ocean, tube: true);
 			ITile b = Tile(41, 25, Terrain.Ocean, tube: true);
 
-			Assert.Equal(MoveUnit.StepSizeFor(mover, a, Tile(42, 25, Terrain.Grassland1)),
-			             MoveUnit.StepSizeFor(mover, a, b));
+			Assert.Equal(MoveUnit.StepsFor(mover, a, Tile(42, 25, Terrain.Grassland1)),
+			             MoveUnit.StepsFor(mover, a, b));
 		}
 
 		// ── the pacing root ──────────────────────────────────────────────────────────
@@ -242,7 +242,25 @@ namespace CivOne.Tests
 			ITile a = Tile(40, 25, Terrain.Grassland1);
 			ITile b = Tile(41, 25, Terrain.Grassland1);
 
-			Assert.Equal(1, MoveUnit.StepSizeFor(UnitClass.Land, a, b));
+			Assert.Equal(12, MoveUnit.StepsFor(UnitClass.Land, a, b));
+		}
+
+		// Three quarters of the time until Jan 2027 (the user): twelve drawn steps a tile, and three by rail.
+		[Theory]
+		[InlineData(false, 12)]
+		[InlineData(true, 3)]
+		public void AMoveTakesSoManySteps(bool rail, int steps)
+		{
+			Sim.NewGame(width: 80, height: 50);
+			ITile a = Tile(40, 25, Terrain.Grassland1, rail), b = Tile(41, 25, Terrain.Grassland1, rail);
+			var move = new MoveUnit(1, 0, true, MoveUnit.StepsFor(UnitClass.Land, a, b));
+			var step = typeof(MoveUnit).GetMethod("Step", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+			bool done = false;
+			move.Done += (_, _) => done = true;
+			int taken = 0;
+			for (; !done && taken < 50; taken++) step.Invoke(move, null);
+			Assert.Equal(steps, taken);
+			Assert.Equal((16, 0), (move.X, move.Y));
 		}
 	}
 }

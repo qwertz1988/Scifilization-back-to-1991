@@ -65,6 +65,8 @@ namespace CivOne.IO
 			}
 		}
 
+		internal void WriteRow(int y, byte[] row) => Marshal.Copy(row, 0, IntPtr.Add(_handle, Width * y), Math.Min(row.Length, Width));
+
 		public new void Clear() => base.Clear();
 
 		public int[] ToColourMap(int[] palette, bool rightToLeft = false, bool bottomToTop = false)

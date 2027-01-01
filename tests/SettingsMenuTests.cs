@@ -164,7 +164,7 @@ namespace CivOne.Tests
 					typeof(Setup).GetMethod(menu, Any)!.Invoke(setup, new object[] { row });
 					if (row >= Open().Items.Count - 1) break;            // Back
 					string text = Open().Items[row].Text, name = text.Split(':')[0];
-					if (name == "Window Title") continue;                 // a screen of its own
+					if (name is "Window Title" or "Desktop shortcut") continue;   // a screen of its own, and DesktopShortcutTests
 					Assert.Equal(row, Open().ActiveItem);
 					Press(Open(), Key.Enter);
 					Assert.NotEqual(text, Open().Items[0].Text);

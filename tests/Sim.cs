@@ -50,6 +50,13 @@ namespace CivOne.Tests
 		public int CanvasHeight { get; set; } = 200;
 		public void Log(string text, params object[] parameters) { }
 		public string BrowseFolder(string caption = "") => "";
+		public bool? DesktopShortcut { get; set; }
+		public bool ShortcutFails { get; set; }
+		public bool CreateDesktopShortcut()
+		{
+			if (!ShortcutFails) DesktopShortcut = true;
+			return !ShortcutFails;
+		}
 		public string WindowTitle { set { } }
 		public IMusic Music { get; set; }
 		public int Quits { get; private set; }

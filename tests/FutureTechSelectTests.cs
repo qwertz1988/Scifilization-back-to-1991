@@ -85,6 +85,8 @@ namespace CivOne.Tests
 			int before = OpenDialogs();
 
 			new TechSelect(human).Run();
+			// Vesta explains the first choice before it is asked.
+			if (Common.Screens.Last() is CivOne.Screens.Dialogs.GuideMessage note) note.KeyDown(new CivOne.Events.KeyboardEventArgs(CivOne.Enums.Key.Enter));
 
 			Assert.Equal(before + 1, OpenDialogs());
 			Assert.Null(human.CurrentResearch);

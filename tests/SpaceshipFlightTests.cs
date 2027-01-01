@@ -114,16 +114,21 @@ namespace CivOne.Tests
 			for (int i = 0; i < cities; i++)
 				g.AddCity(p, i, 25 + (i % 20) * 2, 18 + (i / 20) * 2)!.Size = 12;
 			g.GameTurn = (ushort)turn;
+			(g.SETISignalReceived, g.SETIHeardTurn) = (true, 550);   // so the story ends on turn 750
 			Sim.ClearTasks();
 			return (g, p);
 		}
 
-		// 2200 AD is turn 750 — the game's own backstop ending.
+		// The visitors' story ends the game, StoryTurns after their signal. Before it, plan as if it came now.
 		[Fact]
 		public void TheDeadlineIsTheEndOfTheGame()
 		{
+			Sim.NewGame(width: 80, height: 50);
+			Game g = Game.Instance;
+			g.GameTurn = 560;
+			Assert.Equal(760, AI.EndOfGameTurn);
+			(g.SETISignalReceived, g.SETIHeardTurn) = (true, 550);
 			Assert.Equal(750, AI.EndOfGameTurn);
-			Assert.True(Common.TurnToYear((ushort)AI.EndOfGameTurn) >= 2200);
 		}
 
 		// ...but the deadline that matters leaves room for the Diaspora countdown. Landing is
@@ -131,6 +136,8 @@ namespace CivOne.Tests
 		[Fact]
 		public void TheArrivalDeadlineLeavesRoomForTheCountdown()
 		{
+			Sim.NewGame(width: 80, height: 50);
+			(Game.Instance.SETISignalReceived, Game.Instance.SETIHeardTurn) = (true, 550);
 			Assert.Equal(AI.EndOfGameTurn - (int)Game.DiasporaStreakTarget, AI.ArrivalDeadline);
 			Assert.Equal(730, AI.ArrivalDeadline);
 		}
