@@ -22,9 +22,9 @@ namespace CivOne.Units
 			"defence against it, and a MOBILE",
 			"SAM fights it like any other unit.",
 			"",
-			"It flies the raids of a BOMBER, 20",
+			"It flies the raids of a BOMBER, 12",
 			"squares a turn with fuel for TWO",
-			"turns.",
+			"turns, at twice the price.",
 		};
 
 		private static readonly string[] _page2 =
@@ -59,7 +59,7 @@ namespace CivOne.Units
 			return true;
 		}
 
-		public StealthBomber() : base(16, 14, 3, 20)
+		public StealthBomber() : base(24, 16, 2, 12)
 		{
 			Type = UnitType.StealthBomber;
 			Name = "Stealth Bomber";

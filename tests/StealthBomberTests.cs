@@ -82,6 +82,26 @@ namespace CivOne.Tests
 			Assert.False(StealthBomber.HiddenFrom(far, rival));
 		}
 
+		[Fact]
+		public void ItCostsTwoBombersAndHitsHarder()
+		{
+			var s = new StealthBomber();
+			Assert.Equal((16, 2, 12), ((int)s.Attack, (int)s.Defense, (int)s.Move));
+			Assert.Equal((24, 12), ((int)s.Price, (int)new Bomber().Price));
+			Assert.Equal(new Bomber().TotalFuel / new Bomber().Move, s.TotalFuel / s.Move);   // two turns
+		}
+
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void AComputerPlayerBuysItAgainstSams(bool battery)
+		{
+			(Game _, Player p, Player _, City target) = AWar();
+			foreach (var a in Common.Advances) if (!p.HasAdvance(a)) p.AddAdvance(a, setOrigin: false);
+			if (battery) target.AddBuilding(new SamBattery());
+			Assert.Equal(battery, AI.Instance(p).BestBomber() is StealthBomber);
+		}
+
 		// The user's pick over the sprite of 1991.
 		[Fact]
 		public void TheFighterIsAJetOfOurOwn() => Assert.True(Original.NewUnitArt.Has(UnitType.Fighter));

@@ -5146,7 +5146,10 @@ namespace CivOne
 		// counts them, unlike missiles and drones — so the general plan asks the Senate.
 		// Counts the ones on order too: every city replans alone, and a cap on the finished
 		// units alone lets a 119-city empire start 119 at once.
-		private IProduction BestBomber() => Player.ProductionAvailable(new StealthBomber()) ? new StealthBomber() : new Bomber();
+		// The stealth bomber costs two others, so it is for an enemy whose SAMs keep those away.
+		internal IProduction BestBomber() => Player.ProductionAvailable(new StealthBomber())
+			&& Game.GetCities().Any(c => c.Owner != 0 && c.Player != Player && Player.IsAtWar(c.Player) && c.HasBuilding<SamBattery>())
+				? new StealthBomber() : new Bomber();
 
 		private bool BombersShort()
 		{
