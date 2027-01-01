@@ -18,7 +18,33 @@ units come from the player's own 1991 files; the tubes, the sea cities and the f
 > No file of the 1991 game is included here, and please do not ask for them. Without your own copy
 > the game still runs, with Scifilization's own look.
 
-**Contents:** [For players of the classic game](#for-players-of-the-classic-game) · [Why this fork](#why-this-fork) · [Install](#install) · [Pictures](#pictures) · [New in this fork](#new-in-this-fork) · [What is different](#what-is-different) · [How it works](#how-it-works) · [History](#history) · [Contributing](#contributing) · [Legal](#legal)
+**Contents:** [New in beta 4](#new-in-beta-4) · [For players of the classic game](#for-players-of-the-classic-game) · [Why this fork](#why-this-fork) · [Install](#install) · [Pictures](#pictures) · [New in this fork](#new-in-this-fork) · [What is different](#what-is-different) · [How it works](#how-it-works) · [History](#history) · [Contributing](#contributing) · [Legal](#legal)
+
+## New in beta 4
+
+**Zoom with the mouse wheel.** The map glides smoothly in and out, to the square under the mouse: from three times
+the normal size, with big units, to the whole world.
+
+<a href="docs/images/zoom_far.png"><img src="docs/images/zoom_far.png" width="32%" alt="The whole world" title="The whole world"></a>
+<a href="docs/images/zoom_normal.png"><img src="docs/images/zoom_normal.png" width="32%" alt="The normal size" title="The normal size"></a>
+<a href="docs/images/zoom_near.png"><img src="docs/images/zoom_near.png" width="32%" alt="Zoomed in" title="Zoomed in"></a>
+
+**Discoveries appear as in 1991.** The picture comes slowly out of the white board.
+
+<a href="docs/images/discovery.png"><img src="docs/images/discovery.png" width="100%" alt="A discovery appears on the board" title="A discovery appears on the board"></a>
+
+**And more:**
+
+- **Explosions** are seen everywhere on the map. Before, a larger window showed only those at the top left.
+- **No year ends the game.** You play until somebody wins or you lose. Only the aliens' story has a time limit.
+- **W is Wait,** as in 1991, and no longer wakes fortified units.
+- **Right-click** a building or wonder in a city, or anything you can build, to read about it in the Civilopedia.
+- **Levels of difficulty and ways to win** are explained in detail when you start a game.
+- **Small maps** allow as many nations as large ones, with a warning when it gets crowded.
+- **History playback and final score** show the map correctly and list the destroyed nations too.
+- **Vesta** is an advisor with a portrait of her own, and the game offers to make a **desktop shortcut**.
+
+Everything else that this fork adds is under [New in this fork](#new-in-this-fork).
 
 ## For players of the classic game
 
@@ -238,6 +264,11 @@ These meetings were set up for the pictures.
 - **Longer games on wide maps.** The years pass more slowly there: 2100 comes after 650 turns on a normal map, 975 on
   a large one, 1300 on a huge one and 2600 on an epic one.
 
+<a href="docs/images/advisor_science.png"><img src="docs/images/advisor_science.png" width="32%" alt="The Science Advisor" title="The Science Advisor"></a>
+<a href="docs/images/advisor_domestic.png"><img src="docs/images/advisor_domestic.png" width="32%" alt="The Domestic Advisor" title="The Domestic Advisor"></a>
+<a href="docs/images/treaty.png"><img src="docs/images/treaty.png" width="32%" alt="Before you break a treaty" title="Before you break a treaty"></a>
+<a href="docs/images/page_civil_war.png"><img src="docs/images/page_civil_war.png" width="32%" alt="Civil war" title="Civil war"></a>
+
 ### Map, keys and screens
 
 - **Smooth zoom.** The mouse wheel zooms to the square under the mouse, in up to three times the normal size and out
@@ -247,11 +278,6 @@ These meetings were set up for the pictures.
 - **Right-click** a building or wonder in a city, or anything you can build, to open its page in the Civilopedia.
 - **The end of a game** lists the destroyed nations too, and the history playback shows every city in the colour of its nation.
 - **Desktop shortcut.** On Windows the game offers to make one if there is none.
-
-<a href="docs/images/advisor_science.png"><img src="docs/images/advisor_science.png" width="32%" alt="The Science Advisor" title="The Science Advisor"></a>
-<a href="docs/images/advisor_domestic.png"><img src="docs/images/advisor_domestic.png" width="32%" alt="The Domestic Advisor" title="The Domestic Advisor"></a>
-<a href="docs/images/treaty.png"><img src="docs/images/treaty.png" width="32%" alt="Before you break a treaty" title="Before you break a treaty"></a>
-<a href="docs/images/page_civil_war.png"><img src="docs/images/page_civil_war.png" width="32%" alt="Civil war" title="Civil war"></a>
 
 ### A new game, question by question
 
