@@ -37,6 +37,25 @@ namespace CivOne.Tests
 			Assert.Equal(type == UnitType.Bomber ? 80 : 40, bomber.LossChanceOver(target.Tile));
 		}
 
+		// A nation that retook a city from raiders got the Pikemen they had on order.
+		[Fact]
+		public void RaidersBuildWhatTheGameHasToo()
+		{
+			var raiders = Common.Civilizations.First(c => c is Civilizations.Barbarian);
+			bool before = Settings.Instance.NewAdvances;
+			try
+			{
+				Settings.Instance.NewAdvances = false;
+				Sim.NewGame();
+				Assert.False(Game.Allows(new Pikemen(), raiders));
+				Assert.True(Game.Allows(new Phalanx(), raiders));
+				Settings.Instance.NewAdvances = true;
+				Sim.NewGame();
+				Assert.True(Game.Allows(new Pikemen(), raiders));
+			}
+			finally { Settings.Instance.NewAdvances = before; }
+		}
+
 		[Fact]
 		public void ABeatenBomberMostlyFliesHome()
 		{

@@ -20,7 +20,7 @@ namespace CivOne
 		// the visitors themselves, the Barbarians included, are not bound by the choice.
 		internal static bool Allows(IProduction production, ICivilization? builder = null) =>
 			!OriginalTree && !(Started && !Instance.Aliens && NeedsVisitors(production)) || OriginalTree && IsOf1991(production)
-			|| builder is not null && !BaseCivilization.IsNation(builder.Id)
+			|| builder is not null and not Civilizations.Barbarian && !BaseCivilization.IsNation(builder.Id)   // raiders hold cities, and lose them with what is on order
 			|| Instance.Aliens && (production is Observatory or MissionControl or Starlab or IDomeComponent);
 
 		// What only those who met the visitors can learn or build. A game without them leaves it out.

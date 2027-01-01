@@ -19,6 +19,8 @@ Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
   Otherwise it flies home. Not in "Only 1991".
 - Fixed: who was given or stole the very technology they were researching went on with it, paid for it once
   more and held it twice, which also made every later one dearer. Now the work goes into the next one.
+- Fixed: in "Only 1991" barbarians who held a city built Pikemen and other new units there, and a nation that retook
+  the city got them.
 - Fixed: a computer player's city that was short of shields scrapped a submarine at sea and lost the missiles aboard.
 - New technology: Stealth (Superconductor and Robotics). It allows the Stealth Bomber.
 - Stealth Bomber (16/2/12, 240 shields, fuel for two turns): SAM Batteries do not triple the defence
