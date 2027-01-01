@@ -2167,6 +2167,40 @@ namespace CivOne
 			if (Common.Random.Next(100) < 4) _warAmbition = 25;
 		}
 
+		// The blocs of the industrial age: no common giant is needed any more, as it is for the pact
+		// in ConsiderWar. Who attacks one of them meets the others (Player.DeclareWar), and a pact
+		// that ran out is soon signed again. A human is asked for nothing here; the audience has the offer.
+		internal const int MostAllies = 2, AllianceTurns = 50;
+		private const int AllianceChance = 10;
+
+		private void ConsiderAlliance()
+		{
+			if (Game.OriginalTree || !Player.HasAdvance<Industrialization>()) return;
+			if (Common.Random.Next(100) >= AllianceChance) return;
+
+			Player[] others = Game.Players.Where(p => p is not null && p != Player && !p.IsDestroyed()
+				&& Game.PlayerNumber(p) != 0).ToArray();
+			if (others.Count(Player.HasDefensePact) >= MostAllies) return;
+			bool Fighting(Player p, Player foe) => p != foe && p.IsAtWar(foe);
+			Player? partner = others
+				.Where(p => !p.IsHuman && !Game.IsOutsider(p) && p.Civilization is not Olvir && p.Government is not Gov.Fascism
+				         && p.HasAdvance<Industrialization>() && !Game.IsNuclearPariah(p)
+				         && !Player.IsAtWar(p) && !Player.HasDefensePact(p) && !Player.HasGrudge(p) && !p.HasGrudge(Player)
+				         && (Player.HasEmbassy(p) || p.HasEmbassy(Player))
+				         && Game.Players.Count(q => q is not null && q != p && p.HasDefensePact(q)) < MostAllies
+				         && !others.Any(a => Player.HasDefensePact(a) && a.IsAtWar(p)))   // not our ally's enemy
+				.OrderByDescending(p => others.Count(foe => Fighting(Player, foe) && Fighting(p, foe)))
+				.ThenByDescending(MilitaryScore)
+				.FirstOrDefault();
+			if (partner is null || Player.Government is Gov.Fascism || Game.IsNuclearPariah(Player)) return;
+
+			Player.SetDefensePact(partner, AllianceTurns);
+			partner.SetDefensePact(Player, AllianceTurns);
+			Log($"{Player.TribeName}: alliance with the {partner.TribeNamePlural}");
+			if (Human.HasEmbassy(Player) || Human.HasEmbassy(partner))
+				GameTask.Enqueue(Message.Newspaper(null!, $"{Player.TribeNamePlural} and", $"{partner.TribeNamePlural} sign an alliance!", "Who attacks one, fights both."));
+		}
+
 		internal void ConsiderWar()
 		{
 			// Barbarians use their own logic; governments in revolution are distracted
@@ -2359,6 +2393,8 @@ namespace CivOne
 				}
 			}
 
+			ConsiderAlliance();
+
 			// ── Normal war logic below ───────────────────────────────────────────
 
 			// Republics and Democracies are blocked by their Senate from starting wars —
@@ -2419,7 +2455,7 @@ namespace CivOne
 			foreach (Player enemy in Game.Players)
 			{
 				if (enemy == Player || enemy.IsDestroyed()) continue;
-				if (Player.IsAtWar(enemy)) continue;
+				if (Player.IsAtWar(enemy) || Player.HasDefensePact(enemy)) continue;
 				// A treaty bars the declaration (Player.DeclareWar returns without a word), so a roll
 				// won here did nothing and still spent the turn's one war. Fascist civs in four
 				// headless games lost 571 of 596 that way (Dec 2026).

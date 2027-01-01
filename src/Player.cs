@@ -824,6 +824,9 @@ namespace CivOne
 
 			_warWith.Add(enemyNumber);
 			enemy._warWith.Add(ownNumber);
+			// War ends an alliance between the two.
+			_defensePact.Remove(enemyNumber);
+			enemy._defensePact.Remove(ownNumber);
 
 			// Aggressor bookkeeping for the economic-dominance streak: only wars the
 			// human starts break it — being dragged in by a pact doesn't count.
@@ -865,14 +868,14 @@ namespace CivOne
 			// One hop only: declarations made while honoring pacts don't trigger
 			// further pacts, so blocs can't cascade into an accidental world war.
 			// An ally's peace treaty with the aggressor wins (DeclareWar's early
-			// return) — treaty-bound partners sit the war out.
+			// return) — treaty-bound partners sit the war out, and so does an ally of both.
 			if (!_honoringPacts)
 			{
 				_honoringPacts = true;
 				try
 				{
 					foreach (Player ally in Game.Players.Where(p => p is not null && p != this && p != enemy
-						&& !p.IsDestroyed() && p.HasDefensePact(enemy) && !p.IsAtWar(this)))
+						&& !p.IsDestroyed() && p.HasDefensePact(enemy) && !p.HasDefensePact(this) && !p.IsAtWar(this)))
 					{
 						ally.DeclareWar(this);
 						if (!ally.IsAtWar(this)) continue; // blocked (peace treaty, Olvir, …)

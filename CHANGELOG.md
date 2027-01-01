@@ -7,6 +7,12 @@ Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
 
 ### Added
 
+- From Industrialization on, computer players sign alliances with nations they know, two at most, without
+  a common giant to fear. Who attacks one of them meets the other. They do not attack their own ally,
+  an ally of both sides stays out, and a war between two allies ends the alliance. Not in "Only 1991".
+- Scifilization's commits up to 224f63c6: its new icons for Knights and Cavalry, the Senate meets on every
+  third act of sabotage, and the reports count Research Grants.
+- Fixed: who chose the graphics of 1991 at the very first start still saw Scifilization's amber picture once.
 - "New Game (as last)" in the main menu starts another game with the same kind of world, or the same
   Earth, and the same difficulty and answers, and only asks for the tribe and the name. "Customize
   World" asks everything, and the very first new game begins there too. The Earth maps are fixed, so

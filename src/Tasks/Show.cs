@@ -280,13 +280,13 @@ namespace CivOne.Tasks
 
 		public static Show Screens(IEnumerable<Type> types)
 		{
-			Queue<Type> screenTypeQueue = new Queue<Type>(types.Where(x => typeof(IScreen).IsAssignableFrom(x)));
-			if (screenTypeQueue.Count == 0) return null!;
+			// One at a time: the answer on one screen can decide whether the next one comes.
+			IEnumerator<Type> queue = types.Where(x => typeof(IScreen).IsAssignableFrom(x)).GetEnumerator();
 			Func<Show> nextTask = null!;
 			nextTask = () =>
 			{
-				if (screenTypeQueue.Count == 0) return null!;
-				Show showScreen = Show.Screen(screenTypeQueue.Dequeue());
+				if (!queue.MoveNext()) return null!;
+				Show showScreen = Show.Screen(queue.Current);
 				showScreen.Done += (s, a) => GameTask.Insert(nextTask());
 				return showScreen;
 			};
