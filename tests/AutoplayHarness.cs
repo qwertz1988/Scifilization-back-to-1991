@@ -87,7 +87,10 @@ namespace CivOne.Tests
 			     + $"  wars {live.Sum(p => live.Count(p.IsAtWar)) / 2,2}"
 			     + $"  colonisers {colonisers,2} overseasCities {colonies,3}"
 			     + $"  ships {g.GetUnits().Count(u => u.Class == CivOne.Enums.UnitClass.Water && u.Owner != 0),3}"
-			     + $"  polluted {pollutedWorked,3}/{pollutedWorld,-4}";
+			     + $"  polluted {pollutedWorked,3}/{pollutedWorld,-4}"
+			     + $"  missiles {g.GetUnits().Count(u => u is CivOne.Units.Nuclear)} strikes {g.NuclearStrikes.Count}"
+			     + $"  bombers {g.GetUnits().Count(u => u is CivOne.Units.Bomber and not CivOne.Units.StealthBomber)}"
+			     + $" stealth {g.GetUnits().Count(u => u is CivOne.Units.StealthBomber)} known by {live.Count(p => p.HasAdvance<CivOne.Advances.Stealth>())}";
 		}
 
 		[Fact]

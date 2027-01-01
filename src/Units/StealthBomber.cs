@@ -29,7 +29,7 @@ namespace CivOne.Units
 
 		private static readonly string[] _page2 =
 		{
-			"Requires SUPERCONDUCTOR.",
+			"Requires STEALTH.",
 			"Needs OIL: +50% shields without.",
 			"",
 			"Beaten, it is shot down in 1 case",
@@ -63,7 +63,7 @@ namespace CivOne.Units
 		{
 			Type = UnitType.StealthBomber;
 			Name = "Stealth Bomber";
-			RequiredTech = new SuperConductor();
+			RequiredTech = new Stealth();
 			ObsoleteTech = null;
 			SetIcon('A', 1, 2);
 		}

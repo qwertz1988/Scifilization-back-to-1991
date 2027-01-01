@@ -101,6 +101,7 @@ namespace CivOne.Enums
 		Bioformatting,
 		Hydroengineering,
 		// Appended: enum values are persisted as advance ids, so new entries go on the end.
-		Globalism
+		Globalism,
+		Stealth
 	}
 }

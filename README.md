@@ -9,7 +9,7 @@ while it runs, and shows everything the old game never had in the same style.
 *1956 CE in a game the computer played: alien cities on the sea, joined by transport tubes. The land and most
 units come from the player's own 1991 files; the tubes, the sea cities and the farms are drawn for this fork.*
 
-**[Download for Windows (beta 1, zip)](https://github.com/qwertz1988/Scifilization-back-to-1991/releases/download/beta1/Scifilization-back-to-1991-beta1-windows-x64.zip)** · [All releases](https://github.com/qwertz1988/Scifilization-back-to-1991/releases) · [How to install](#install)
+**[Download for Windows (beta 2, zip)](https://github.com/qwertz1988/Scifilization-back-to-1991/releases/download/beta2/Scifilization-back-to-1991-beta2-windows-x64.zip)** · [All releases](https://github.com/qwertz1988/Scifilization-back-to-1991/releases) · [How to install](#install)
 
 > [!WARNING]
 > **This is a beta and can contain many bugs.** Save often, and please report what goes wrong.
@@ -57,7 +57,7 @@ things can be left out one by one, down to a game close to the original.
 
 **Windows, no other program needed:**
 
-1. [Download the zip](https://github.com/qwertz1988/Scifilization-back-to-1991/releases/download/beta1/Scifilization-back-to-1991-beta1-windows-x64.zip) and unpack it. Older and newer versions are on the [Releases page](https://github.com/qwertz1988/Scifilization-back-to-1991/releases).
+1. [Download the zip](https://github.com/qwertz1988/Scifilization-back-to-1991/releases/download/beta2/Scifilization-back-to-1991-beta2-windows-x64.zip) and unpack it. Older and newer versions are on the [Releases page](https://github.com/qwertz1988/Scifilization-back-to-1991/releases).
 2. Copy the files of your own Civilization (DOS, 1991) into the folder `Civ1`. No copy? Skip this step.
 3. Double-click `Scifilization.exe`.
 
@@ -161,8 +161,8 @@ The old game never had these, so they were drawn new for this fork.
 
 ### All newly drawn units
 
-Map icons of the 17 units the 1991 game did not have, drawn for this fork in its style. Units you can build are shown in
-green, the monsters in red. The Sea Caravan has no drawing of its own: it uses the Sail of 1991.
+Map icons of the 18 units the 1991 game did not have, drawn for this fork in its style. Units you can build are shown in
+green, the monsters in red. The Sea Caravan has no drawing of its own: it uses the Sail of 1991. The Fighter got a new icon too: ![Fighter](docs/images/icon_fighter.png)
 
 **From Scifilization**
 
@@ -186,7 +186,7 @@ green, the monsters in red. The Sea Caravan has no drawing of its own: it uses t
 | ![Gozira](docs/images/icon_gozira.png) | **Gozira** | 30 | 24 | 1 | Can come with the Manhattan Project, at the first nuclear explosion | Walks inland, immune to nuclear weapons |
 | ![Harvester](docs/images/icon_harvester.png) | **Harvester** | 1 | 6 | 1 | Comes with the Scavengers | Drains the water beside it |
 
-**New in this fork**, explained under [Five units](#five-units)
+**New in this fork**, explained under [Five units](#five-units) and [Nuclear weapons and bombers](#nuclear-weapons-and-bombers)
 
 | Icon | Unit | Attack | Defense | Moves | Shields | Needs | What it does |
 |---|---|---|---|---|---|---|---|
@@ -195,6 +195,7 @@ green, the monsters in red. The Sea Caravan has no drawing of its own: it uses t
 | ![Machine Gunners](docs/images/icon_machinegunners.png) | **Machine Gunners** | 2 | 6 | 1 | 40 | Steel | Infantry that holds a line |
 | ![Mobile SAM](docs/images/icon_mobilesam.png) | **Mobile SAM** | 6 | 1 | 2 | 50 | Rocketry | Air defense that moves with the army |
 | ![Attack Helicopter](docs/images/icon_attackhelicopter.png) | **Attack Helicopter** | 8 | 3 | 6 | 80 | Robotics | A fast tank hunter |
+| ![Stealth Bomber](docs/images/icon_stealthbomber.png) | **Stealth Bomber** | 16 | 2 | 12 | 240 | Stealth | Flies past SAM Batteries, and is hard to see |
 
 ### Leaders
 
@@ -226,6 +227,7 @@ These meetings were set up for the pictures.
 - **Peace needs a treaty.** Nations that meet are at war until they sign one. A treaty binds you too: before an
   attack on a partner the game asks, and the partner remembers.
 - **Civil war.** A large empire can split in two when its capital falls.
+- **Late alliances.** From Industrialization on, computer players form alliances. Who attacks one of them meets the other.
 - **SDI Defense** protects a city against nuclear weapons.
 - **Advisors** ask what to research and report disorder and money trouble.
 - **Up to 14 rivals** in one game. The Germans, French, Americans and Inca are back.
@@ -309,6 +311,34 @@ The numbers are attack/defense/move and the cost in shields. The win chances are
 | Armor attacks a landed helicopter | 84% |
 | Fighter attacks a helicopter | 80% |
 
+### Nuclear weapons and bombers
+
+**Nobody fires first when everybody can fire back.** With "Nuclear deterrence" on (Rules page of a new game), it works as it did in the Cold War:
+
+- **Arsenals.** Computer players build up to one missile for every enemy city, and keep some of them on submarines.
+- **Deterrence.** They don't attack a nation that could answer with enough missiles. Missiles at sea count in full, those
+  in cities by half, because a first strike can destroy them. This protects you too.
+- **Revenge.** Whoever uses the bomb on people gets two missiles back from the victim and from every other nation in range.
+- **A last stand.** A nation that has lost half its cities fears nothing any more.
+- **The aliens have no missiles**, so nobody has to fear an answer from them.
+- **Atomic Agency.** This report in the Advisors menu shows everybody's missiles, and how many would come back if you fired first.
+
+**Bombers fly home.** A Bomber that loses its attack is shot down in only 20% of cases, or 80% where a SAM Battery, a
+Mobile SAM or a Fighter stands. Otherwise it flies home.
+
+![Stealth Bomber](docs/images/icon_stealthbomber.png) **Stealth Bomber** (new technology: Stealth, after Superconductor and Robotics)
+
+| | Bomber | Stealth Bomber |
+|---|---|---|
+| Attack / defense | 12 / 1 | 16 / 2 |
+| Moves | 2 turns of 8 | 2 turns of 12 |
+| Shields | 120 | 240 |
+| Shot down after a lost attack | 20%, or 80% against air defense | 10%, or 40% |
+| SAM Battery | Triples the city's defense | Does not |
+| Others see it | As any unit | Only from the next square, or in a city |
+
+"Only 1991" has none of this.
+
 ### Combat Analysis
 
 After each of your battles a window shows every bonus, the chance and the two numbers that were rolled. These
@@ -332,12 +362,14 @@ The columns show the strength; the filled part is the number rolled. The higher 
 | Changing production | Loses the collected shields | Keeps them (the old rule is an option) |
 | After a battle | A short flicker | The original explosion, and a window that explains the result |
 | Palace | Not included | Build your palace, as in 1991 (optional) |
-| Units | 28 original and 13 new ones | Five more: Pikemen, Dragoons, Machine Gunners, Mobile SAM, Attack Helicopter |
+| Units | 28 original and 13 new ones | Six more: Pikemen, Dragoons, Machine Gunners, Mobile SAM, Attack Helicopter, Stealth Bomber |
 | Talks | Rivals come with demands, offers or pleas | Emissaries as in 1991, and much more to trade, promise and threaten |
 | Start | Peace | War until a treaty is signed, as in 1991 |
 | Nations | 24 to play, about 7 in a game on the standard map | Four more: Germans, French, Americans and Inca. Up to 15 in one game |
 | Capital falls | The empire goes on | A large empire can split in a civil war |
 | Nuclear missiles | End the turn in a city or on a Carrier | Also on a Submarine, up to 16 |
+| Nuclear war | Computer players hardly build missiles | They build arsenals, fear the answer, and everybody takes revenge (optional) |
+| A beaten Bomber | Is lost | Usually flies home |
 | New game | Difficulty and number of rivals | Also asks for the look, nations, units, land, story, rules, ways to win and the palace |
 | Rules | Scifilization's | The same, or those of 1991 with "Only 1991" |
 | Race to space | The aliens' fuel makes ships twice as fast, and the colony must hold for a while | The same, or the race of 1991 in a game without aliens |

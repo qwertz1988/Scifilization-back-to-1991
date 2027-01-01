@@ -2,7 +2,7 @@
 # Output: bin/Scifilization-back-to-1991-<name>-windows-x64.zip (bin/ is git-ignored) with a folder
 # that is only unpacked and started: no .NET and no setup needed.
 # Without -Sdl, SDL2 is downloaded from its official release and checked against its checksum.
-param([string]$Sdl, [string]$Name = "beta1")
+param([string]$Sdl, [string]$Name = "beta2")
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 $out = "bin/package-windows"

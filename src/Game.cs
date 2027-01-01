@@ -206,7 +206,7 @@ namespace CivOne
 		internal static bool Allows(IAdvance advance) => advance switch
 		{
 			BasePostContactAdvance => !Started || Instance.NewAdvances && Instance.Aliens,
-			Globalism => !OriginalTree,
+			Globalism or Stealth => !OriginalTree,
 			_ => true
 		};
 

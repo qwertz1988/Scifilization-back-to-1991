@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using CivOne;
+using CivOne.Advances;
 using CivOne.Buildings;
 using CivOne.Enums;
 using CivOne.Units;
@@ -81,6 +82,26 @@ namespace CivOne.Tests
 			g.CreateUnit(UnitType.Militia, far.X + 1, far.Y, g.PlayerNumber(rival));
 			Assert.False(StealthBomber.HiddenFrom(far, rival));
 		}
+
+		[Fact]
+		public void ItComesWithStealthWhichNeedsSuperconductorAndRobotics()
+		{
+			(Game g, Player p, Player _, City _) = AWar();
+			p.DeleteAdvance(new Stealth());   // he knows everything else
+			Assert.False(p.ProductionAvailable(new StealthBomber()));
+			Assert.Contains(p.AvailableResearch, a => a is Stealth);
+			p.AddAdvance(new Stealth(), setOrigin: false);
+			Assert.True(p.ProductionAvailable(new StealthBomber()));
+			Assert.Equal(new[] { "Robotics", "SuperConductor" }, new Stealth().RequiredTechs.Select(a => a.Name).OrderBy(n => n));
+
+			g.NewAdvances = false;
+			Assert.False(Game.Allows(new Stealth()));
+			Assert.False(p.ProductionAvailable(new StealthBomber()));
+		}
+
+		[Fact]
+		public void TheTechnologyHasAPicture() =>
+			Assert.Contains("book Stealth ", File.ReadAllText(Path.Combine(Sim.RepoRoot(), "resources", "new_art.txt")));
 
 		[Fact]
 		public void ItCostsTwoBombersAndHitsHarder()

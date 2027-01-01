@@ -19,9 +19,7 @@ namespace CivOne.Advances
 			"with no loss at all.",
 			"",
 			"It lets a city build the SDI",
-			"DEFENSE against nuclear strikes,",
-			"and the STEALTH BOMBER, which no",
-			"radar sees.",
+			"DEFENSE against nuclear strikes.",
 		};
 
 		private static readonly string[] _page2 =

@@ -139,6 +139,16 @@ def PlanetaryStewardship():
         p.flat(p.stroke([(X(24), 42), (X(17), 49), (X(10), 51)], .8), 'skin', .22); p.round(p.poly([(X(2), 57), (X(24), 55), (X(27), 65), (X(3), 65)]), 'teal' if f > 0 else 'blue', 5, .1, .9)
     return p
 
+def Stealth():
+    """A radar dish whose beam slides off a dark flying wing."""
+    p = Soft(); p.halo(60, 26, 42, 24, 'blue')
+    for r in (17, 25, 33): p.put(p.stroke([(27 + r * np.cos(a), 44 - r * np.sin(a)) for a in np.linspace(.12, 1.0, 9)], 1.3), (76, 148, 196), .85)
+    w = p.poly([(50, 11), (97, 8), (90, 15), (98, 21), (86, 22), (86, 30), (76, 26), (71, 34)]); p.round(w, 'grey', 5, .0, .5, .1); p.edge(w, (16, 16, 24), .8)
+    p.fade(p.poly([(50, 11), (71, 34), (74, 27), (62, 14)]), 'steel', (50, 11), (73, 32), .75, .3); p.fade(p.poly([(60, 15), (68, 16), (67, 21), (63, 19)], True), 'teal', (60, 15), (68, 20), 1., .3)
+    p.round(p.poly([(10, 62), (15, 52), (25, 52), (30, 62)]), 'steel', 3, .1, .9); p.flat(p.stroke([(20, 53), (21, 46)], 3), 'grey', .3)
+    d = p.ell(21, 40, 14, 7, 48); p.round(d, 'steel', 5, .2, 1.1); p.fade(p.ell(23, 39, 11.5, 4.6, 48), 'grey', (14, 30), (30, 48), .35, .95); p.flat(p.stroke([(22, 40), (31, 32)], 1), 'grey', .1); p.ball(31, 32, 1.9, 1.9, 'red', .3, 1.)
+    return p
+
 def SyntheticEcology():
     p = Soft(); jar = p.poly([(46, 12), (46, 22), (32, 32), (27, 45), (32, 57), (44, 61), (60, 61), (72, 57), (77, 45), (72, 32), (58, 22), (58, 12)], True); p.fade(jar, 'sky', (30, 20), (74, 58), 1., .25); p.fade(jar * (p.y > 47 + np.sin(p.x * .3)), 'brown', (28, 48), (74, 62), .75, .2, .25); p.fade(jar * p.ell(52, 48, 24, 3), 'leaf', (30, 46), (74, 50), .85, .45, .2)
     p.round(p.stroke([(50, 48), (51, 40), (49, 33)], 2.8), 'brown', 2.4)
