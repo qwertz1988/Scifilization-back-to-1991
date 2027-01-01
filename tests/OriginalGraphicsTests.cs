@@ -79,7 +79,7 @@ namespace CivOne.Tests
 			T(33, 20).Hut = true;
 
 			for (int id = 0; id < 47; id++)
-				g.CreateUnit((UnitType)id, 20 + id % 14, 23 + id / 14, (byte)(id % 7));
+				g.CreateUnit((UnitType)id, 20 + id % 14, 23 + id / 14, id == (int)UnitType.StealthBomber ? g.PlayerNumber(g.HumanPlayer) : (byte)(id % 7));
 			var land = g.GetUnits().Where(u => u.Y == 23).OrderBy(u => u.X).ToArray();
 			land[1].Fortify = true;
 			land[2].Sentry = true;

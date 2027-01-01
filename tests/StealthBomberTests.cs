@@ -82,6 +82,10 @@ namespace CivOne.Tests
 			Assert.False(StealthBomber.HiddenFrom(far, rival));
 		}
 
+		// The user's pick over the sprite of 1991.
+		[Fact]
+		public void TheFighterIsAJetOfOurOwn() => Assert.True(Original.NewUnitArt.Has(UnitType.Fighter));
+
 		[Fact]
 		public void ItHasItsPictures()
 		{

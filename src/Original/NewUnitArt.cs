@@ -17,7 +17,7 @@ namespace CivOne.Original
 		private const byte Light = 10, Dark = 2, White = 15;
 
 		// Aircraft stand on a disc, as the original ones do; the others in a box that fits them.
-		private static readonly HashSet<UnitType> OnDisc = new() { UnitType.Dirigible, UnitType.AttackHelicopter, UnitType.StealthBomber };
+		private static readonly HashSet<UnitType> OnDisc = new() { UnitType.Dirigible, UnitType.AttackHelicopter, UnitType.StealthBomber, UnitType.Fighter };
 
 		private static readonly Dictionary<UnitType, string[]> Drawings = new()
 		{
@@ -262,18 +262,34 @@ namespace CivOne.Original
 			[UnitType.StealthBomber] = new[]
 			{
 				".............",
+				"......T......",
+				".....TKT.....",
+				"....TKdKT....",
+				"...TKdddKT...",
+				"..TKdddddKT..",
+				".TKddKdKddKT.",
+				"TKdKdKdKdKdKT",
+				"TKK.KdKdK.KKT",
+				"TK...K.K...KT",
 				".............",
-				"......d......",
-				".....ddK.....",
-				"....ddcdK....",
-				"...dddcddK...",
-				"..ddKdddKdK..",
-				".ddddKdKdddK.",
-				".ddKddKddKdK.",
-				".dK.dK.dK.dK.",
-				".K...K..K..K.",
 				".............",
 				".............",
+			},
+			[UnitType.Fighter] = new[]
+			{
+				"......K......",
+				"......g......",
+				".....dgd.....",
+				".....gKg.....",
+				".....gcg.....",
+				"....dgWgd....",
+				"...dgggggd...",
+				"..dgggWgggd..",
+				".dggdgggdggd.",
+				".dgd.dgd.dgd.",
+				".KK.KdWdK.KK.",
+				"...dgdgdgd...",
+				"...KK.R.KK...",
 			},
 			[UnitType.AttackHelicopter] = new[]
 			{
