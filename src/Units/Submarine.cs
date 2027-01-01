@@ -28,6 +28,8 @@ namespace CivOne.Units
 		internal static bool Holds(IUnit unit) => Missiles(unit.Tile, unit.Owner)
 			.Take(Tubes * unit.Tile.Units.Count(u => u.Owner == unit.Owner && u is Submarine)).Contains(unit);
 
+		internal static bool Carries(IUnit unit) => unit is Submarine && unit.Tile is ITile tile && tile.City is null && Missiles(tile, unit.Owner).Any();
+
 		// A computer player's orders for this boat: it leaves port with the warheads there
 		// (AI.MissileRun). Not saved: after a load in port the next order sets it again.
 		internal bool OnMissileRun { get; set; }

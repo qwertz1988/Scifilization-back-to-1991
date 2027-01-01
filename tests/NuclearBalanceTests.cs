@@ -40,6 +40,23 @@ namespace CivOne.Tests
 			Enumerable.Range(0, count).Select(_ => _g.CreateUnit(UnitType.Nuclear, x, y, _g.PlayerNumber(owner))!).ToArray();
 
 		[Fact]
+		public void ACityShortOfShieldsKeepsTheBoatWithMissilesAboard()
+		{
+			Player[] p = AWorld();
+			City port = ACity(p[1], 30, 25);
+			port.Size = 1;
+			IUnit boat = _g.CreateUnit(UnitType.Submarine, 41, 25, _g.PlayerNumber(p[1]))!;   // the farthest of all
+			boat.SetHome(port);
+			foreach (IUnit m in Arm(p[1], 41, 25, 3)) m.SetHome(port);
+			for (int i = 0; i < 12; i++) _g.CreateUnit(UnitType.Musketeers, 30, 25, _g.PlayerNumber(p[1]))!.SetHome(port);
+			Assert.True(port.ShieldIncome < 0);
+			int units = _g.GetUnits().Length;
+			port.NewTurn();
+			Assert.True(_g.GetUnits().Length < units);
+			Assert.True(_g.GetUnits().Contains(boat), "the boat was scrapped");
+		}
+
+		[Fact]
 		public void AStrikeIsAnsweredWithTwoMissilesByEveryNationAndTheAnswerIsNoCrime()
 		{
 			Player[] p = AWorld();

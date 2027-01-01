@@ -540,8 +540,9 @@ namespace CivOne
 				_futureTechs++;
 				return;
 			}
-			if (Game.Started && Game.CurrentPlayer.CurrentResearch?.Id == advance.Id)
-				GameTask.Enqueue(new TechSelect(Game.CurrentPlayer));
+			if (_advances.Contains(advance.Id)) return;
+			if (Game.Started && CurrentResearch?.Id == advance.Id)
+				GameTask.Enqueue(new TechSelect(this));
 			_advances.Add(advance.Id);
 			if (Game.Started)
 			{

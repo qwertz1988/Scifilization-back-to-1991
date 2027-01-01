@@ -27,6 +27,9 @@ namespace CivOne.Tasks
 
 		public override void Run()
 		{
+			// Given, traded or stolen meanwhile: the work done goes into the next one.
+			if (_player.HasAdvance(_player.CurrentResearch)) _player.CurrentResearch = null;
+
 			if (_player.CurrentResearch is null)
 			{
 				if (_human)

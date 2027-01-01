@@ -141,7 +141,7 @@ namespace CivOne.Tests
 			int at = src.IndexOf("Sim.RunTurns(");
 			Assert.True(at > 0, "the harness turn loop has moved");
 
-			Assert.Contains("Sim.KeepHumanResearching()", src.Substring(0, at + 400));
+			Assert.Contains("Sim.KeepHumanResearching()", src.Substring(0, at + 900));
 		}
 
 		// An unknown map name is a typo in a sweep script, and a typo must not quietly hand

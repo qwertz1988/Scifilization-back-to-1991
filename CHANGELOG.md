@@ -17,7 +17,11 @@ Changes of "Scifilization - back to 1991" (branch `original-graphics`) against
   after a first strike.
 - A beaten Bomber is shot down in only 20% of cases, or 80% where a SAM Battery, a Mobile SAM or a Fighter stands.
   Otherwise it flies home. Not in "Only 1991".
-- Stealth Bomber (Superconductor, 16/2/12, 240 shields, fuel for two turns): SAM Batteries do not triple the defence
+- Fixed: who was given or stole the very technology they were researching went on with it, paid for it once
+  more and held it twice, which also made every later one dearer. Now the work goes into the next one.
+- Fixed: a computer player's city that was short of shields scrapped a submarine at sea and lost the missiles aboard.
+- New technology: Stealth (Superconductor and Robotics). It allows the Stealth Bomber.
+- Stealth Bomber (16/2/12, 240 shields, fuel for two turns): SAM Batteries do not triple the defence
   against it, it is shot down half as often, and others see it only from the next square.
 - The Fusion Infantry has a new map picture, and the Fighter is a jet of our own instead of the sprite of 1991. Gozira and the Leviathan are gray.
 - From Industrialization on, computer players sign alliances with nations they know, two at most, without

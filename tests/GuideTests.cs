@@ -285,7 +285,7 @@ namespace CivOne.Tests
 			Sim.NewGame();
 			Game g = Game.Instance;
 			Player rival = g.Players.First(p => p is not null && p != g.HumanPlayer && g.PlayerNumber(p) != 0);
-			Advances.IAdvance opener = Common.Wonders.Select(w => w.RequiredTech).First(a => a is not null)!;
+			Advances.IAdvance opener = Common.Wonders.Select(w => w.RequiredTech).First(a => a is not null && !g.HumanPlayer.HasAdvance(a))!;
 
 			rival.AddAdvance(opener, false);
 			Assert.DoesNotContain(GuideNote.Wonder, g.GuideNotesShown);
